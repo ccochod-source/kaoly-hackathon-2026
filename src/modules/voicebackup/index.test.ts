@@ -86,7 +86,7 @@ test('audio validation, disabled provider and mocked multipart requests',async t
   const {ctx} = session()
   const send = (audioId:string)=>fallbackHandlers['POST voice/transcribe']({audioId},ctx)
   const env = process.env
-  process.env = {}
+  process.env = {NODE_ENV:'test'}
   t.after(()=>{process.env=env})
   const mock = t.mock.method(globalThis,'fetch',async (url:string,init:RequestInit)=>{
     assert.equal(url,'https://api.openai.com/v1/audio/transcriptions')
