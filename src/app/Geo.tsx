@@ -33,6 +33,7 @@ import {
   Route,
   ChevronDown,
   ChevronLeft,
+  RotateCcw,
 } from "lucide-react";
 type Point = [number, number];
 type Stop = { label: string; pos: Point };
@@ -46,8 +47,92 @@ function sector(j: Job): Stop | null {
   const z = locate(j);
   return z ? { label: j.name + " · " + z.cp, pos: [z.pos[1], z.pos[0]] } : null;
 }
+// Palette du fond de carte (WebGL : pas de variables CSS) — quasi monochrome, façon Uber.
+const MAP = {
+  fond: "#F2F2F3",
+  bati: "#E7E7EA",
+  batiBord: "#DEDEE2",
+  parc: "#E3E9E1",
+  eau: "#D3DCE4",
+  route: "#FFFFFF",
+  bord: "#DCDCE0",
+  sentier: "#F8F8F9",
+  limite: "#C9C9CF",
+  libelle: "#71717A",
+  encre: "#18181B",
+  alternative: "#A1A1AA",
+};
+// Repeint les couches du style positron : rien de saturé, pas de POI ni d'écussons.
+function calm(m: GLMap) {
+  for (const l of m.getStyle().layers) {
+    const id = l.id;
+    if (/^poi|shield|^airport/.test(id)) {
+      m.setLayoutProperty(id, "visibility", "none");
+      continue;
+    }
+    if (l.type === "background")
+      m.setPaintProperty(id, "background-color", MAP.fond);
+    else if (l.type === "fill") {
+      m.setPaintProperty(
+        id,
+        "fill-color",
+        /water/.test(id)
+          ? MAP.eau
+          : /building/.test(id)
+            ? MAP.bati
+            : /ice|glacier/.test(id)
+              ? MAP.fond
+              : /park|wood|grass|landcover/.test(id)
+                ? MAP.parc
+                : /residential/.test(id)
+                  ? "#EFEFF1"
+                  : /aeroway/.test(id)
+                    ? "#ECECEF"
+                    : MAP.fond,
+      );
+      if (/building/.test(id))
+        m.setPaintProperty(id, "fill-outline-color", MAP.batiBord);
+    } else if (l.type === "line")
+      m.setPaintProperty(
+        id,
+        "line-color",
+        /water/.test(id)
+          ? MAP.eau
+          : /casing|subtle|taxiway|rail(?!.*dash)/.test(id)
+            ? MAP.bord
+            : /boundary/.test(id)
+              ? MAP.limite
+              : /pier/.test(id)
+                ? MAP.fond
+                : /dash|tunnel|path/.test(id)
+                  ? MAP.sentier
+                  : MAP.route,
+      );
+    else if (l.type === "symbol") {
+      // Libellés en français plutôt qu'en anglais (name_en par défaut).
+      if (JSON.stringify(l.layout?.["text-field"] ?? "").includes("name_en"))
+        m.setLayoutProperty(id, "text-field", [
+          "coalesce",
+          ["get", "name:fr"],
+          ["get", "name:latin"],
+          ["get", "name"],
+        ]);
+      m.setPaintProperty(id, "text-color", MAP.libelle);
+      m.setPaintProperty(id, "text-halo-color", "#FFFFFF");
+      m.setPaintProperty(id, "text-halo-width", 1.2);
+    }
+  }
+}
+// Moins d'animations demandées : la caméra saute au lieu de glisser.
+const still = () =>
+  typeof matchMedia === "function" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = () => (still() ? { duration: 0 } : {});
+const minutes = (sec: number) => Math.ceil(sec / 60) + " min";
+const km = (m: number) => (m / 1000).toFixed(1).replace(".", ",") + " km";
 export default function Geo(p: Props) {
   const node = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLElement>(null);
   const [ctx, C] = useState<{
     map: GLMap;
     lib: typeof import("maplibre-gl");
@@ -74,6 +159,9 @@ export default function Geo(p: Props) {
   const jobs = p.rows.filter(
     (j) => j.city === p.city && (!phone || j.tech === p.job.tech) && locate(j),
   );
+  // Départ = rond, arrivée = carré, étape intermédiaire = petit rond.
+  const kind = (i: number) =>
+    i === 0 ? s.depart : i === stops.length - 1 ? s.arrivee : s.etape;
   function change(list: (Stop | null)[]) {
     req.current?.abort();
     B(false);
@@ -115,13 +203,15 @@ export default function Geo(p: Props) {
         });
         m.on("load", () => {
           if (disposed) return;
-          for (const [id, color] of [
-            ["water", "#9bcffd"],
-            ["park", "#c9e6d1"],
-            ["building", "#dadce0"],
-          ])
-            if (m.getLayer(id)?.type === "fill")
-              m.setPaintProperty(id, "fill-color", color);
+          calm(m);
+          // Sur mobile, l'attribution reste repliée derrière son bouton (i).
+          const attrib = m
+            .getContainer()
+            .querySelector(".maplibregl-ctrl-attrib");
+          if (attrib && m.getContainer().clientWidth <= 780) {
+            attrib.classList.remove("maplibregl-compact-show");
+            attrib.removeAttribute("open");
+          }
           m.addLayer(
             {
               id: "volumes",
@@ -131,13 +221,13 @@ export default function Geo(p: Props) {
               minzoom: 14,
               layout: { visibility: "none" },
               paint: {
-                "fill-extrusion-color": "#e0e3e7",
+                "fill-extrusion-color": MAP.bati,
                 "fill-extrusion-height": [
                   "coalesce",
                   ["get", "render_height"],
                   6,
                 ],
-                "fill-extrusion-opacity": 0.82,
+                "fill-extrusion-opacity": 0.85,
               },
             },
             "waterway_line_label",
@@ -149,7 +239,7 @@ export default function Geo(p: Props) {
             .queryRenderedFeatures(e.point)
             .find((f) => f.layer.id.startsWith("way-"));
           if (hit && edit.current === null) {
-            I(Number(hit.layer.id.slice(4)));
+            I(parseInt(hit.layer.id.slice(4)));
             H(false);
             return;
           }
@@ -173,18 +263,12 @@ export default function Geo(p: Props) {
     const { map, lib } = ctx;
     const markers: InstanceType<typeof lib.Marker>[] = [];
     const used = new Set(stops.map((x) => x?.pos.join()));
-    function pin(
-      pos: Point,
-      label: string,
-      text: string,
-      active: boolean,
-      fn: () => void,
-    ) {
+    function pin(pos: Point, label: string, cls: string, fn: () => void) {
       const el = document.createElement("button");
-      el.className = active ? s.active : s.pin;
+      el.type = "button";
+      el.className = s.repere + " " + cls;
       el.title = label;
       el.setAttribute("aria-label", label);
-      el.textContent = text;
       el.onclick = (e) => {
         e.stopPropagation();
         fn();
@@ -193,7 +277,7 @@ export default function Geo(p: Props) {
     }
     stops.forEach((v, i) => {
       if (v)
-        pin(v.pos, v.label, String.fromCharCode(65 + i), true, () => {
+        pin(v.pos, String.fromCharCode(65 + i) + " · " + v.label, kind(i), () => {
           E(i);
           H(false);
         });
@@ -205,7 +289,7 @@ export default function Geo(p: Props) {
         const z = sector(j)!;
         if (used.has(z.pos.join())) continue;
         used.add(z.pos.join());
-        pin(z.pos, z.label, "", false, () => {
+        pin(z.pos, z.label, s.job, () => {
           click.current(z);
           p.select(j);
         });
@@ -215,42 +299,118 @@ export default function Geo(p: Props) {
   useEffect(() => {
     if (!ctx) return;
     const { map } = ctx;
+    const canvas = map.getCanvas();
+    const hand = () => {
+      canvas.style.cursor = "pointer";
+    };
+    const rest = () => {
+      canvas.style.cursor = "";
+    };
+    const line = { "line-join": "round", "line-cap": "round" } as const;
     paths.forEach((path, i) => {
-      const id = "way-" + i;
+      const id = "way-" + i,
+        top = i === index;
       map.addSource(id, {
         type: "geojson",
         data: { type: "Feature", properties: {}, geometry: path.geometry },
+      });
+      // Liseré blanc sous le tracé pour le détacher du fond.
+      map.addLayer({
+        id: id + "-casing",
+        type: "line",
+        source: id,
+        layout: line,
+        paint: { "line-width": top ? 9 : 7, "line-color": "#FFFFFF" },
       });
       map.addLayer({
         id,
         type: "line",
         source: id,
-        layout: { "line-join": "round", "line-cap": "round" },
+        layout: line,
         paint: {
-          "line-width": i === index ? 6 : 5,
-          "line-color": i === index ? "#006aff" : "#8e9db5",
+          "line-width": top ? 5.5 : 4,
+          "line-color": top ? MAP.encre : MAP.alternative,
         },
       });
+      if (!top) {
+        map.on("mouseenter", id, hand);
+        map.on("mouseleave", id, rest);
+      }
     });
-    if (paths[index]) map.moveLayer("way-" + index);
-    return () =>
+    if (paths[index]) {
+      map.moveLayer("way-" + index + "-casing");
+      map.moveLayer("way-" + index);
+    }
+    return () => {
       paths.forEach((_, i) => {
         const id = "way-" + i;
-        if (map.getLayer(id)) map.removeLayer(id);
+        map.off("mouseenter", id, hand);
+        map.off("mouseleave", id, rest);
+        for (const layer of [id, id + "-casing"])
+          if (map.getLayer(layer)) map.removeLayer(layer);
         if (map.getSource(id)) map.removeSource(id);
       });
+      rest();
+    };
   }, [ctx, paths, index]);
+  // Bulle d'ETA près de l'arrivée, du côté opposé à l'arrivée du tracé.
+  useEffect(() => {
+    const path = paths[index],
+      start = stops[0],
+      end = stops[stops.length - 1];
+    if (!ctx || !path || !end) return;
+    const { map, lib } = ctx;
+    const east = !start || end.pos[0] >= start.pos[0];
+    const el = document.createElement("div");
+    el.setAttribute("aria-hidden", "true");
+    el.onclick = (e) => e.stopPropagation();
+    const bubble = document.createElement("span");
+    bubble.className = s.eta;
+    const time = document.createElement("strong");
+    time.textContent = minutes(path.duration);
+    const dist = document.createElement("span");
+    dist.textContent = km(path.distance);
+    bubble.append(time, dist);
+    el.append(bubble);
+    const marker = new lib.Marker({
+      element: el,
+      anchor: east ? "left" : "right",
+      offset: [east ? 18 : -18, 0],
+    })
+      .setLngLat(end.pos)
+      .addTo(map);
+    return () => {
+      marker.remove();
+    };
+  }, [ctx, paths, index, stops]);
   function fit(points: Point[]) {
     if (!ctx || !points.length) return;
     const { map, lib } = ctx,
       bounds = new lib.LngLatBounds();
     points.forEach((x) => bounds.extend(x));
-    const wide = map.getContainer().clientWidth > 780;
+    const box = map.getContainer(),
+      panel = sheet.current;
+    const wide = box.clientWidth > 780,
+      h = box.clientHeight;
     map.fitBounds(bounds, {
       padding: wide
-        ? { left: 405, right: 80, top: 80, bottom: 80 }
-        : { left: 45, right: 45, top: 60, bottom: 180 },
-      duration: 600,
+        ? {
+            left: (panel ? panel.offsetLeft + panel.offsetWidth : 376) + 48,
+            right: 80,
+            top: 72,
+            bottom: 72,
+          }
+        : {
+            left: 40,
+            right: 68,
+            top: 68,
+            // La feuille du bas grandit jusqu'à 50 % quand les trajets s'affichent.
+            bottom: Math.min(
+              Math.max(panel?.offsetHeight ?? 0, h * 0.5) + 16,
+              h - 200,
+            ),
+          },
+      duration: still() ? 0 : 600,
       maxZoom: 15,
     });
   }
@@ -285,20 +445,32 @@ export default function Geo(p: Props) {
   }
   const points = stops.flatMap((x) => (x ? [x.pos] : []));
   return (
-    <div className={s.root}>
+    <div className={phone ? s.root + " " + s.phone : s.root}>
       <div ref={node} className={s.canvas} />
+      {phone && (
+        <button
+          className={s.back}
+          aria-label="Retour"
+          onClick={() => p.go("Accueil")}
+        >
+          <ChevronLeft />
+        </button>
+      )}
       <div className={s.tools}>
-        {phone && (
-          <button aria-label="Retour" onClick={() => p.go("Accueil")}>
-            <ChevronLeft />
+        <div className={s.group}>
+          <button
+            aria-label="Zoom avant"
+            onClick={() => ctx?.map.zoomIn(ease())}
+          >
+            <Plus />
           </button>
-        )}
-        <button aria-label="Zoom avant" onClick={() => ctx?.map.zoomIn()}>
-          <Plus />
-        </button>
-        <button aria-label="Zoom arrière" onClick={() => ctx?.map.zoomOut()}>
-          <Minus />
-        </button>
+          <button
+            aria-label="Zoom arrière"
+            onClick={() => ctx?.map.zoomOut(ease())}
+          >
+            <Minus />
+          </button>
+        </div>
         <button
           aria-label="Cadrer les étapes"
           onClick={() => fit(paths[index]?.geometry.coordinates ?? points)}
@@ -306,6 +478,7 @@ export default function Geo(p: Props) {
           <Crosshair />
         </button>
         <button
+          className={s.relief}
           aria-pressed={tilt}
           onClick={() => {
             if (!ctx) return;
@@ -317,6 +490,7 @@ export default function Geo(p: Props) {
             ctx.map.easeTo({
               pitch: tilt ? 0 : 55,
               zoom: tilt ? 12 : Math.max(ctx.map.getZoom(), 15.3),
+              ...ease(),
             });
             T(!tilt);
           }}
@@ -324,9 +498,9 @@ export default function Geo(p: Props) {
           {tilt ? "2D" : "3D"}
         </button>
       </div>
-      <section className={s.sheet}>
-        <div className={s.row}>
-          <Route size={21} />
+      <section ref={sheet} className={s.sheet}>
+        <div className={s.head}>
+          <Route />
           <strong>Itinéraire</strong>
           {!phone && (
             <select
@@ -339,6 +513,7 @@ export default function Geo(p: Props) {
             </select>
           )}
           <button
+            className={s.icone}
             aria-label={fold ? "Afficher" : "Réduire"}
             onClick={() => H(!fold)}
           >
@@ -349,9 +524,12 @@ export default function Geo(p: Props) {
           <>
             <div className={s.fields}>
               {stops.map((v, i) => (
-                <div key={i} className={s.row}>
-                  <b>{String.fromCharCode(65 + i)}</b>
+                <div key={i} className={s.stop}>
+                  <b className={kind(i)}>
+                    <span className={s.sr}>{String.fromCharCode(65 + i)}</span>
+                  </b>
                   <button
+                    className={v ? s.champ : s.champ + " " + s.vide}
                     aria-pressed={editing === i}
                     onClick={() => {
                       E(editing === i ? null : i);
@@ -362,10 +540,11 @@ export default function Geo(p: Props) {
                   </button>
                   {i === 1 && stops.length === 3 && (
                     <button
+                      className={s.icone}
                       aria-label="Retirer l’étape"
                       onClick={() => change([stops[0], stops[2]])}
                     >
-                      <X size={16} />
+                      <X />
                     </button>
                   )}
                 </div>
@@ -396,17 +575,17 @@ export default function Geo(p: Props) {
                       key={i}
                       onClick={() => {
                         choose(x);
-                        ctx?.map.easeTo({ center: x.pos });
+                        ctx?.map.easeTo({ center: x.pos, ...ease() });
                       }}
                     >
-                      <MapPin size={15} />
-                      {x.label}
+                      <MapPin />
+                      <span>{x.label}</span>
                     </button>
                   ))}
               </div>
             ) : (
               <>
-                <div className={s.row}>
+                <div className={s.actions}>
                   {stops.length === 2 && (
                     <button
                       onClick={() => {
@@ -414,35 +593,37 @@ export default function Geo(p: Props) {
                         E(1);
                       }}
                     >
-                      ＋ Étape
+                      <Plus /> Étape
                     </button>
                   )}
                   <button onClick={() => change([...stops].reverse())}>
-                    <ArrowDownUp size={15} /> Inverser
+                    <ArrowDownUp /> Inverser
                   </button>
                   <button onClick={() => change([hub, sector(p.job)])}>
-                    Rétablir
+                    <RotateCcw /> Rétablir
                   </button>
                 </div>
                 {paths.length ? (
-                  paths.map((path, i) => (
-                    <button
-                      className={s.option}
-                      key={i}
-                      aria-pressed={i === index}
-                      onClick={() => {
-                        I(i);
-                        fit(path.geometry.coordinates);
-                      }}
-                    >
-                      <strong>{Math.ceil(path.duration / 60)} min</strong> ·{" "}
-                      {(path.distance / 1000).toFixed(1)} km
-                      <small>
-                        {path.legs.map((l) => l.summary).join(" · ") ||
-                          "Trajet routier"}
-                      </small>
-                    </button>
-                  ))
+                  <div className={s.options}>
+                    {paths.map((path, i) => (
+                      <button
+                        className={s.option}
+                        key={i}
+                        aria-pressed={i === index}
+                        onClick={() => {
+                          I(i);
+                          fit(path.geometry.coordinates);
+                        }}
+                      >
+                        <strong>{minutes(path.duration)}</strong>
+                        <span>{km(path.distance)}</span>
+                        <small>
+                          {path.legs.map((l) => l.summary).join(" · ") ||
+                            "Trajet routier"}
+                        </small>
+                      </button>
+                    ))}
+                  </div>
                 ) : (
                   <button
                     className={s.go}
@@ -454,6 +635,7 @@ export default function Geo(p: Props) {
                 )}
                 {paths.length > 0 && (
                   <a
+                    className={s.maps}
                     target="_blank"
                     rel="noreferrer"
                     href={
@@ -466,7 +648,9 @@ export default function Geo(p: Props) {
                 )}
               </>
             )}
-            <small>
+            <small
+              className={fail || error ? s.aide + " " + s.erreur : s.aide}
+            >
               {fail
                 ? "Fond de carte indisponible"
                 : error ||

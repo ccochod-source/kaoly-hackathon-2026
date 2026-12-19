@@ -141,7 +141,7 @@ export default function Page() {
   }
   if (!job)
     return (
-      <main style={{ padding: 50 }}>{error || "Ouverture du planning…"}</main>
+      <main className="boot">{error || "Ouverture du planning…"}</main>
     );
   const p: Props = {
     job,

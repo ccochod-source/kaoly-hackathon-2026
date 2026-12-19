@@ -1,37 +1,30 @@
+/* Actions de trésorerie — carte 22 OS, liste séparée par des lignes de 1 px.
+   Toujours claire : data-dark ignoré (page blanche pour tous les rôles). */
 .root {
-  --ink: #191b20;
-  --muted: #60646d;
-  --line: #e4e6eb;
-  --paper: white;
-  --blue: #065dcc;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: clamp(14px, 3vw, 28px);
-  font-size: 14px;
-  line-height: 1.45;
+  box-sizing: border-box;
+  background: var(--fond);
+  color: var(--encre);
+  color-scheme: light;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-carte);
+  box-shadow: var(--ombre-carte);
+  padding: clamp(14px, 2vw, 20px);
+  font: 400 var(--t-base)/1.5 var(--police);
   min-width: 0;
   container-type: inline-size;
 }
-.root[data-dark="true"] {
-  --paper: #1c1c1e;
-  --ink: #fafafa;
-  --muted: #b3b4ba;
-  --line: #38383c;
-  --blue: #78baff;
-  color-scheme: dark;
-}
 .root h2 {
   margin: 0;
-  font-size: 22px;
-  letter-spacing: -0.04em;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  line-height: 1.4;
 }
 .top,
 .tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 .top {
@@ -40,51 +33,96 @@
 .root p,
 .root small,
 .top span {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--discret);
+  font-size: var(--t-titre-panneau);
 }
+.root p { margin: 8px 0 }
+.top span { font-size: 11.5px; font-variant-numeric: tabular-nums }
+.tools { margin: 12px 0 4px }
+
+/* Champs et boutons secondaires. */
 .root :is(input, select, button) {
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: inherit;
-  border-radius: 12px;
-  padding: 9px 12px;
-  font: inherit;
-  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--ligne-bouton);
+  background: var(--fond);
+  color: var(--encre);
+  font: 400 var(--t-base)/1.4 var(--police);
   min-width: 0;
+  outline: none;
+  transition: background-color var(--d-survol) var(--courbe), border-color var(--d-survol) var(--courbe);
 }
+.root :is(input, select) {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-champ);
+}
+.root select { padding-right: 6px }
+.root input::placeholder { color: var(--discret) }
+.root :is(input, select):hover { border-color: var(--trait) }
+.root :is(input, select):focus-visible { border-color: var(--encre-3) }
 .tools input {
   flex: 1 1 160px;
 }
 .root button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  min-height: var(--h-bouton);
+  padding: 0 10px;
+  border-radius: var(--r-bouton);
   cursor: pointer;
-  color: var(--blue);
-  font-weight: 550;
+  font-size: var(--t-bouton);
+  font-weight: 500;
 }
-.root button:hover,
+.root button:hover { background: var(--survol) }
 .root button[aria-pressed="true"] {
-  border-color: var(--blue);
+  background: var(--actif);
+  border-color: var(--actif);
 }
+.root button:focus-visible { outline: 2px solid var(--encre); outline-offset: 1px }
+.root button svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+  color: currentColor;
+}
+.root [role="alert"] {
+  padding: 8px 12px;
+  border-radius: var(--r-menu);
+  background: var(--mauvais-fond);
+  color: var(--mauvais);
+}
+
 .item {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--ligne);
   overflow-wrap: anywhere;
 }
 .item summary {
   display: grid;
-  grid-template-columns: 17px minmax(0, 1fr) auto;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
   list-style: none;
-  padding: 16px 0;
+  margin: 0 -8px;
+  padding: 9px 8px;
+  border-radius: var(--r-bouton);
+  transition: background-color var(--d-survol) var(--courbe);
 }
+.item summary:hover { background: var(--survol) }
+.item summary:focus-visible { outline: 2px solid var(--encre); outline-offset: -2px }
 .item summary::-webkit-details-marker {
   display: none;
 }
-.item[open] summary svg {
+.item summary > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+  color: var(--pale);
+  transition: transform var(--d-survol) var(--courbe);
+}
+.item[open] summary > svg {
   transform: rotate(90deg);
 }
 .item strong,
@@ -92,28 +130,43 @@
   display: block;
   font-weight: 400;
 }
+.item small { font-size: 11.5px; color: var(--discret) }
 .item strong {
-  font-weight: 550;
-  font-size: 15px;
-  margin: 2px 0;
+  font-weight: 500;
+  font-size: var(--t-base);
+  color: var(--encre);
+  margin: 1px 0;
 }
 .item b {
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  white-space: nowrap;
 }
+.item b small { display: inline; font-weight: 400 }
 .proof {
-  padding: 0 0 18px 29px;
-  font-size: 13px;
+  padding: 0 0 14px 25px;
+  font-size: var(--t-titre-panneau);
+  color: var(--encre-2);
+  animation: os-message var(--d-message) var(--courbe) both;
 }
 .proof ul {
-  padding-left: 17px;
-  color: var(--muted);
+  margin: 6px 0 10px;
+  padding-left: 16px;
+  color: var(--discret);
 }
+.proof p { font-size: 11.5px; margin: 4px 0; font-variant-numeric: tabular-nums }
+/* La décision locale est l'action principale du dossier ouvert. */
+.proof button {
+  background: var(--encre);
+  border-color: var(--encre);
+  color: #fff;
+}
+.proof button:hover { background: var(--encre-survol); border-color: var(--encre-survol) }
 @container (max-width:500px) {
   .item summary {
-    grid-template-columns: 16px 1fr;
-    gap: 6px;
+    grid-template-columns: 15px 1fr;
+    gap: 6px 8px;
   }
   .item b {
     grid-column: 2;
@@ -127,6 +180,11 @@
     flex-basis: 100%;
   }
   .proof {
-    padding-left: 22px;
+    padding-left: 23px;
   }
+}
+@media (max-width: 600px) {
+  .root :is(input, select) { height: 44px; font-size: 16px }
+  .root button { min-height: 44px; padding: 0 12px; font-size: 14px }
+  .item summary { min-height: 44px }
 }

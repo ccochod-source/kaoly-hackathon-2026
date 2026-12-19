@@ -1,12 +1,15 @@
+/* Préparer l'intervention — carte 22 OS repliable dans la fiche mission (Dispatch, Mobile). */
 .panel {
-  --line: color-mix(in srgb, currentColor 13%, transparent);
+  box-sizing: border-box;
   min-width: 0;
   margin-block: 10px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: color-mix(in srgb, currentColor 3%, transparent);
-  color: inherit;
-  font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-carte);
+  background: var(--fond);
+  box-shadow: var(--ombre-carte);
+  color: var(--encre);
+  color-scheme: light;
+  font: 400 var(--t-base)/1.5 var(--police);
   text-align: left;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -14,25 +17,69 @@
 .panel summary {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 44px;
+  gap: 8px;
+  min-height: var(--h-tete-panneau);
   cursor: pointer;
-  font-weight: 600;
+  font-size: var(--t-base);
+  font-weight: 500;
   list-style: none;
+  transition: background-color var(--d-survol) var(--courbe);
 }
-.panel > summary { padding: 3px 14px; }
+.panel > summary {
+  padding: 0 12px;
+  border-radius: var(--r-carte);
+}
+.panel > summary:hover { background: var(--survol) }
+.panel[open] > summary { border-radius: var(--r-carte) var(--r-carte) 0 0 }
 .panel summary::-webkit-details-marker { display: none; }
-.panel summary svg { flex: none; }
-.panel summary svg:last-child { margin-left: auto; opacity: .7; }
+.panel summary svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+  color: var(--encre-3);
+}
+/* Alerte (passage récent, pièce à confirmer) : icône jaune « attend ». */
+.panel summary :global(.lucide-triangle-alert),
+.panel summary :global(.lucide-alert-triangle),
+.panel summary :global(.lucide-triangle-exclamation-point) { color: var(--attention) }
+.panel summary svg:last-child {
+  margin-left: auto;
+  width: 15px;
+  height: 15px;
+  color: var(--pale);
+  transition: transform var(--d-survol) var(--courbe);
+}
 .panel[open] > summary svg:last-child,
 .panel details[open] > summary svg:last-child { transform: rotate(180deg); }
-.block, .item { border-top: 1px solid var(--line); padding: 12px 14px; }
-.panel details.block { padding-block: 3px; }
+.panel details > summary {
+  min-height: var(--h-ligne-nav);
+  font-size: var(--t-titre-panneau);
+  color: var(--encre-2);
+  border-radius: var(--r-bouton);
+}
+.panel details > summary:hover { color: var(--encre) }
+.panel summary:focus-visible { outline: 2px solid var(--encre); outline-offset: -2px }
+.block, .item {
+  border-top: 1px solid var(--ligne);
+  padding: 10px 12px;
+  font-size: var(--t-titre-panneau);
+  color: var(--encre-2);
+}
+.panel > .block { animation: os-message var(--d-message) var(--courbe) both }
+.panel details.block { padding-block: 2px; }
 .item { padding-inline: 0; }
-.panel strong { font-weight: 600; }
-.panel small { display: block; font-size: 13px; opacity: .78; }
-.block > div, .panel small { margin-top: 5px; }
-.panel details > small:last-child { margin-bottom: 10px; }
+.panel strong { font-weight: 600; color: var(--encre); font-size: var(--t-titre-panneau); }
+.panel small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--discret);
+  font-variant-numeric: tabular-nums;
+}
+.block > div, .panel small { margin-top: 4px; }
+.panel details > small:last-child { margin-bottom: 8px; }
 @media (max-width: 480px) {
-  .block, .panel > summary { padding-inline: 10px; }
+  .block, .panel > summary { padding-inline: 12px; }
+  .panel > summary { min-height: 48px; }
+  .panel details > summary { min-height: 44px; }
 }

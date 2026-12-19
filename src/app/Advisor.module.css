@@ -1,71 +1,187 @@
+/* Conseiller IA — page blanche 22 OS : conversation à gauche, étape suivante à droite.
+   Les sélecteurs restent assez précis pour passer devant les règles globales .phone button / .phone form. */
 .root {
- --blue:#185cf6;
- color-scheme:light;
- background:#fff;
- color:#202329;
- font: 15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- max-width:1220px;
- margin:auto;
- padding:clamp(16px,4vw,56px);
- overflow-wrap:anywhere;
- text-align:left;
+ color-scheme: light;
+ background: var(--fond);
+ color: var(--encre);
+ font: 400 var(--t-base)/1.5 var(--police);
+ max-width: 1120px;
+ margin: auto;
+ padding: clamp(16px, 3vw, 32px);
+ overflow-wrap: anywhere;
+ text-align: left;
 }
-.root * {box-sizing:border-box}
-.root header,.root footer,.bill .line,.bill .net,.tools {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.root header {padding-bottom:28px;border-bottom:1px solid #e5e7ec;margin-bottom:28px}
-.root small {font-size:11px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;color:#596272}
-.root h1,.root h2 {line-height:1.12;letter-spacing:-.04em;margin:10px 0;font-weight:550}
-.root h1 {font-size:clamp(28px,4vw,46px)}
-.root h2 {font-size:25px}
-.root .status,.root .example {background:#eff4ff;color:#124ecc;border:0}
-.root .status {padding:7px 15px;border-radius:30px;font-size:13px}
-.tools {justify-content:flex-end}
-.lang {display:flex;border:1px solid #dce0e6;border-radius:30px;padding:3px;gap:2px}
-.root .lang button {min-height:32px;padding:4px 12px;border:0;border-radius:30px;font-size:12px;letter-spacing:.08em;background:transparent;color:#535c69}
-.root .lang button[aria-pressed=true] {background:#202329;color:white}
-.root p {color:#535c69}
-.root [role=alert] {background:#fff2ee;color:#8d2819;padding:15px;border-radius:12px}
-.root .note {font-size:13px;background:#fff8e6;color:#6b4e00;padding:8px 12px;border-radius:10px}
-.grid {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:32px;align-items:start}
-.root aside,.start {padding:clamp(18px,3vw,36px);background:#f6f7f9;border-radius:22px}
-.start {max-width:550px;margin:6vh auto}
-.cities {list-style:none;padding:0;margin:18px 0 8px;display:grid;gap:8px}
-.cities li {background:white;border-radius:12px;padding:10px 14px;font-size:14px;color:#535c69}
-.cities strong {display:block;color:#202329;font-size:13px;margin-bottom:2px}
-.root button,.root input,.root textarea {
- font:inherit;color:inherit;background:white;border:1px solid #dce0e6;border-radius:12px;
- padding:12px 16px;min-height:46px;max-width:100%;
+.root * { box-sizing: border-box }
+.root header, .root footer, .bill .line, .bill .net, .tools {
+ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
-.root button {cursor:pointer;font-weight:550;font-size:14px}
-.root button:hover:enabled {background:#e7edfa}
-.root .primary {background:var(--blue);color:white;border-color:transparent}
-.root .primary:hover:enabled {background:#1048c9}
-.root button:disabled {opacity:.55;cursor:default}
-.root :focus-visible {outline:3px solid #89afff;outline-offset:2px}
-.root aside button,.start button,.root input,.root textarea {display:block;width:100%;margin-top:10px}
-.root aside button,.root .example {text-align:left}
-.root aside > button:last-child {background:transparent;border-color:transparent;color:#535c69}
-.root label {display:block;font-size:13px;color:#525d70;margin:18px 0 12px}
-.root textarea {font-size:16px;resize:vertical;min-height:95px;color:#202329}
-.root footer .primary {margin-left:auto;min-width:32%}
-.log {max-height:44vh;overflow:auto;padding:12px 6px 22px 0;white-space:pre-wrap}
-.log p {width:fit-content;max-width:88%;margin:18px 0 16px auto;padding:12px 18px;border-radius:18px 18px 3px;background:#eff4ff;color:#183d84}
-.log > div > div {max-width:92%}
-.slot p {font-size:12.5px;line-height:1.4;margin:6px 4px 0}
-.bill {background:white;padding:18px;border-radius:12px;margin:20px 0;box-shadow:0 5px 18px #14244708;font-variant-numeric:tabular-nums}
-.bill .line,.bill .net {margin-top:10px}
-.bill .net {border-top:1px dashed #ccd2da;padding-top:14px;font-size:19px}
-.sources {margin-top:14px;font-size:13px;color:#535c69}
-.sources summary {cursor:pointer;font-weight:550;color:#124ecc}
-.sources ul {margin:8px 0 0;padding-left:18px}
-.sources li {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
-.sources p {margin:8px 0 0;font-size:12px}
-@media(max-width:780px){
- .root .start {grid-template-columns:minmax(0,1fr);gap:10px}
- .root .start input {min-width:0;font-size:16px}
- .root .lang button {min-width:44px;min-height:44px}
- .grid {grid-template-columns:100%;gap:22px}
- .log {max-height:36vh}
- .root header {margin-bottom:18px;padding-bottom:16px}
- .root footer button {padding:10px}
+.root header { padding-bottom: 14px; border-bottom: 1px solid var(--ligne); margin-bottom: 20px }
+.root small { display: block; font-size: var(--t-rubrique); font-weight: 400; color: var(--discret) }
+.root h1, .root h2 { margin: 0; font-weight: 600; color: var(--encre) }
+.root h1 { font-size: var(--t-titre-page); line-height: 1.35; letter-spacing: -.01em; margin-top: 2px }
+.root h2 { font-size: 15px; line-height: 1.4; letter-spacing: -.005em; margin: 4px 0 8px }
+.root p { color: var(--discret); margin: 8px 0 }
+
+/* Badge d'état : pilule bordée, point gris → vert quand la session tourne, gris qui pulse pendant un envoi. */
+.root .status {
+ display: inline-flex; align-items: center; gap: 6px;
+ height: 22px; padding: 0 9px;
+ border: 1px solid var(--ligne); border-radius: var(--r-pilule);
+ background: var(--fond); color: var(--encre-2);
+ font-size: 11.5px; font-weight: 500; white-space: nowrap;
+}
+.root .status::before {
+ content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--pale);
+}
+.root:has(.grid form) .status::before { background: var(--ok) }
+.root:has(textarea:disabled) .status::before { background: var(--pale); animation: os-pulse 1.4s ease-in-out infinite }
+.tools { justify-content: flex-end }
+
+/* Choix de langue : contrôle segmenté sobre. */
+.lang { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--ligne-bouton); border-radius: var(--r-champ); background: var(--fond) }
+.root .lang button:not(.primary) {
+ min-height: 22px; height: 22px; padding: 0 8px;
+ border: 0; border-radius: var(--r-piece);
+ background: transparent; color: var(--discret);
+ font: 500 11.5px/1 var(--police); letter-spacing: .02em;
+ cursor: pointer; transition: background-color var(--d-survol) var(--courbe);
+}
+.root .lang button:not(.primary):hover { background: var(--survol); color: var(--encre) }
+.root .lang button[aria-pressed=true]:not(.primary) { background: var(--actif); color: var(--encre) }
+
+/* Bandeaux : erreur en rouge pâle, avertissement en jaune pâle. */
+.root [role=alert] {
+ margin: 0 0 16px; padding: 9px 12px;
+ background: var(--mauvais-fond); color: var(--mauvais);
+ border-radius: var(--r-menu); font-size: var(--t-titre-panneau);
+ animation: os-message var(--d-message) var(--courbe) both;
+}
+.root .note {
+ margin: 6px 0 0; padding: 8px 12px;
+ background: var(--attention-fond); border: 1px solid var(--attention-bord); border-radius: var(--r-menu);
+ color: var(--encre-2); font-size: var(--t-titre-panneau);
+}
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr); gap: 0; align-items: start }
+.grid > article { padding-right: 24px; min-width: 0 }
+/* Panneau « Étape suivante » : séparé par une ligne de 1 px, pas par un fond. */
+.root aside { padding: 0 0 0 24px; border-left: 1px solid var(--ligne); min-height: 100%; min-width: 0 }
+.root aside > p { font-size: var(--t-titre-panneau) }
+
+/* Démarrage : carte centrée. */
+.root .start {
+ display: block; max-width: 520px; margin: 4vh auto; padding: 20px;
+ background: var(--fond); border: 1px solid var(--ligne-carte); border-radius: var(--r-carte); box-shadow: var(--ombre-carte);
+ animation: os-fenetre var(--d-fenetre) var(--courbe) both;
+}
+.start p { color: var(--encre-2) }
+.cities { list-style: none; padding: 0; margin: 14px 0 6px; display: grid; gap: 6px }
+.cities li { background: var(--bulle); border-radius: var(--r-champ); padding: 8px 12px; font-size: var(--t-titre-panneau); color: var(--encre-2) }
+.cities strong { display: block; color: var(--encre); font-size: var(--t-titre-panneau); font-weight: 600; margin-bottom: 1px }
+
+/* Champs. */
+.root .start input, .root textarea {
+ display: block; width: 100%; max-width: 100%; margin: 6px 0 0;
+ padding: 7px 10px; min-height: 32px;
+ font: 400 var(--t-base)/1.5 var(--police); color: var(--encre);
+ background: var(--fond); border: 1px solid var(--ligne-bouton); border-radius: var(--r-champ);
+ outline: none; transition: border-color var(--d-survol) var(--courbe);
+}
+.root .start input { margin-top: 12px }
+.root .start input:hover, .root textarea:hover { border-color: var(--trait) }
+.root .start input:focus-visible, .root textarea:focus-visible { border-color: var(--encre-3) }
+.root .start input::placeholder, .root textarea::placeholder { color: var(--discret) }
+.root textarea { resize: vertical; min-height: 88px }
+.root label { display: block; font-size: var(--t-titre-panneau); font-weight: 500; color: var(--encre-2); margin: 14px 0 10px }
+
+/* Boutons : secondaire blanc bordé, principal encre. */
+.root button:not(.primary), .root .primary {
+ display: inline-flex; align-items: center; gap: 6px;
+ min-height: var(--h-bouton); max-width: 100%; margin: 0; padding: 5px 10px;
+ border-radius: var(--r-bouton);
+ font: 500 var(--t-bouton)/1.4 var(--police);
+ text-align: left; cursor: pointer;
+ transition: background-color var(--d-survol) var(--courbe), border-color var(--d-survol) var(--courbe);
+}
+.root button:not(.primary) { background: var(--fond); color: var(--encre); border: 1px solid var(--ligne-bouton) }
+.root button:not(.primary):hover:enabled { background: var(--survol) }
+.root .primary { background: var(--encre); color: #fff; border: 1px solid var(--encre); justify-content: center }
+.root .primary:hover:enabled { background: var(--encre-survol); border-color: var(--encre-survol) }
+.root button:disabled { opacity: .5; cursor: default }
+.root :focus-visible { outline: 2px solid var(--encre); outline-offset: 1px }
+.root aside button:not(.primary), .root aside .primary, .root .start .primary { display: flex; width: 100%; margin-top: 6px }
+.root .start .primary { margin-top: 10px }
+.root aside > button:last-child:not(.primary) { background: transparent; border-color: transparent; color: var(--discret) }
+.root aside > button:last-child:not(.primary):hover:enabled { background: var(--survol); color: var(--encre) }
+/* Exemples à insérer : action douce dans le chat. */
+.root .example:not(.primary) {
+ display: flex; width: 100%; margin: 6px 0 0;
+ background: var(--subtil); color: var(--encre-2); border: 1px dashed var(--trait); font-weight: 400;
+}
+.root article > button:not(.primary) { margin-top: 12px }
+.root article form { display: block; max-width: none; margin: 8px 0 0; gap: 0 }
+.root footer { justify-content: flex-start; margin-top: 8px; gap: 6px }
+.root footer .primary { margin-left: auto; min-width: 96px }
+
+/* Conversation. */
+.log {
+ max-height: 46vh; overflow: auto; padding: 4px 6px 16px 0;
+ white-space: pre-wrap; font-size: 14px; line-height: 22px;
+}
+.log > div { animation: os-message var(--d-message) var(--courbe) both }
+/* La personne : à droite, bulle grise. */
+.log p {
+ width: fit-content; max-width: 80%; margin: 16px 0 12px auto; padding: 7px 12px;
+ border-radius: var(--r-menu); background: var(--bulle); color: var(--encre);
+ font-size: 14px; line-height: 22px;
+}
+/* L'IA : texte libre sans bulle, avec son avatar rond blanc à bord intérieur. */
+.log > div > div, .log > h2 { position: relative; max-width: 92%; padding-left: 34px; color: var(--encre) }
+.log > h2 { font-size: 14px; line-height: 22px; font-weight: 500; margin: 6px 0 0 }
+.log > div > div::before, .log > h2::before {
+ content: ""; position: absolute; left: 0; top: -1px;
+ width: 24px; height: 24px; border-radius: 50%;
+ background: var(--fond) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='%2318181B'%3E%3Crect width='200' height='100'/%3E%3Crect x='200' y='100' width='100' height='100'/%3E%3Ccircle cx='164.64' cy='235.36' r='50'/%3E%3C/g%3E%3C/svg%3E") center / 58% no-repeat;
+ box-shadow: inset 0 0 0 1px var(--ligne-carte);
+}
+/* L'IA travaille (envoi en cours) : son dernier avatar respire. */
+.root:has(textarea:disabled) .log > div:last-child > div::before,
+.root:has(textarea:disabled) .log > h2::before { animation: os-respire 2.4s ease-in-out infinite }
+
+.slot p { font-size: 11.5px; line-height: 1.45; margin: 4px 2px 0; color: var(--discret) }
+
+/* Devis : carte. */
+.bill {
+ background: var(--fond); padding: 12px 14px; margin: 14px 0;
+ border: 1px solid var(--ligne-carte); border-radius: var(--r-carte); box-shadow: var(--ombre-carte);
+ font-variant-numeric: tabular-nums; font-size: var(--t-titre-panneau); color: var(--encre-2);
+}
+.bill .line, .bill .net { margin-top: 8px }
+.bill strong { font-weight: 500; color: var(--encre) }
+.bill .net { border-top: 1px solid var(--ligne); padding-top: 10px; font-size: 14px; font-weight: 600; color: var(--encre) }
+.bill .net strong { font-weight: 600 }
+.sources { margin-top: 12px; font-size: 12px; color: var(--discret) }
+.sources summary { cursor: pointer; font-weight: 500; color: var(--encre-2); border-radius: var(--r-petit) }
+.sources summary:hover { color: var(--encre) }
+.sources ul { margin: 6px 0 0; padding-left: 16px }
+.sources li { font-family: var(--mono); font-size: 11.5px; color: var(--discret) }
+.sources p { margin: 6px 0 0; font-size: 11.5px }
+
+@media (max-width: 780px) {
+ .root .start { padding: 16px; margin: 12px auto }
+ .root .start input, .root textarea { font-size: 16px; min-height: 44px }
+ .root textarea { min-height: 96px }
+ .root .lang button:not(.primary) { min-width: 44px; min-height: 40px; height: 40px }
+ .root button:not(.primary), .root .primary { min-height: 44px; padding: 8px 12px; font-size: 14px }
+ .grid { grid-template-columns: 100% }
+ .grid > article { padding-right: 0 }
+ .root aside { border-left: 0; border-top: 1px solid var(--ligne); padding: 16px 0 0; margin-top: 20px }
+ .log { max-height: 40vh }
+ .log p { max-width: 88% }
+ .root header { margin-bottom: 14px; padding-bottom: 12px }
+}
+@media (prefers-reduced-motion: reduce) {
+ .root:has(textarea:disabled) .status::before,
+ .root:has(textarea:disabled) .log > div:last-child > div::before,
+ .root:has(textarea:disabled) .log > h2::before { animation: none }
 }

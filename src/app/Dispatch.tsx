@@ -201,11 +201,11 @@ export default function Dispatch(p: Props) {
                   {j.slot.slice(0, 5)}
                   <small>{date(j)}</small>
                 </time>
-                {j.stage === "À affecter" && <em>Créneau proposé</em>}
+                {j.stage === "À affecter" && <em className={s.wait}>Créneau proposé</em>}
                 {j.priority !== "P3" && (
-                  <em>{j.priority === "P1" ? "Urgente" : "Prioritaire"}</em>
+                  <em className={j.priority === "P1" ? s.urgent : undefined}>{j.priority === "P1" ? "Urgente" : "Prioritaire"}</em>
                 )}
-                {conflicts(j) && <em>Conflit de planning</em>}
+                {conflicts(j) && <em className={s.urgent}>Conflit de planning</em>}
               </button>
             ))}
           </div>
@@ -234,7 +234,7 @@ export default function Dispatch(p: Props) {
           {visible && (
             <article className={s.card}>
               <div className={s.heading}>
-                <strong>{job.stage}</strong>
+                <strong className={s.stage} data-stage={job.stage}>{job.stage}</strong>
                 <time>
                   {job.stage === "À affecter" && <span>Créneau proposé · </span>}
                   {date(job)} · {job.slot}
