@@ -1,3 +1,5 @@
+> **Brévan OS** · [Débrief business et conducteur des slides](DEBRIEF-BUSINESS.md) · Lire avant toute mise à jour du pitch ou des projections.
+
 # Kaoly Hackathon — Paris 2026
 
 > **⭐ Star this repo & clone it right now to get started:**

@@ -1,3 +1,5 @@
+> **Brévan OS** · [Débrief business et conducteur des slides](../DEBRIEF-BUSINESS.md) · Lire avant toute mise à jour du pitch ou des projections.
+
 # [Your Project Name] — Brévane 2.0
 
 > **One-line pitch:** *[Replace with 1 crisp sentence explaining what you built and why it matters for Brévane 2.0 / Kaoly.]*
