@@ -1,5 +1,5 @@
 S[11] = {
-  dur: 15,
+  dur: 16,
   label: 'The return',
   foot: '105 extra jobs × €11,036 average × 25% margin − €60,000 budget. Hypothesis to test in a pilot.',
   css: `

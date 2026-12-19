@@ -1,5 +1,5 @@
 S[8] = {
-  dur: 14,
+  dur: 17,
   label: 'Why it pays',
   foot: 'Hypothesis: +6 yes per 100 on 1,756 late offers · 25% margin · €60k budget',
   css: `

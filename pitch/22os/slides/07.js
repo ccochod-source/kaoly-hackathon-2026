@@ -1,5 +1,5 @@
 S[7] = {
-  dur: 10,
+  dur: 12,
   label: 'Signed on the phone',
   foot: '',
   css: `

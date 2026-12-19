@@ -1,5 +1,5 @@
 S[10] = {
-  dur: 13,
+  dur: 14,
   label: 'How we make money',
   foot: 'Pilot pricing to validate with the CFO',
   css: `
