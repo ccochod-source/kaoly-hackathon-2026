@@ -16,9 +16,22 @@ The team will supply the ad separately.
 
 “Look at how often customers said yes. When we sent a quote within three days, 42 out of 100 accepted. When we took longer, only 31 did. Here’s what we changed.”
 
-## 01:08–01:48 · Live-product footage
+## 01:08–01:48 · Product walkthrough · Speaker 2
 
-Let the music play. English translations were applied to snapshots of the actual Lyon workflow. The €450 repair shows the handoff from a technician to the office. The financial scenario uses the full annual quote portfolio, including larger jobs.
+Speak over the music. Each line starts on the next cut.
+
+| Pitch time | Screen | What to say |
+|---|---|---|
+| 01:08 | Operations | “The dashboard flags 43 jobs waiting for parts.” |
+| 01:13 | Customer | “In Lyon, a restaurant reports a cooler failure before lunch.” |
+| 01:18 | Dispatch | “The dispatcher assigns the job to an available technician.” |
+| 01:23 | Route | “Here’s a sample route across Lyon. Eighteen minutes without traffic.” |
+| 01:28 | Report | “Cooling is back. The technician flags a thermostat replacement.” |
+| 01:33 | Quote | “The office uses that report to quote 450 euros.” |
+| 01:38 | Approval | “The customer approves on their phone. The decision stays on file.” |
+| 01:43 | Finance | “Across the business, finance can spot bills that need follow-up.” |
+
+The map is a separate example. The last screen is a portfolio view. The approved quote is not a paid invoice. Screens use English translations of the live French interface.
 
 ## 01:48–01:58 · One report · Speaker 2
 
@@ -36,13 +49,13 @@ Let the music play. English translations were applied to snapshots of the actual
 
 “Those jobs could bring in 1.16 million euros in sales. At a 25 percent margin, that leaves 290 thousand euros. After a 60 thousand euro budget, we keep nearly 230 thousand. That’s a 383 percent return.”
 
-## 02:39–02:51 · The rest of the million · Speaker 2
+## 02:39–02:51 · What one euro returns · Speaker 1
 
-“That would cover 23 percent of our million-euro goal. To close the gap, we’ll test fewer return trips and renewals of expired service contracts.”
+“In this scenario, every euro we spend earns three euros eighty-three after costs. And just twenty-two extra jobs cover the entire annual budget.”
 
-## 02:51–03:00 · The ask · Speaker 1
+## 02:51–03:00 · Close · Speaker 1
 
-“Back a ninety-day trial. We expand only if the same team earns more and urgent repairs stay on time.”
+“Same 150 people. Over a million in potential sales. Nearly 230 thousand after costs. Let’s prove it.”
 
 ## Investor questions
 
