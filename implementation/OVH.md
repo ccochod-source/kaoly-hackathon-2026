@@ -1,6 +1,6 @@
 # Brévan OS · Relais OVH et démarrage à deux
 
-Consulter [les comptes du binôme](08-ENVIRONMENT.md). Le binôme gère ElevenLabs et possède le VPS OVH. Clément gère OpenAI, Supabase et Vercel.
+Consulter [les comptes du binôme](08-ENVIRONMENT.md). Le binôme gère Twilio, ElevenLabs et le VPS OVH. Clément gère OpenAI, Supabase et Vercel. Utiliser uniquement l’API OpenAI de Clément pour les appels aux modèles de langage et le relais API de Codex. Claude Code reste l’outil du binôme. Exclure les API Anthropic et Mistral ainsi que Mapbox. Utiliser MapLibre et OpenFreeMap.
 
 ## État déclaré par l’équipe au 19 décembre
 

@@ -1,6 +1,6 @@
 # Brévan OS · 19 décembre 2026 · Paris
 
-Consulter [les comptes du binôme](08-ENVIRONMENT.md). Le binôme gère ElevenLabs et possède le VPS OVH. Clément gère OpenAI, Supabase et Vercel.
+Consulter [les comptes du binôme](08-ENVIRONMENT.md). Le binôme gère Twilio, ElevenLabs et le VPS OVH. Clément gère OpenAI, Supabase et Vercel. Utiliser uniquement l’API OpenAI de Clément pour les appels aux modèles de langage et le relais API de Codex. Claude Code reste l’outil du binôme. Exclure les API Anthropic et Mistral ainsi que Mapbox. Utiliser MapLibre et OpenFreeMap.
 
 **Lire en premier [le relais OVH et les consignes des deux équipes](OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Attendre la confirmation de connexion au VPS avant de commencer le build. Consulter [les composants à réutiliser](REUSE.md) avant de choisir les dépendances.
 
