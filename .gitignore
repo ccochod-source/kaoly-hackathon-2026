@@ -14,3 +14,8 @@ node_modules/
 dist/
 .next/
 *.zip
+
+BUILD-STATE.md
+src/server/generated.ts
+next-env.d.ts
+*.tsbuildinfo
