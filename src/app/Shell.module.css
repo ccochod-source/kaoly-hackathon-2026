@@ -10,7 +10,7 @@
   --rail: 56px;
   display: grid;
   grid-template: var(--h-entete) minmax(0, 1fr) / var(--rail) minmax(0, 1fr);
-  height: 100dvh;
+  height: calc(100dvh / var(--z));
   background: var(--fond);
   color: var(--encre);
 }
@@ -146,9 +146,9 @@
   position: absolute;
   right: 10px;
   top: calc(100% + 6px);
-  width: min(380px, calc(100vw - 20px));
+  width: min(380px, calc(100vw / var(--z) - 20px));
   box-sizing: border-box;
-  max-height: calc(100dvh - 72px);
+  max-height: calc(100dvh / var(--z) - 72px);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 4px;
@@ -248,7 +248,7 @@
   .side svg { width: 17px; height: 17px }
   .side h2 { font-size:13px; margin: 10px 10px 4px }
   .backdrop { display: block; grid-area: 2 / 2; z-index: 1; background: var(--voile); animation: voile var(--d-message) var(--courbe) both }
-  .pop { right: 6px; width: calc(100vw - 12px); max-height: calc(100dvh - 104px) }
+  .pop { right: 6px; width: calc(100vw / var(--z) - 12px); max-height: calc(100dvh / var(--z) - 104px) }
   .pop input { font-size:18.5px; height: 40px }
   .list button { min-height: 44px }
   .pop > div:first-child button { width: 40px; height: 40px }

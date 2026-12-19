@@ -4,7 +4,7 @@ button { font: inherit; cursor: pointer }
 
 /* ——— Chargement du planning ——— */
 .boot {
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--z));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -160,7 +160,7 @@ button { font: inherit; cursor: pointer }
 }
 
 /* ——— Ancienne vue terrain (Terrain.tsx) ——— */
-.field { display: grid; grid-template-columns: clamp(340px, 31vw, 460px) 1fr; min-height: 100dvh; background: var(--fond); color: var(--encre) }
+.field { display: grid; grid-template-columns: clamp(340px, 31vw, 460px) 1fr; min-height: calc(100dvh / var(--z)); background: var(--fond); color: var(--encre) }
 .field aside, .field section { overflow: auto; padding: 24px }
 .field aside { border-right: 1px solid var(--ligne); background: var(--fond) }
 .field section { background: var(--fond-toile); padding: 4vh 5vw }
