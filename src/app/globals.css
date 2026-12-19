@@ -63,3 +63,56 @@ button { font:inherit }
   .bo-nav button { width:25%; font-size:11px }
   .bo-shell { --dock:calc(68px + env(safe-area-inset-bottom)) }
 }
+
+.field,.director,.views{font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#191c21;--blue:#245ed7}
+.field{display:grid;grid-template-columns:clamp(360px,31vw,495px) 1fr;height:calc(100dvh - var(--dock));background:white}
+.field aside,.field section{overflow:auto;padding:32px}
+.field aside{border-right:1px solid #dddfe2}
+.field section{background:linear-gradient(165deg,#e1e5ea,#f7f8fa 46%,#fff 70%);padding:4vh 6vw}
+.line,.views{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.word{letter-spacing:.38em;font-size:16px}
+.field h1,.director h1,.field h2{font-weight:550;letter-spacing:-.05em;font-size:36px;margin:36px 0 18px}
+.field h2{margin:8px 0;font-size:clamp(29px,3vw,54px)}
+.field :is(select,input,textarea,button),.views button,.director button{font:inherit;border:none;border-radius:10px;background:#eff1f4;color:inherit;padding:12px;min-height:44px;cursor:pointer}
+.field select{max-width:100%;font-size:14px;font-weight:550;min-width:0}
+.field :is(input,textarea,label select){display:block;width:100%;margin:12px 0;cursor:auto}
+.field textarea{resize:vertical;height:60px}
+.field small,.field p,.field a,.director small{display:block;color:#575f69;font-size:14px;line-height:1.55}
+.field a{font-size:16px;text-underline-offset:4px}
+.route{margin:18px 0}
+.route button{display:flex;text-align:left;width:100%;padding:20px 14px;gap:18px;background:white;font-weight:550;line-height:1.4}
+.route small{margin-top:5px;font-weight:400}
+.route time{font-variant-numeric:tabular-nums}
+.route button:hover{background:#f6f7fa}
+.route button[aria-pressed=true]{background:#edf3ff;box-shadow:inset 3px 0 #306cec;color:#154cb4}
+.field em{color:#984705;font-size:14px;font-style:normal;display:block;margin:6px 0}
+.hero,.actions{max-width:840px;margin:auto}
+.hero b{font-size:24px;letter-spacing:-.05em}
+.hero span{font-size:14px}
+.van{display:block;width:100%;height:clamp(145px,28vh,330px);margin:1vh auto}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:18px;padding:20px 0;border-block:1px solid #dfe3e7;margin:24px 0 16px}
+.spec small:first-child{margin-bottom:5px}
+.field form button{flex:1;min-height:52px;font-weight:550}
+.field button.go,.views button[aria-pressed=true]{background:#2863da;color:white}
+.field button:disabled{opacity:.55}
+.bo-nav{background:#17191c;--blue:white;border:none}
+.bo-nav button{color:#bfc3ca;width:min(25%,190px)}
+.views{justify-content:center;padding:18px;background:white}
+.director{padding:4vw;background:#f4f5f7;min-height:85vh}
+.director article{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:24px 0}
+.director details{background:white;border-radius:14px;padding:20px;line-height:1.45}
+.director summary{cursor:pointer;list-style:none;color:#526071;font-size:14px}
+.director strong{display:block;font-size:clamp(24px,2.1vw,38px);letter-spacing:-.04em;color:#151921;margin:12px 0}
+.director .bo-map{height:420px;border-radius:18px}
+@media(max-width:800px){
+.field{display:block;height:auto}
+.field aside,.field section{padding:16px;overflow:visible}
+.field h1{font-size:26px;margin:12px 0}
+.field aside>p,.field aside>small{display:none}
+.route{display:flex;overflow:auto;scroll-snap-type:x mandatory;margin:12px 0 0;gap:6px}
+.route button{flex:none;width:86%;padding:12px;scroll-snap-align:start;font-size:14px;gap:10px}
+.van{height:118px}
+.spec{font-size:15px;margin:15px 0;padding:12px 0}
+.field form button,.views button{font-size:14px}
+.field form .line{position:sticky;bottom:var(--dock);background:white;padding-block:6px}
+}

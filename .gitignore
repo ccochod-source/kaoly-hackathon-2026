@@ -19,3 +19,5 @@ BUILD-STATE.md
 src/server/generated.ts
 next-env.d.ts
 *.tsbuildinfo
+
+.terrain*.json
