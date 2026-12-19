@@ -1,6 +1,6 @@
 # Claude Code Instructions — Kaoly Hackathon 2026
 
-**Lire en premier [le relais OVH et les consignes des deux équipes](implementation/OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Les branches O démarrent sans attendre SSH.
+**Lire en premier [le relais OVH et les consignes des deux équipes](implementation/OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Les branches O démarrent sans attendre SSH. Consulter [les composants à réutiliser](implementation/REUSE.md) avant de choisir les dépendances.
 
 Follow all instructions in [`AGENTS.md`](./AGENTS.md) and load the 4 skills inside `.agents/skills/` (or copy them to `.claude/skills/` if needed):
 - `.agents/skills/brevane-domain-primer/SKILL.md`
