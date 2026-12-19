@@ -11,24 +11,32 @@
  text-align:left;
 }
 .root * {box-sizing:border-box}
-.root header,.root footer,.bill div {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.root header,.root footer,.bill .line,.bill .net,.tools {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .root header {padding-bottom:28px;border-bottom:1px solid #e5e7ec;margin-bottom:28px}
 .root small {font-size:11px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;color:#596272}
 .root h1,.root h2 {line-height:1.12;letter-spacing:-.04em;margin:10px 0;font-weight:550}
 .root h1 {font-size:clamp(28px,4vw,46px)}
 .root h2 {font-size:25px}
-.root header span,.root .example {background:#eff4ff;color:#124ecc;border:0}
-.root header span {padding:7px 15px;border-radius:30px;font-size:13px}
+.root .status,.root .example {background:#eff4ff;color:#124ecc;border:0}
+.root .status {padding:7px 15px;border-radius:30px;font-size:13px}
+.tools {justify-content:flex-end}
+.lang {display:flex;border:1px solid #dce0e6;border-radius:30px;padding:3px;gap:2px}
+.root .lang button {min-height:32px;padding:4px 12px;border:0;border-radius:30px;font-size:12px;letter-spacing:.08em;background:transparent;color:#535c69}
+.root .lang button[aria-pressed=true] {background:#202329;color:white}
 .root p {color:#535c69}
 .root [role=alert] {background:#fff2ee;color:#8d2819;padding:15px;border-radius:12px}
+.root .note {font-size:13px;background:#fff8e6;color:#6b4e00;padding:8px 12px;border-radius:10px}
 .grid {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:32px;align-items:start}
 .root aside,.start {padding:clamp(18px,3vw,36px);background:#f6f7f9;border-radius:22px}
 .start {max-width:550px;margin:6vh auto}
+.cities {list-style:none;padding:0;margin:18px 0 8px;display:grid;gap:8px}
+.cities li {background:white;border-radius:12px;padding:10px 14px;font-size:14px;color:#535c69}
+.cities strong {display:block;color:#202329;font-size:13px;margin-bottom:2px}
 .root button,.root input,.root textarea {
  font:inherit;color:inherit;background:white;border:1px solid #dce0e6;border-radius:12px;
  padding:12px 16px;min-height:46px;max-width:100%;
 }
-.root button {cursor:pointer;font-weight:550;font-size:14px;transition:background .18s}
+.root button {cursor:pointer;font-weight:550;font-size:14px}
 .root button:hover:enabled {background:#e7edfa}
 .root .primary {background:var(--blue);color:white;border-color:transparent}
 .root .primary:hover:enabled {background:#1048c9}
@@ -36,16 +44,22 @@
 .root :focus-visible {outline:3px solid #89afff;outline-offset:2px}
 .root aside button,.start button,.root input,.root textarea {display:block;width:100%;margin-top:10px}
 .root aside button,.root .example {text-align:left}
-.root aside button:last-child {background:transparent;border-color:transparent;color:#535c69}
+.root aside > button:last-child {background:transparent;border-color:transparent;color:#535c69}
 .root label {display:block;font-size:13px;color:#525d70;margin:18px 0 12px}
 .root textarea {font-size:16px;resize:vertical;min-height:95px;color:#202329}
 .root footer .primary {margin-left:auto;min-width:32%}
 .log {max-height:44vh;overflow:auto;padding:12px 6px 22px 0;white-space:pre-wrap}
 .log p {width:fit-content;max-width:88%;margin:18px 0 16px auto;padding:12px 18px;border-radius:18px 18px 3px;background:#eff4ff;color:#183d84}
 .log > div > div {max-width:92%}
+.slot p {font-size:12.5px;line-height:1.4;margin:6px 4px 0}
 .bill {background:white;padding:18px;border-radius:12px;margin:20px 0;box-shadow:0 5px 18px #14244708;font-variant-numeric:tabular-nums}
-.bill div {margin-top:10px}
-.bill div:last-child {border-top:1px dashed #ccd2da;padding-top:14px;font-size:19px}
+.bill .line,.bill .net {margin-top:10px}
+.bill .net {border-top:1px dashed #ccd2da;padding-top:14px;font-size:19px}
+.sources {margin-top:14px;font-size:13px;color:#535c69}
+.sources summary {cursor:pointer;font-weight:550;color:#124ecc}
+.sources ul {margin:8px 0 0;padding-left:18px}
+.sources li {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.sources p {margin:8px 0 0;font-size:12px}
 @media(max-width:780px){
  .grid {grid-template-columns:100%;gap:22px}
  .log {max-height:36vh}
