@@ -1,5 +1,5 @@
 import {existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
-const modules = readdirSync('src/modules').filter(name=>name!=='qa' && existsSync('src/modules/'+name+'/index.ts'))
+const modules = readdirSync('src/modules').filter(name=>name!=='qa' && name!=='voicebackup' && existsSync('src/modules/'+name+'/index.ts'))
 const spec = JSON.parse(readFileSync('implementation/shared/API-SPECIFICATION.yaml','utf8'))
 const routes = Object.entries(spec.paths).flatMap(([path,methods])=>Object.entries(methods).map(([method,op])=>{
  const params = op.parameters.filter(p=>p.in==='query')

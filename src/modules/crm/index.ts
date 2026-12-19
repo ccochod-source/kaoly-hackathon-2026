@@ -27,7 +27,7 @@ async function search(input:Row, ctx:Context, broad:boolean) {
   const store = ctx.store as Context['store'] & Partial<Pick<InvocationStore,'searchCrm'>>
   const items:Row[] = []
   for(const kind of broad ? ['customer','job','equipment','contract'] : ['customer']) {
-    const rows = store.searchCrm
+    const rows:Row[] = store.searchCrm
       ? await store.searchCrm(kind,q,input.site,30-items.length)
       : await store.list(kind,input.site ? {site:input.site} : {})
     for(const row of rows) {

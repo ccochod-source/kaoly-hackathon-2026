@@ -1,3 +1,4 @@
+import {fallbackHandlers} from '../modules/voicebackup'
 import {handlers as pairing} from './voice-bridge'
 import {createHash} from 'node:crypto'
 import Ajv from 'ajv'
@@ -104,4 +105,4 @@ export const createRouter=(actions:Handlers,session:Session)=>async (req:Request
  }
 }
 
-export const serve=createRouter({...handlers,...pairing},sessionContext)
+export const serve=createRouter({...fallbackHandlers,...handlers,...pairing},sessionContext)
