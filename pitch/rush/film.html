@@ -1,0 +1,54 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Brévan OS · From breakdown to approval</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#010405;color:white;font:500 32px 'Helvetica Neue',Arial;overflow:hidden}
+main{width:1920px;height:1080px;position:relative;perspective:1600px;background:radial-gradient(ellipse at 70% 76%,#17445866,transparent 58%)}
+#photo{position:absolute;inset:0;background:linear-gradient(90deg,#010405 0%,#01040588 44%,transparent),url(../chef.png) center/cover}
+header,footer{position:absolute;left:100px;right:100px;display:flex;justify-content:space-between;align-items:center}header{top:68px;font-size:43px;letter-spacing:-2px;font-weight:650}footer{bottom:59px;font-size:22px;color:#b1ccdb}
+small{font:24px Menlo,monospace;text-transform:uppercase;letter-spacing:3px;color:#adefff}
+article{position:absolute;left:100px;top:340px;width:825px}h1{font-size:100px;line-height:1;letter-spacing:-6px;margin:36px 0;font-weight:550}em{color:#a7efff;font-style:normal}
+section{position:absolute;width:670px;left:1070px;top:170px;height:730px;padding:58px;background:linear-gradient(123deg,#bdf6ff88,#1b4557dd 19%,#06121af7 60%,#0a3446ee);border:2px solid #c6faff;border-radius:32px;box-shadow:inset 0 0 35px #8eeaff77,0 0 12px #90e7ff55;overflow:hidden}
+section:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 33%,#cffaff44,transparent 66%);transform:translateX(var(--shine))}
+h2{font-size:53px;letter-spacing:-2px;margin:23px 0 40px}p{margin:0;padding:22px 0;border-top:1px solid #a7efff57;font-size:34px;letter-spacing:-.7px}p span{display:block;color:#a6c8d6;font-size:23px;margin-bottom:8px}
+b{position:absolute;bottom:55px;left:55px;right:55px;text-align:center;border-radius:50px;background:#baf3ff;color:#061a21;padding:20px;font-size:31px}
+#light{position:absolute;left:720px;width:1350px;top:845px;height:140px;background:radial-gradient(ellipse,#dfffffc9,#50cfff44 22%,transparent 65%)}
+#rail{position:absolute;top:800px;left:108px;display:flex;gap:15px}i{width:74px;height:6px;background:#25414d}
+#flash{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#9eeaff64 48%,#ddffffb0 50%,transparent 60%)}
+section{padding:0;transform-origin:center;border-radius:22px;border:3px solid #a9efff;box-shadow:0 0 25px #84dbff5c;background:#000}section img{position:absolute;max-width:none}section:after{opacity:.28}#tap{position:absolute;border:5px solid #68dfff;background:#aaf6ff55;box-shadow:0 0 26px #47caff;width:70px;height:70px;border-radius:100%}h1{font-size:91px}
+</style><main><div id=photo></div><div id=light></div><header><div><em>///</em> Brévan OS</div><small>LYON　 /　 BISTROT LUMIÈRE</small></header><article></article><section></section><div id=rail></div><footer>Brévan OS　 /　 English screen translation　 /　 Demo case<span></span></footer><div id=flash></div></main>
+<script>
+const data=[
+['Customer','A breakdown','before lunch.','Service request','Equipment','Walk-in cooler','Problem','Cooling has stopped. Lunch service starts at noon.','Send request'],
+['Dispatch','One job.','One owner.','Assign a technician','Location','Lyon · 69003','Equipment','Walk-in cooler','Assign technician'],
+['Field service','The job reaches','the technician.','Today’s job','Customer','Bistrot des Halles','Issue','Cooler failure before lunch service','Start trip'],
+['Technician','Cooling returns.','A part is needed.','Service report','Work completed','Temporary restart','Next step','Replace the thermostat','Complete visit'],
+['Office','The report','becomes a quote.','Prepare quote','Work required','Thermostat replacement','Quote amount','€450','Save quote'],
+['Customer','One tap to','approve €450.','Review quote','Repair','Thermostat replacement','Total','€450','Accept quote'],
+['Confirmation','The decision','stays on file.','Service history','Customer','Bistrot des Halles','Quote','€450 · Accepted','✓  Approval saved'],
+['Paris + Lyon','Brévan OS','From fault to quote.']]
+const $=q=>document.querySelector(q),cl=x=>Math.max(0,Math.min(x,1)),ease=x=>1-(1-cl(x))**4
+let prev=-1
+async function draw(t){
+let n=Math.floor(t/5),s=t%5,a=data[n],k=ease(s/1.1),out=cl((s-4.5)*2)**2,u=$('section'),r=$('article'),hit=Math.sin(Math.PI*cl((s-3.5)/.5))
+if(n!==prev){prev=n;r.innerHTML='<small>'+a[0]+'</small><h1>'+a[1]+'<br><em>'+a[2]+'</em></h1>'
+u.innerHTML=n===7?'':'<img src="ui'+n+'.png"><div id=tap></div>'
+if(n!==7)await $('section img').decode()
+$('#rail').innerHTML=data.map((_,j)=>'<i style="'+(j<=n?'background:#aaf3ff;box-shadow:0 0 18px #65dfff':'')+'"></i>').join('')
+$('footer span').textContent='0'+(n+1)+'　/　08'}
+$('#photo').style.opacity=n===7?k:n===0?.35*(1-ease(s/4)):0
+$('#photo').style.transform='scale('+(1.08-.016*s)+')'
+$('#light').style.opacity=n===7?0:k*(1-out)
+$('#flash').style.transform='translateX('+(-110+220*cl(s/.76))+'%)'
+r.style.transform='translateY('+((1-k)*120-out*40)+'px)';r.style.opacity=k*(1-out)
+u.style.opacity=n===7?0:k*(1-out)
+u.style.transform='translate3d('+((1-k)*450-out*260)+'px,0,'+(-380*(1-k)+85*Math.sin(s*.64))+'px) rotateY('+(-37*(1-k)+8*Math.sin(s*1.14)-20*out)+'deg) rotateX('+(6-2*s)+'deg)'
+u.style.setProperty('--shine',(-126+260*cl(s/3.3))+'%')
+
+if(n===7)return
+const [cx,cy,w,h,tx,ty,mag]=[[770,356,460,695,770,586,1.35],[1090,440,790,590,1305,626,1.45],[770,397,460,770,775,333,1.26],[770,448,460,802,760,486,1.32],[1280,510,490,616,1310,620,1.4],[770,558,460,738,770,795,1.42],[770,562,460,710,770,688,1.42]][n]
+const q=cl((s-1.25)/1.85)**2*(3-2*cl((s-1.25)/1.85)),f=(n===1?995/w:790/h),z=1+(n===4?.14:.01)*q,W=w*f,H=h*f
+let x=Math.max(w/z/2,Math.min(1540-w/z/2,cx+(tx-cx)*q*.04)),y=Math.max(h/z/2,Math.min(950-h/z/2,cy+(ty-cy)*q*.73))
+u.style.width=W+'px';u.style.height=H+'px';u.style.top=(534-H/2)+'px';u.style.left=((n===1?1340:1370)-W/2)+'px'
+$('section img').style='width:'+1540*f*z+'px;left:'+(W/2-x*f*z)+'px;top:'+(H/2-y*f*z)+'px'
+$('#tap').style='left:'+(W/2+(tx-x)*z*f-35)+'px;top:'+(H/2+(ty-y)*z*f-35)+'px;opacity:'+([0,1,4,5].includes(n)?cl(1-Math.abs(s-3.68)*2):0)+';transform:scale('+(s-3+.2)+')'
+}
+</script></html>
