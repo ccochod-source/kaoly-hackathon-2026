@@ -72,3 +72,5 @@ Base arrondie de 9 720 € par vente × 25 % de marge contributive supposée, mo
 ## Vérification des chiffres
 
 Depuis la racine, lancer `python3 evidence/pitch.py` pour reproduire les chiffres du pitch. [Analyse commerciale élargie](evidence/commercial.md) sur 23 mois, [analyse terrain](evidence/operations.md), [facturation](evidence/factures.md), [conditions](data/documents/conditions_contrats_2026.md), [tarifs](data/documents/grille_tarifaire_2026.md), [garanties](data/documents/garanties_fabricants.md). Pour une nouvelle version des exports, recalculer les chiffres et revoir les slides avant diffusion.
+
+Le cockpit et les simulateurs lisent [les agrégats](src/business.json). Lancer `python3 scripts/business.py` depuis la racine pour les régénérer. Vérifier les écarts et versionner le JSON avec le code.

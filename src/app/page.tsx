@@ -24,16 +24,16 @@ function Icon({ index }: { index: number }) {
 const fmt = (n: number) => n.toLocaleString("fr-FR", {maximumFractionDigits: 2});
 const b = business;
 const priorities = [
-  ["Factures sans relance", fmt(b.unreminded)+" €", "Vérifier les règlements reçus, puis relancer les plus gros soldes. Total en retard, toutes relances confondues : "+fmt(b.overdue)+" €."],
-  ["Devis de remplacement tardifs", fmt(b.slow), "Revoir avec l’ADV les délais d’envoi. Devis gagnés parmi les envois tardifs : "+fmt(b.slowWon)+" sur "+fmt(b.slow)+". Envois rapides : "+fmt(b.fastWon)+" sur "+fmt(b.fast)+"."],
-  ["Appels SAV manqués", fmt(b.missed), "Croiser le journal des "+fmt(b.calls)+" appels avec les rappels effectués avant de rappeler les clients."],
+  [fmt(b.invoiceCount)+" factures sans relance", fmt(b.unreminded)+" €", "Vérifier les règlements reçus, puis relancer les plus gros soldes. Total en retard, toutes relances confondues : "+fmt(b.overdue)+" €."],
+  ["Devis de remplacement tardifs", fmt(b.slow), "Envois au-delà de trois jours, de novembre 2025 à octobre 2026. Revoir avec l’ADV les délais d’envoi. Devis gagnés parmi les envois tardifs : "+fmt(b.slowWon)+" sur "+fmt(b.slow)+". Envois rapides : "+fmt(b.fastWon)+" sur "+fmt(b.fast)+"."],
+  ["Appels SAV manqués", fmt(b.missed), "Sur les douze derniers mois, une tentative manquée peut être un rappel. Croiser le journal des "+fmt(b.calls)+" appels avec les rappels effectués avant de rappeler les clients."],
   ["Interventions en attente de pièces", fmt(b.waiting), "Confirmer les dates de livraison auprès des fournisseurs avant de réserver les créneaux de reprise."],
-  ["Prospects", fmt(b.prospects), "Vérifier le dernier contact dans le CRM et attribuer les prochaines relances aux commerciaux."],
+  ["Clients à reconquérir", fmt(b.prospects), "Contrats échus sur douze mois, sans contrat actif identifié. Vérifier le dernier contact dans le CRM et attribuer les prochaines relances aux commerciaux."],
 ];
 
 const cities = {
-  idf: { name: "Paris", lat: 48.8566, lon: 2.3522 },
-  lyon: { name: "Lyon", lat: 45.764, lon: 4.8357 },
+  idf: { name: "Paris", town:"Gennevilliers", lat: 48.93, lon: 2.30 },
+  lyon: { name: "Lyon", town:"Vénissieux", lat: 45.70, lon: 4.89 },
 };
 
 function AgencyMap() {
@@ -56,12 +56,12 @@ function AgencyMap() {
           return <img key={i} alt="" draggable={false} width="256" height="256" style={{left:Math.round((u-x)*256),top:Math.round((v-y)*256)}} src={`https://tile.openstreetmap.org/${zoom}/${u}/${v}.png`} onError={()=>fail(true)}/>;
         })}
       </div>
-      <div className="bo-pin" aria-label={"Centre de "+city.name}/>
+      <div className="bo-pin" aria-label={"Centre de "+city.town}/>
       <div className="bo-zoom">{[1,-1].map(d=><button key={d} disabled={zoom+d<7||zoom+d>15} aria-label={d>0?"Zoom avant":"Zoom arrière"} onClick={()=>change(zoom+d)}>{d>0?"+":"−"}</button>)}</div>
     </>}
     <div className="bo-switch">{(["idf","lyon"] as const).map(id=><button key={id} aria-pressed={agency===id} onClick={()=>select(id)}>{cities[id].name}</button>)}</div>
     <div className="bo-summary" aria-live="polite">
-      <small>Agence de {city.name} · 1–5 déc. 2026</small>
+      <small>{city.town} · Commune · 1–5 déc. 2026</small>
       <strong>{fmt(stats.planned+stats.active+stats.waiting)} interventions</strong>
       {stats.planned} planifiées · {stats.active} en cours · {stats.waiting} en attente
     </div>

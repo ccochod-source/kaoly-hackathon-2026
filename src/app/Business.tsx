@@ -29,8 +29,8 @@ export default function Business({view}: {view: 'cash' | 'result'}) {
   const base = b.slow ? b.slowWon / b.slow : 0
   const maxLift = Math.max(0, Math.min(10, Math.floor((1 - base) * 100 + 1e-8)))
   const gain = Math.min(lift, maxLift)
-  const sales = volume * gain / 100 * b.basket
-  const unit = b.basket * margin / 100
+  const sales = volume * gain / 100 * Math.round(b.basket)
+  const unit = Math.round(b.basket) * margin / 100
   const net = sales * margin / 100 - fee
   const potential = b.unreminded * share / 100
 
@@ -63,7 +63,7 @@ export default function Business({view}: {view: 'cash' | 'result'}) {
           <h3>Factures échues et impayées</h3>
           <div className={s.amount}>{euro(b.overdue)} TTC</div>
           <div className={s.metric}>
-            <div className={s.row}>Sans relance<strong>{euro(b.unreminded)} TTC</strong></div>
+            <div className={s.row}>{number(b.invoiceCount)} sans relance<strong>{euro(b.unreminded)} TTC</strong></div>
             <Bar ratio={b.overdue ? b.unreminded / b.overdue : 0} />
             <small>{b.overdue ? percent(b.unreminded / b.overdue) + ' des montants échus. ' : ''}
               Seules les factures avec un compteur de relances à zéro sont retenues. Les champs vides sont exclus.</small>
