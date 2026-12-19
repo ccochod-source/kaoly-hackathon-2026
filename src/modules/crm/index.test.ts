@@ -31,3 +31,20 @@ test('homonymes distincts, recherche et fiche isolées',async ()=>{
   await assert.rejects(handlers['POST customers']({...input,name:' '},a),{status:422})
   await assert.rejects(handlers['GET customers']({q:'test'},{...a,role:'customer'}),{status:403})
 })
+
+test('alias lookup joins only canonical customer records and explicitly linked equipment',async()=>{
+  const ctx=session()
+  const records:Record<string,Row[]>={
+    customer:[{customerId:'c',aliases:['external']}],
+    equipment:[{equipmentId:'e',contractId:'k'},{equipmentId:'other'}],
+    contract:[{contractId:'k'}],
+    visit:[]
+  }
+  ctx.store.list=async(kind,filter)=>{
+    if(kind!=='customer') assert.deepEqual(filter,{customerId:'c'})
+    return records[kind]
+  }
+  const result=await handlers['GET customer']({customerId:'external'},ctx)
+  assert.deepEqual(result.contracts,[{contractId:'k',equipmentIds:['e']}])
+  await assert.rejects(handlers['POST customers']({}, {...ctx,role:'director'}),{status:403})
+})

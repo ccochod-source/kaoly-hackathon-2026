@@ -5,7 +5,7 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -60,8 +60,31 @@ def normalize(row, issues):
     return out
 
 
+DAYS = {f'2026-12-0{i}' for i in range(1,6)}
+RULES = ('conditions_contrats_2026','grille_tarifaire_2026','procedure_depannage_2019')
+
+
+def contract_term(r):
+    # Keep the exported value independently of the inclusive sales boundary.
+    r['sourceEndDate'] = r.get('date_fin')
+    if r['sourceEndDate'] or r.get('date_fin_raw') or r['statut'] != 'actif':
+        return
+    anchor = r.get('dernier_renouvellement') or r.get('date_debut')
+    if not anchor or r.get('dernier_renouvellement_raw'):
+        return
+    start = datetime.fromisoformat(anchor).date()
+    try:
+        anniversary = start.replace(year=start.year+1)
+    except ValueError:  # February 29
+        anniversary = start.replace(year=start.year+1, month=3, day=1)
+    r['date_fin'] = (anniversary - timedelta(days=1)).isoformat()
+    r['endDateBasis'] = 'dernier_renouvellement' if r.get('dernier_renouvellement') else 'date_debut'
+
+
 def records(files, revision, issues, counts, aliases):
     customers, by_siret, sites = {}, {}, {}
+    shifts, equipment, contracts = {}, {}, {}
+    scheduled, occupied = Counter(), set()
     initials = defaultdict(list)
     for name, kind in KINDS.items():
         meta = files[name]
@@ -81,6 +104,8 @@ def records(files, revision, issues, counts, aliases):
                 id_ = r['matricule']+'-'+r['date']
             if kind == 'kit':
                 id_ = r['technicien']+'-'+r['ref']
+            if not id_.strip() or (id_ in seen and kind in ('customer','employee','equipment','contract','job','shift')):
+                raise ValueError(f'Invalid key {path}:{n}')
             if id_ in seen:
                 issues['duplicate '+kind] += 1
                 id_ += '#'+str(n)
@@ -90,6 +115,7 @@ def records(files, revision, issues, counts, aliases):
             site = {'Gennevilliers':'idf','Vénissieux':'lyon'}.get(pick('site','agence'))
             site = site or ('lyon' if '_lyon' in name else 'idf' if '_idf' in name else sites.get(external or tech))
             if kind == 'employee':
+                r.update(name=f"{r['prenom']} {r['nom']}",role=r['poste'],level=r['niveau_technique'])
                 sites[id_] = site
                 initials[site,r['initiales']].append(id_)
             if r.get('Tech'):
@@ -102,7 +128,7 @@ def records(files, revision, issues, counts, aliases):
                 sites[id_] = site
                 siret = ''.join((pick('siret','Siret') or '').split())
                 verified = bool(re.fullmatch('[0-9]{14}',siret))
-                canonical = by_siret.setdefault(siret,id_) if verified else id_
+                canonical = by_siret.setdefault((site,siret),id_) if verified else id_
                 aliases.append((revision,path,id_,canonical,1,'SIRET' if verified else 'external ID'))
                 if canonical in customers:
                     customers[id_] = customers[canonical]
@@ -117,9 +143,32 @@ def records(files, revision, issues, counts, aliases):
             customer = customers.get(external,{}).get('id')
             if kind == 'customer':
                 customer = id_
+            if kind == 'contract':
+                contract_term(r)
+                contracts[id_] = customer
+            if kind == 'equipment':
+                equipment[id_] = (customer,r.get('contrat_id'))
+            if kind == 'shift':
+                r.update(onCall=r['astreinte']=='oui',working=r['statut']=='travail')
+            if kind == 'shift' and r['date'] in DAYS:
+                if not site or not r['statut']:
+                    raise ValueError(f'Invalid shift {id_}')
+                shifts[tech,r['date']] = r['statut']
             if kind == 'job':
                 start,end = r['creneau_prevu'].split('-')
-                r.update(start=date(r['date_prevue']+'T'+start),end=date(r['date_prevue']+'T'+end),
+                day = r['date_prevue']
+                if day not in DAYS or site != sites.get(tech) or not customer or start >= end:
+                    raise ValueError(f'Invalid planned job {id_}')
+                scheduled[site] += 1
+                if shifts.get((tech,day)) != 'travail':
+                    issues['planned outside working shift'] += 1
+                if (tech,day,start) in occupied:
+                    issues['overlapping planned jobs'] += 1
+                occupied.add((tech,day,start))
+                if r.get('equipement_id') and equipment.get(r['equipement_id'],(None,))[0] != customer:
+                    issues['planned equipment mismatch'] += 1
+                duration = datetime.fromisoformat(day+'T'+end)-datetime.fromisoformat(day+'T'+start)
+                r.update(durationMinutes=int(duration.total_seconds()/60),start=date(r['date_prevue']+'T'+start),end=date(r['date_prevue']+'T'+end),
                          priority=r['priorite'],symptoms=r.get('notes_dispatch'))
             if kind == 'visit':
                 r.update(durationMinutes=parse_lyon_duration_minutes(r['Durée']) if 'Durée' in r else r['duree_sur_site_min'])
@@ -128,7 +177,7 @@ def records(files, revision, issues, counts, aliases):
             occurred = pick('debut_intervention','Date interv','date_facture','Date','date','date_heure','start','date_demande','date_debut')
             r.update(id=id_,site=site,source='export',customerId=customer,technicianId=tech,
                      equipmentId=pick('equipement_id'),contractId=pick('contrat_id'),status=pick('statut','Etat'),
-                     evidence=dict(path=path,id=id_,revision=revision))
+                     evidence=dict(file=path,path=path,id=id_,revision=revision))
             r[kind+'Id'] = id_
             if kind != 'customer':
                 yield (revision,kind,id_,site,customer,r['equipmentId'],occurred,r,path,n)
@@ -136,6 +185,12 @@ def records(files, revision, issues, counts, aliases):
                 r['sourceRow'] = n
         if counts[path] != meta['rows']:
             raise ValueError(f'Unexpected count: {path}')
+    if scheduled != {'idf':143,'lyon':47} or Counter(day for _,day in shifts) != {
+            day:14 if day.endswith('05') else 62 for day in DAYS}:
+        raise ValueError('Incomplete simulated calendar')
+    for owner, link in equipment.values():
+        if link and (not owner or contracts.get(link) != owner):
+            issues['equipment contract mismatch'] += 1
     for key,r in customers.items():
         if key == r['id']:
             yield (revision,'customer',key,r['site'],key,None,None,r,r['evidence']['path'],r['sourceRow'])
@@ -163,7 +218,15 @@ def run(sql=False):
     digest = hashlib.sha256(schema.read_bytes())
     for meta in files.values():
         digest.update((DATA_DIR/meta['path']).read_bytes())
-    revision = 'v1-'+digest.hexdigest()
+    rules = {}
+    for key in RULES:
+        path = 'context-en/documents/'+key+'.md'
+        body = (DATA_DIR/path).read_text(encoding='utf-8')
+        if not body.strip():
+            raise ValueError(path)
+        rules[key] = (path,body)
+        digest.update(body.encode())
+    revision = 'v2-'+digest.hexdigest()
     issues, counts, aliases, batch = Counter(), {}, [], []
     if sql:
         print("BEGIN; SET LOCAL standard_conforming_strings=on; SET LOCAL TIME ZONE 'Europe/Paris';")
@@ -179,8 +242,13 @@ def run(sql=False):
         batch.append(row)
         if len(batch)==500:
             flush()
+    for key,(path,body) in rules.items():
+        payload = dict(id=key,body=body,source='export',evidence=dict(file=path,path=path,id=key,revision=revision))
+        batch.append((revision,'rule',key,None,None,None,None,payload,path,1))
+        totals['rule'] += 1
     flush()
     if sql:
+        print(f"DO $$ BEGIN IF (SELECT count(*) FROM ref.records WHERE revision={literal(revision)}) <> {sum(totals.values())} THEN RAISE EXCEPTION 'Record count mismatch'; END IF; END $$;")
         for i in range(0,len(aliases),500):
             insert('aliases','revision,source,external_id,canonical_id,confidence,reason',
                    aliases[i:i+500],'revision,source,external_id')

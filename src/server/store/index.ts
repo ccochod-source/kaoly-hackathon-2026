@@ -11,7 +11,7 @@ function fail(status:number):never{throw Object.assign(new Error('Session indisp
 let pool:Pool|undefined
 const transaction:Transaction=async run=>{
  if(!process.env.DATABASE_URL) fail(503)
- pool??=new Pool({connectionString:process.env.DATABASE_URL,max:4,connectionTimeoutMillis:3000})
+ pool??=new Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:3000})
  const client=await pool.connect()
  try{
   await client.query('begin')
@@ -28,10 +28,19 @@ export async function dbReady(){
  catch{return false}
 }
 let joins=0, windowStart=0
-type Base=Omit<Context,'invoke'|'requestId'>
+export type InvocationStore = Store & {
+ forInvocation(route:string,key:string,input:Row):InvocationStore
+ replay():Promise<Row|null>
+ session():Promise<Row>
+}
+type Base=Omit<Context,'invoke'|'requestId'|'store'> & {revision:string;store:InvocationStore}
+function fingerprint(input:Row){
+ return hash(JSON.stringify(input,(_,value)=>value && typeof value==='object' && !Array.isArray(value)
+   ? Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])) : value))
+}
 export async function sessionContext(req:Request,route:string,input:Row,key:string,setCookie:(s:string)=>void,tx:Transaction=transaction):Promise<Base>{
  const raw=req.headers.get('cookie')?.match(/(?:^|;\s*)bo_session=([a-f0-9]{64})(?:;|$)/)?.[1]
- const digest=hash(JSON.stringify(input))
+ const digest=fingerprint(input)
  const create=route==='POST sessions', join=route==='POST sessions/join'
  if(!raw&&!create&&!join)fail(401)
  function cookie(value:string){
@@ -81,55 +90,72 @@ export async function sessionContext(req:Request,route:string,input:Row,key:stri
   if(!active.rows.length)fail(401)
   return fn(q)
  })
- const store:Store & {session:()=>Promise<Row>}={
-  async session(){
-   if(create||join)return response
-   if(route==='GET events')return guarded(async q=>{
-    const after=Number(input.after)
-    if(!Number.isSafeInteger(after)||after<0)fail(422)
-    const items=(await q(`select epoch,seq::int,kind,entity_id as "entityId",version,payload,created_at as at
-     from demo.events where session_id=$1 and epoch=$2 and seq>$3 order by seq limit 100`,[session.id,session.epoch,after])).rows
-    return {items,cursor:items.at(-1)?.seq??after}
-   })
-   if(route!=='POST sessions/reset'||session.role!=='director')fail(403)
-   if(input.confirm!==true)fail(422)
-   const next=token()
-   const result=await guarded(async q=>{
-    const attempt=hash(route+session.id+key)
-    const prev=(await q('select response from demo.members where attempt=$1',[attempt])).rows[0]
-    if(prev)return prev.response
-    await q('update demo.sessions set epoch=epoch+1,seq=0,started_at=now(),join_hash=null where id=$1',[session.id])
-    await q('delete from demo.pairings where session_id=$1',[session.id])
-    const body={epoch:session.epoch+1}
-    await q('update demo.members set epoch=epoch+1,token_hash=$1,attempt=$2,response=$3 where token_hash=$4',[hash(next),attempt,JSON.stringify(body),args[2]])
-    return null
-   })
-   if(result)return result
-   cookie(next)
-   return {epoch:session.epoch+1}
-  },
-  async list(kind,filter){
-   return guarded(async q=>(await q(`with merged as (
-     select id,payload,version from demo.entities where session_id=$1 and epoch=$2 and kind=$3
-     union all select source_id,payload,0 from ref.records r where revision=$4 and kind=$3
-       and not exists(select 1 from demo.entities where session_id=$1 and epoch=$2 and kind=$3 and id=r.source_id)
-    ) select payload||jsonb_build_object('id',id,'version',version) as data from merged
-      where (payload||jsonb_build_object('id',id,'version',version)) @> $5::jsonb order by id`,
-     [session.id,session.epoch,kind,session.revision,JSON.stringify(filter)])).rows.map(r=>r.data))
-  },
-  async get(kind,id){return (await store.list(kind,{id}))[0]??null},
-  async commit(batch){
-   try{return await tx(async q=>(await q('select bo.apply_batch($1,$2,$3,$4,$5,$6) as result',
-     [args[2],session.epoch,route,key,digest,JSON.stringify(batch)])).rows[0].result)}
-   catch(e){
-    const code=(e as {code?:string}).code
-    if(code==='23505')fail(409)
-    if(code?.startsWith('B04'))fail(Number(code.slice(1)))
-    throw e
+ function forInvocation(route:string,key:string,input:Row):InvocationStore{
+  const digest=fingerprint(input)
+  const store:InvocationStore={
+   forInvocation,
+   async replay(){
+    if(!key || !route.startsWith('POST ') || route.startsWith('POST sessions'))return null
+    return guarded(async q=>{
+     const prior=(await q(`select body_hash,response from demo.requests
+      where session_id=$1 and epoch=$2 and operation=$3 and key=$4`,
+      [session.id,session.epoch,route,key])).rows[0]
+     if(!prior)return null
+     if(prior.body_hash!==digest)fail(409)
+     return prior.response
+    })
+   },
+   async session(){
+    if(create||join)return response
+    if(route==='GET events')return guarded(async q=>{
+     const after=Number(input.after??0)
+     if(!Number.isSafeInteger(after)||after<0)fail(422)
+     const items=(await q(`select epoch,seq::int,kind,entity_id as "entityId",version,payload,created_at as at
+      from demo.events where session_id=$1 and epoch=$2 and seq>$3 order by seq limit 100`,[session.id,session.epoch,after])).rows
+     return {items,cursor:items.at(-1)?.seq??after}
+    })
+    if(route!=='POST sessions/reset'||session.role!=='director')fail(403)
+    if(input.confirm!==true)fail(422)
+    const next=token()
+    const result=await guarded(async q=>{
+     const attempt=hash(route+session.id+key)
+     const prev=(await q('select response from demo.members where attempt=$1',[attempt])).rows[0]
+     if(prev)return prev.response
+     await q('update demo.sessions set epoch=epoch+1,seq=0,started_at=now(),join_hash=null where id=$1',[session.id])
+     await q('delete from demo.pairings where session_id=$1',[session.id])
+     const body={epoch:session.epoch+1}
+     await q('update demo.members set epoch=epoch+1,token_hash=$1,attempt=$2,response=$3 where token_hash=$4',[hash(next),attempt,JSON.stringify(body),args[2]])
+     return null
+    })
+    if(result)return result
+    cookie(next)
+    return {epoch:session.epoch+1}
+   },
+   async list(kind,filter){
+    return guarded(async q=>(await q(`with merged as (
+      select id,payload,version from demo.entities where session_id=$1 and epoch=$2 and kind=$3
+      union all select source_id,payload,0 from ref.records r where revision=$4 and kind=$3
+        and not exists(select 1 from demo.entities where session_id=$1 and epoch=$2 and kind=$3 and id=r.source_id)
+     ) select payload||jsonb_build_object('id',id,'version',version) as data from merged
+       where (payload||jsonb_build_object('id',id,'version',version)) @> $5::jsonb order by id`,
+      [session.id,session.epoch,kind,session.revision,JSON.stringify(filter)])).rows.map(r=>r.data))
+   },
+   async get(kind,id){return (await store.list(kind,{id}))[0]??null},
+   async commit(batch){
+    try{return await tx(async q=>(await q('select bo.apply_batch($1,$2,$3,$4,$5,$6) as result',
+      [args[2],session.epoch,route,key,digest,JSON.stringify(batch)])).rows[0].result)}
+    catch(e){
+     const code=(e as {code?:string}).code
+     if(code==='23505'||code==='23P01'||code==='40001')fail(409)
+     if(code?.startsWith('B04'))fail(Number(code.slice(1)))
+     throw e
+    }
    }
   }
+  return store
  }
- return {sessionId:session.id,role:session.role,locale:session.locale,epoch:session.epoch,now:businessTime(session.business_now),key,store}
+ const store=forInvocation(route,key,input)
+ return {revision:session.revision,sessionId:session.id,role:session.role,locale:session.locale,epoch:session.epoch,now:businessTime(session.business_now),key,store}
 }
 function businessTime(value:Date){
  // All sessions run within the first two days of December in metropolitan France.
