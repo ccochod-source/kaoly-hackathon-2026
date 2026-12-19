@@ -28,7 +28,7 @@ export async function dbReady(){
  catch{return false}
 }
 let joins=0, windowStart=0
-export type InvocationStore = Store & {
+export type InvocationStore = Omit<Store,'forInvocation'|'replay'> & {
  forInvocation(route:string,key:string,input:Row):InvocationStore
  replay():Promise<Row|null>
  session():Promise<Row>
