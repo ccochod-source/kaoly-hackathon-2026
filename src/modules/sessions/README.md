@@ -1,0 +1,7 @@
+# Sessions C1
+
+Appliquer une fois supabase/migrations/001_store.sql sur une base PostgreSQL vide dédiée. Utiliser un propriétaire dédié à cette base, sans privilège global. RLS bloque les rôles publics. Le serveur utilise le rôle propriétaire et contrôle le jeton via le contexte et la fonction bo.apply_batch. Configurer DATABASE_URL côté serveur uniquement, sur réseau privé avec TLS vérifié. Importer une révision validée via C2 avant de créer une session. Les sessions expirent après 24 h et sont purgées à la création ou jonction suivante.
+
+Le routeur transmet la requête, la route, le corps validé, la clé et le callback Set-Cookie à sessionContext. Utiliser un seul store.commit par intention. Les enregistrements source ont expectedVersion 0. Le lot complet doit inclure tous les champs à conserver. Pour une affectation fournir jobId, technicianId, start, end. Pour une réservation dépôt fournir site, ref, qty. Les stocks de véhicules et les liens client à portée réduite restent à intégrer. Le rôle customer est donc refusé. Les codes de jonction sont révoqués au reset. Une réémission de création sans le cookie obtenu initialement renvoie 409. La limite de jonction est locale à chaque processus.
+
+Le test PostgreSQL facultatif utilise BO_PGLITE_MODULE pointant sur le fichier dist/index.js de PGlite 0.3.15 disponible localement. Exécuter node --import tsx --test src/modules/sessions/store.test.ts à la racine. Le moteur embarqué sérialise les transactions, vérifier également la contention sur un vrai pool avant livraison.
