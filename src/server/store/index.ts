@@ -45,7 +45,7 @@ export async function sessionContext(req:Request,route:string,input:Row,key:stri
  const create=route==='POST sessions', join=route==='POST sessions/join'
  if(!raw&&!create&&!join)fail(401)
  function cookie(value:string){
-  setCookie('bo_session='+value+'; Path=/api/v1; HttpOnly; SameSite=Lax; Max-Age=86400'+(new URL(req.url).protocol==='https:'?'; Secure':''))
+  setCookie('bo_session='+value+'; Path=/api/v1; HttpOnly; SameSite=Lax; Max-Age=86400'+((process.env.BREVAN_PUBLIC_DEMO==='1'||new URL(req.url).protocol==='https:')?'; Secure':''))
  }
  if(join){
   if(Date.now()-windowStart>60000){joins=0;windowStart=Date.now()}

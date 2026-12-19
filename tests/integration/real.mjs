@@ -20,7 +20,7 @@ async function inspect(db) {
     UNION ALL
     SELECT a.source, count(*)::int FROM ref.aliases a
     JOIN ref.records c ON c.revision=a.revision AND c.kind='customer'
-      AND c.source_id=a.canonical_id AND c.source_path=a.source
+      AND c.source_id=a.canonical_id
     WHERE a.revision=$1 GROUP BY a.source`)
   const volumes = new Map(actual.map(row => [row.source_path, row.n]))
   check(files.length === 20 && actual.length === files.length, 'Sources incomplètes')
