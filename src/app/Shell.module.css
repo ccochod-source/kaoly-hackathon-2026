@@ -39,6 +39,7 @@
   position:relative;z-index:1001;background:var(--surface);
 }
 .brand,.tools,.roles,.side button,.pop>div:first-child {display:flex;align-items:center}
+.current {display:none}
 .brand {gap:12px;white-space:nowrap;font-size:19px;letter-spacing:-.045em}
 .brand span {font-weight:400;color:var(--muted)}
 .brand button,.tools button {position:relative;width:40px;height:40px;display:grid;place-items:center}
@@ -80,13 +81,23 @@
   .roles {justify-self:center}
 }
 @media(max-width:760px){
-  .shell {grid-template:100px minmax(0,1fr) / 0 minmax(0,1fr)}
-  .bar {grid-template-columns:1fr auto;padding:0 8px 6px}
+  .shell {grid-template:104px minmax(0,1fr) / 0 minmax(0,1fr)}
+  .bar {grid-template-columns:minmax(0,1fr) auto;padding:0 8px 6px}
+  .brand {min-width:0;gap:8px}
+  .brand b {font-size:16px}
+  .current {display:block;overflow:hidden;text-overflow:ellipsis;font-size:14px;letter-spacing:-.015em;font-weight:500;color:var(--muted);border-left:1px solid var(--rule);padding-left:8px}
+  .brand button,.tools>button {flex:none;width:44px}
+  .tools {gap:0}
   .roles {min-width:0;grid-area:2/1/3/-1;justify-self:stretch;font-size:clamp(11px,3vw,13px);overflow-x:auto}
   .roles button {flex:1 0 auto;padding:0 6px;min-height:40px}
   .shell[data-expanded=false] .side {display:none}
-  .side {position:relative;z-index:2;width:min(82vw,260px);box-sizing:border-box;background:var(--surface);border-radius:0}
+  .side {grid-area:2/2;position:relative;z-index:2;padding-bottom:calc(24px + env(safe-area-inset-bottom));width:min(82vw,260px);box-sizing:border-box;background:var(--surface);border-radius:0}
   .side button,.tools>button,.brand button {min-height:44px}
-  .backdrop {display:block;grid-area:2/2;z-index:1;background:#0002}
-  .pop {right:3vw}
+  .backdrop {display:block;grid-area:2/2;z-index:1;background:#0005}
+  .pop {right:3vw;overscroll-behavior:contain}
+  .pop input {font-size:16px}
+}
+@media(max-width:400px){
+  .brand b {display:none}
+  .current {padding:0;border:0;color:inherit;font-weight:600;font-size:16px}
 }

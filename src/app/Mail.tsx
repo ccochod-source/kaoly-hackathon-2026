@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { ChevronDown, Mail as Envelope } from "lucide-react";
 import type { Job, Props } from "./shared";
 import s from "./Mail.module.css";
@@ -41,6 +41,7 @@ function findMatches(rows: Job[], message: string) {
 }
 
 export default function Mail(p: Props) {
+  const id = useId();
   const [message, setMessage] = useState("");
   const [source, setSource] = useState("");
   const [choice, setChoice] = useState("");
@@ -55,8 +56,9 @@ export default function Mail(p: Props) {
   const confidence = match?.identified && match === matches[0] && !tied
     ? match.reference ? "élevée" : match.equipment ? "moyenne" : "faible"
     : "faible";
-  const ready = !!row && row.city === p.city && !!row.name.trim() &&
-    !!row.address.trim() && !!row.unit.trim() && !!note.trim() && note.length <= 1500;
+  const complete = !!row?.name.trim() && !!row.address.trim() && !!row.unit.trim();
+  const validNote = !!note.trim() && note.length <= 1500;
+  const ready = complete && row?.city === p.city && validNote;
 
   async function create() {
     if (busy || !ready || !row || confirmed !== match?.key) return;
@@ -83,10 +85,10 @@ export default function Mail(p: Props) {
 
   return (
     <details className={s.panel}>
-      <summary><Envelope size={17} /> Depuis un courriel <ChevronDown size={16} /></summary>
-      <fieldset disabled={busy} className={s.body}>
-        <label>Courriel de panne
-          <textarea rows={4} value={message} placeholder="Collez l’objet et le message…"
+      <summary><Envelope aria-hidden="true" size={17} /> Depuis un courriel <ChevronDown aria-hidden="true" size={16} /></summary>
+      <fieldset aria-label="Demande par courriel" aria-busy={busy} disabled={busy} className={s.body}>
+        <label>Courriel de panne (obligatoire)
+          <textarea required aria-describedby={id + "-help"} rows={4} value={message} placeholder="Collez l’objet et le message…"
             onChange={e => {
               setMessage(e.target.value);
               setSource("");
@@ -95,7 +97,7 @@ export default function Mail(p: Props) {
               setStatus("");
             }} />
         </label>
-        <small>Recherche locale dans les interventions. Aucun courriel envoyé.</small>
+        <small id={id + "-help"}>Recherche locale dans les interventions. Aucun courriel envoyé.</small>
         {!source && <button type="button" disabled={!message.trim()} onClick={() => {
           setSource(message.trim());
           setNote(message.trim());
@@ -104,8 +106,8 @@ export default function Mail(p: Props) {
           Aucun nom, adresse ou modèle reconnu dans les interventions disponibles.
           Ajoutez le nom complet ou la référence, ou utilisez la saisie d’appel.
         </span>}
-        {matches.length > 1 && <label>{tied ? "Plusieurs résultats à départager" : "Dossiers possibles"}
-          <select value={match?.key ?? ""} onChange={e => {
+        {matches.length > 1 && <label>{tied ? "Choisissez un dossier (obligatoire)" : "Dossiers possibles"}
+          <select required value={match?.key ?? ""} onChange={e => {
             setChoice(e.target.value);
             setConfirmed("");
             setStatus("");
@@ -117,23 +119,27 @@ export default function Mail(p: Props) {
           </select>
         </label>}
         {match && row && <>
-          <div className={s.result}>
-            <strong>{row.name} · {row.city}</strong>
+          <div className={s.result} role="status">
+            <strong>{row.name || "Client manquant"} · {row.city}</strong>
             <span>{row.address || "Adresse manquante"}</span>
             <span>{[row.unit || "Équipement manquant", row.model, row.place].filter(Boolean).join(" · ")}</span>
             <small>Confiance {confidence} · Relevé dans le courriel — {match.proof}</small>
+            {!complete && <span>Fiche incomplète. Choisissez un autre dossier ou utilisez la saisie d’appel.</span>}
             {!match.identified && <span>Client à vérifier sur la fiche.</span>}
             {!match.reference && <span>Modèle non identifié dans le courriel. Vérifiez la machine.</span>}
           </div>
-          <label>Note à enregistrer
-            <textarea rows={3} value={note} onChange={e => {
+          <label>Note à enregistrer (obligatoire)
+            <textarea required aria-invalid={!validNote} aria-describedby={id + "-note"} rows={3} value={note} onChange={e => {
               setNote(e.target.value);
               setConfirmed("");
               setStatus("");
             }} />
           </label>
-          <small>{note.length > 1500 ? "Raccourcissez la note à 1 500 caractères." :
-            "Retirez les signatures et les échanges inutiles."}</small>
+          <small id={id + "-note"} role="status">
+            {!note.trim() ? "Indiquez le motif de la demande." : note.length > 1500 ?
+              "Raccourcissez la note à 1 500 caractères." : "Retirez les signatures et les échanges inutiles."}
+          </small>
+          <small>{note.length} / 1 500 caractères</small>
           {row.city !== p.city ?
             <button type="button" onClick={() => {
               setConfirmed("");
@@ -141,7 +147,7 @@ export default function Mail(p: Props) {
             }}>Passer à l’agence de {row.city}</button> :
             <>
               <label className={s.check}>
-                <input type="checkbox" disabled={!ready} checked={confirmed === match.key}
+                <input required type="checkbox" disabled={!ready} checked={confirmed === match.key}
                   onChange={e => setConfirmed(e.target.checked ? match.key : "")} />
                 Je confirme le client, la machine et la note.
               </label>
@@ -149,7 +155,7 @@ export default function Mail(p: Props) {
                 onClick={create}>{busy ? "Création…" : "Créer la demande"}</button>
             </>}
         </>}
-        {status && <span role="status">{status}</span>}
+        <span role="status">{status}</span>
       </fieldset>
     </details>
   );

@@ -2,6 +2,7 @@
 
 import { ArrowRight, ChevronRight, Map } from "lucide-react";
 import business from "../business.json";
+import { lyonMissing } from "./Business";
 import type { Job, Props } from "./shared";
 import s from "./Home.module.css";
 
@@ -23,28 +24,32 @@ export default function Home(p: Props) {
   const dates = p.rows.map(j => j.day).filter(Boolean).sort();
   const first = dates[0];
   const last = dates[dates.length - 1];
-  const waiting = p.rows.filter(j => j.stage === "Pièce attendue").length;
+  const waiting = p.rows.filter(j => j.stage === "Pièce attendue");
+  const waitingJob = waiting.find(j => j.city === p.city && j.day === p.job.day)
+    ?? waiting.find(j => j.city === p.city) ?? waiting[0];
+  const useSnapshot = p.job.demo && p.rows.some(j => !j.priority || j.priority === "—") && !waitingJob;
   const metrics = [
     {
-      value: first ? number.format(waiting) : "—",
+      value: useSnapshot ? number.format(business.waiting) : first ? number.format(waiting.length) : "—",
       label: "Missions en attente de pièce",
-      proof: first
-        ? "Planning · " + shortDate.format(new Date(first)) +
+      proof: useSnapshot ? "Paris et Lyon · Relevé du 1ᵉʳ décembre 2026" : first
+        ? "Paris et Lyon · " + shortDate.format(new Date(first)) +
           (last === first ? "" : " – " + shortDate.format(new Date(last)))
         : "Aucune date dans le planning chargé",
-      tab: "Stocks",
+      tab: useSnapshot ? "Recommandations" : p.job.demo ? "Interventions" : "Stocks",
     },
     {
       value: number.format(business.missed),
       label: "Appels SAV manqués",
-      proof: "Aircall · " + number.format(business.calls) + " appels de déc. 2025 à nov. 2026",
-      tab: "Appels",
+      proof: "Paris et Lyon · Aircall · " + number.format(business.calls) + " appels de déc. 2025 à nov. 2026",
+      tab: p.job.demo ? "Performance" : "Appels",
     },
     {
       value: euros.format(business.unreminded),
-      label: "Impayés TTC sans relance",
-      proof: "Sage et EBP · " + number.format(business.invoiceCount) + " factures au 30 nov. 2026",
-      tab: "Relances",
+      label: "IDF · Impayés échus TTC sans relance enregistrée",
+      proof: "Sage · " + number.format(business.invoiceCount) + " factures au 30 nov. 2026. À Lyon, " +
+        number.format(lyonMissing) + " factures exclues du calcul faute de compteur de relances renseigné.",
+      tab: p.job.demo ? "Trésorerie" : "Relances",
     },
   ];
   const agency = p.rows.filter((j) => j.city === p.city);
@@ -128,10 +133,13 @@ export default function Home(p: Props) {
         </section>
 
         <section className={s.metrics}>
-          <h2>Paris et Lyon</h2>
+          <h2>Indicateurs clés</h2>
           <div>
             {metrics.map(({ value, label, proof, tab }) => (
-              <button key={tab} onClick={() => p.go(tab)} title={"Ouvrir " + tab}>
+              <button key={tab} onClick={() => {
+                if (tab === "Interventions" && waitingJob) p.select(waitingJob);
+                p.go(tab);
+              }} title={"Ouvrir " + tab}>
                 <strong>{value}</strong>
                 <span>{label} <ChevronRight size={14} /></span>
                 <small>{proof}</small>

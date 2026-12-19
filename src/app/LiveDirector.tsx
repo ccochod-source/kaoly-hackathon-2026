@@ -6,10 +6,10 @@ import s from './LiveDirector.module.css'
 export type Locale = 'fr' | 'en'
 type Row = Record<string, unknown>
 type Site = 'idf' | 'lyon'
-type Kind = 'customer.created' | 'job.created' | 'quote.created' | 'assignment.confirmed' | 'order.confirmed'
+type Kind = 'job.status_changed' | 'customer.created' | 'job.created' | 'quote.created' | 'assignment.confirmed' | 'order.confirmed'
 export type Line = {
   seq: number; kind: Kind; id: string; at: string; site?: Site; jobId?: string
-  priority?: string; cents?: number; technicianId?: string; start?: string; end?: string
+  stage?: string; priority?: string; cents?: number; technicianId?: string; start?: string; end?: string
 }
 export type Live = {
   epoch: number; cursor: number; feed: Line[]
@@ -52,14 +52,22 @@ export function reduceEvents(state: Live, items: unknown): Live {
     if (next === state) next = {...state, feed: [...state.feed], jobs: {...state.jobs}, seen: {...state.seen}}
     next.cursor = seq
     const kind = String(e.kind)
-    const id = text(e.entityId)
-    if (!KINDS.includes(kind) || !id || next.seen[kind + ':' + id]) continue
-    next.seen[kind + ':' + id] = true
     const p = (e.payload && typeof e.payload === 'object' ? e.payload : {}) as Row
+    const id = text(e.entityId) ?? text(p.jobId)
+    if (!id) continue
+    if (kind === 'job.status_changed') {
+      // The same job can progress through several stages. Only deduplicate by sequence.
+      const jobId = text(p.jobId) ?? id
+      next.feed.push({kind, seq, id, jobId, at: text(e.at) ?? '',
+        site: siteOf(p.site) ?? next.jobs[jobId]?.site,
+        stage: text(p.status) ?? text(p.stage)})
+      continue
+    }
+    if (!KINDS.includes(kind) || next.seen[kind + ':' + id]) continue
+    next.seen[kind + ':' + id] = true
     const line: Line = {seq, kind: kind as Kind, id, at: text(e.at) ?? '', jobId: kind === 'job.created' ? id : text(p.jobId)}
-    if (kind === 'customer.created') line.site = siteOf(p.site)
+    line.site = siteOf(p.site)
     if (kind === 'job.created') {
-      line.site = siteOf(p.site)
       line.priority = text(p.priority)
       next.jobs[id] = {site: line.site, priority: line.priority}
       if (line.priority === 'P1') next.p1++
@@ -118,17 +126,17 @@ function restore(raw: string | null): Saved | null {
 
 const T = {
   fr: {
-    kicker: 'Démo en direct · Paris + Lyon', title: 'Activité des appels',
+    kicker: 'Démo en direct · Paris + Lyon', title: 'Suivi des interventions', reopen: 'Rouvrir la démo',
     intro: 'Ouvrez une session de démonstration, puis transmettez le code à la vue Appels. Chaque client, mission, devis, créneau et commande s’affiche ici dès son enregistrement.',
     open: 'Ouvrir la démo en direct', opening: 'Ouverture…',
-    code: 'Code de session', hint: 'À saisir dans la vue Appels, champ Code de la direction',
+    code: 'Code de session', hint: 'Dans une fenêtre privée, ouvrez Appels et saisissez ce code dans « Code de la direction ».',
     copy: 'Copier le code', copied: 'Code copié', copyFail: 'Copie impossible, recopiez le code.',
     status: {ok: 'En direct', pending: 'Synchronisation…', network: 'Hors ligne · nouvel essai', unavailable: 'Service indisponible'},
-    p1: 'Missions P1', slots: 'Créneaux réservés', committed: 'Commande engagée',
+    p1: 'Missions P1', slots: 'Créneaux réservés', committed: 'Montant engagé',
     orders: (n: number) => n + (n > 1 ? ' commandes HT' : ' commande HT'),
     simulation: 'Simulation de démonstration · aucun encaissement',
-    feed: 'Fil d’activité', read: (n: number) => n + ' événement' + (n > 1 ? 's lus' : ' lu') + ' · mise à jour toutes les 2,5 s',
-    loading: 'Chargement des événements…', empty: 'En attente du premier appel',
+    feed: 'Fil d’activité', read: (n: number) => n + ' événement' + (n > 1 ? 's affichés' : ' affiché') + ' · toutes les 2,5 s',
+    loading: 'Chargement des événements…', empty: 'En attente de la première activité',
     reset: 'Réinitialiser la démo', resetting: 'Réinitialisation…',
     confirm: 'Réinitialiser la démo ? Les clients, missions, devis, créneaux et commandes de cette session seront effacés, et la vue Appels devra rejoindre à nouveau.',
     notice: {resetCode: 'Démo réinitialisée. Transmettez le nouveau code à la vue Appels.',
@@ -147,17 +155,17 @@ const T = {
     lang: 'fr-FR',
   },
   en: {
-    kicker: 'Live demo · Paris + Lyon', title: 'Call activity',
+    kicker: 'Live demo · Paris + Lyon', title: 'Job activity', reopen: 'Reopen demo',
     intro: 'Open a demo session, then hand the code to the Calls view. Every customer, job, quote, slot and order shows up here as soon as it is recorded.',
     open: 'Open the live demo', opening: 'Opening…',
-    code: 'Session code', hint: 'Enter it in the Calls view, Director code field',
+    code: 'Session code', hint: 'In a private window, open Calls and enter this code in “Manager code”.',
     copy: 'Copy code', copied: 'Code copied', copyFail: 'Copy failed, type the code instead.',
     status: {ok: 'Live', pending: 'Syncing…', network: 'Offline · retrying', unavailable: 'Service unavailable'},
     p1: 'P1 jobs', slots: 'Booked slots', committed: 'Committed order value',
-    orders: (n: number) => n + (n > 1 ? ' orders excl. VAT' : ' order excl. VAT'),
+    orders: (n: number) => n + (n !== 1 ? ' orders excl. VAT' : ' order excl. VAT'),
     simulation: 'Demo simulation · no payment collected',
-    feed: 'Activity feed', read: (n: number) => n + ' event' + (n > 1 ? 's' : '') + ' read · refreshed every 2.5 s',
-    loading: 'Loading events…', empty: 'Waiting for the first call',
+    feed: 'Activity feed', read: (n: number) => n + ' event' + (n !== 1 ? 's' : '') + ' shown · refreshed every 2.5 s',
+    loading: 'Loading events…', empty: 'Waiting for activity',
     reset: 'Reset the demo', resetting: 'Resetting…',
     confirm: 'Reset the demo? Customers, jobs, quotes, slots and orders of this session will be erased, and the Calls view will have to join again.',
     notice: {resetCode: 'Demo reset. Hand the new code to the Calls view.',
@@ -191,8 +199,21 @@ function slot(line: Line, t: Copy) {
   const from = hour(line.start, t), to = hour(line.end, t)
   return day && from ? day + ', ' + from + (to ? '–' + to : '') : ''
 }
+const updates: Record<string, [string, string]> = {
+  created: ['À affecter', 'Awaiting assignment'],
+  assigned: ['Intervention prévue', 'Job scheduled'],
+  en_route: ['Technicien en route', 'Technician on the way'],
+  on_site: ['Technicien sur place', 'Technician on site'],
+  waiting_parts: ['Pièce attendue', 'Waiting for a part'],
+  in_progress: ['Intervention en cours', 'Job in progress'],
+  completed: ['Intervention terminée', 'Job completed'],
+}
 function describe(line: Line, t: Copy) {
   switch (line.kind) {
+    case 'job.status_changed': {
+      const language = t === T.fr ? 0 : 1
+      return updates[line.stage ?? '']?.[language] ?? (language ? 'Job status changed' : 'Statut de la mission modifié')
+    }
     case 'customer.created': return t.customer
     case 'job.created': return t.job
     case 'quote.created': return t.quote + ' · ' + euro(line.cents ?? 0, t) + t.ht
@@ -202,7 +223,8 @@ function describe(line: Line, t: Copy) {
   }
 }
 
-export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
+export default function LiveDirector({locale: initialLocale = 'fr'}: {locale?: Locale}) {
+  const [locale, setLocale] = useState<Locale>(initialLocale)
   const t = T[locale] ?? T.fr
   const [saved, setSaved] = useState<Saved | null>(null)
   const [booted, setBooted] = useState(false)
@@ -234,6 +256,10 @@ export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
   useEffect(() => {
     let raw: string | null = null
     try { raw = sessionStorage.getItem(STORAGE) } catch {}
+    try {
+      const preference = sessionStorage.getItem(STORAGE + '.locale')
+      if (preference === 'en' || preference === 'fr') setLocale(preference)
+    } catch {}
     const prior = restore(raw)
     if (prior) begin(prior, prior.live.cursor)
     setBooted(true)
@@ -257,7 +283,7 @@ export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
       for (let page = 0; page < 20; page++) {
         const before = live.current
         const data = await request('events?after=' + before.cursor, undefined, abort.signal)
-        if (stopped) return
+        if (stopped || paused.current) return
         const items = Array.isArray(data.items) ? data.items : []
         const next = reduceEvents(live.current, items)
         if (next !== live.current) {
@@ -316,6 +342,7 @@ export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
   async function reset() {
     if (!saved || busy || !window.confirm(t.confirm)) return
     setBusy('reset')
+    setCopied('')
     setActionError('')
     setNotice('')
     paused.current = true
@@ -370,6 +397,14 @@ export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
         <p className={s.kicker}>{t.kicker}</p>
         <h2 className={s.title} id="bo-live-title">{t.title}</h2>
       </div>
+      <div className={s.languages} role="group" aria-label={locale === 'fr' ? 'Langue' : 'Language'}>
+        {(['fr', 'en'] as const).map(lang => <button key={lang} type="button" lang={lang}
+          aria-label={lang === 'fr' ? 'Français' : 'English'} aria-pressed={lang === locale}
+          onClick={() => {
+            setLocale(lang)
+            try { sessionStorage.setItem(STORAGE + '.locale', lang) } catch {}
+          }}>{lang.toUpperCase()}</button>)}
+      </div>
       {saved && <span role="status" className={[s.status, sync === 'ok' ? s.on : sync === 'pending' ? '' : s.warn].join(' ')}>
         <i className={s.dot} aria-hidden="true"/>{t.status[sync]}
       </span>}
@@ -381,10 +416,10 @@ export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
       {!actionError && pollError && <button type="button" className={s.link} onClick={retry}>{t.retry}</button>}
     </div>}
 
-    {!saved ? <div className={s.start}>
+    {!saved ? <div>
       <p className={s.intro}>{t.intro}</p>
       <button type="button" className={s.primary} disabled={!booted || !!busy} onClick={open}>
-        {busy === 'open' ? t.opening : t.open}
+        {busy === 'open' ? t.opening : notice === 'reopen' ? t.reopen : t.open}
       </button>
     </div> : <>
       <div className={s.grid}>
@@ -394,7 +429,7 @@ export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
             {groups.map((g, i) => <span key={i}>{g}</span>)}
           </p>}
           <p className={s.hint}>{t.hint}</p>
-          <button type="button" className={s.link} onClick={copy} aria-live="polite">
+          <button type="button" className={s.link} disabled={!!busy || !saved.joinCode} onClick={copy} aria-live="polite">
             {copied === 'ok' ? t.copied : copied === 'fail' ? t.copyFail : t.copy}
           </button>
         </article>
@@ -418,15 +453,20 @@ export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
         </article>
       </div>
 
+      <div className={s.foot}>
+        <button type="button" className={s.link} disabled={!!busy} onClick={reset}>
+          {busy === 'reset' ? t.resetting : t.reset}
+        </button>
+      </div>
       <article className={s.feedBox}>
         <div className={s.head}>
           <h3 className={s.subtitle}>{t.feed}</h3>
-          <small className={s.note}>{t.read(state?.cursor ?? 0)}</small>
+          <small className={s.note}>{t.read(lines.length)}</small>
         </div>
         {lines.length ? <ol className={s.feed} aria-live="polite" aria-relevant="additions">
           {lines.map(line => {
             const city = line.site ? t.cities[line.site] : t.unknownCity
-            const related = line.kind !== 'job.created' && line.kind !== 'customer.created' && line.jobId
+            const related = line.jobId !== line.id && line.jobId
             return <li key={line.seq} className={[s.line, line.seq > freshAfter.current ? s.fresh : ''].join(' ')}>
               <time className={s.time} dateTime={line.at}>{hour(line.at, t)}</time>
               <div>
@@ -443,11 +483,6 @@ export default function LiveDirector({locale = 'fr'}: {locale?: Locale}) {
         </ol> : <p className={s.empty}>{sync === 'pending' ? t.loading : t.empty}</p>}
       </article>
 
-      <div className={s.foot}>
-        <button type="button" className={s.link} disabled={!!busy} onClick={reset}>
-          {busy === 'reset' ? t.resetting : t.reset}
-        </button>
-      </div>
     </>}
   </section>
 }

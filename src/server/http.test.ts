@@ -76,7 +76,7 @@ test('nested replay uses stable scoped keys before calling the child',async()=>{
 })
 
 test('director administers reset while dispatcher cannot',async()=>{
- const actions:Handlers={'POST sessions/reset':async()=>({epoch:2})}
+ const actions:Handlers={'POST sessions/reset':async()=>({epoch:2,joinCode:'0123456789abcdef'})}
  for(const role of ['director','dispatcher'] as const){
   const res=await router(actions,role)('sessions/reset',{confirm:true})
   assert.equal(res.status,role==='director'?200:403)

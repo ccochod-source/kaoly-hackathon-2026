@@ -175,7 +175,7 @@ export default function Dispatch(p: Props) {
               >
                 {groups.map((g, i) => (
                   <option key={g} value={i}>
-                    {g} ({lists[i].length})
+                    {g}{job.demo && i === 3 ? " · session" : ""} ({lists[i].length})
                   </option>
                 ))}
               </select>
@@ -201,6 +201,7 @@ export default function Dispatch(p: Props) {
                   {j.slot.slice(0, 5)}
                   <small>{date(j)}</small>
                 </time>
+                {j.stage === "À affecter" && <em>Créneau proposé</em>}
                 {j.priority !== "P3" && (
                   <em>{j.priority === "P1" ? "Urgente" : "Prioritaire"}</em>
                 )}
@@ -209,18 +210,21 @@ export default function Dispatch(p: Props) {
             ))}
           </div>
           <div className={s.metrics}>
-            <button onClick={() => show(3)}>
+            <button onClick={() => job.demo ? p.go("Stocks") : show(3)}>
               <Box />
               <span>
-                <b>{lists[3].length}</b> en attente de pièce
+                <b>{job.demo ? business.agencies[city === "Lyon" ? "lyon" : "idf"].waiting : lists[3].length}</b> en attente de pièce
+                {job.demo && " · planning initial"}
               </span>
               <ChevronRight />
             </button>
             <button onClick={() => p.go("Facturation")}>
               <FileText />
-              <span>
-                <b>{business.invoiceCount}</b> factures sans relance
-              </span>
+              {city === "Lyon" ? (
+                <span>Lyon · Compteurs de relance incomplets</span>
+              ) : (
+                <span>IDF · <b>{business.invoiceCount}</b> factures échues sans relance</span>
+              )}
               <ChevronRight />
             </button>
           </div>
@@ -232,6 +236,7 @@ export default function Dispatch(p: Props) {
               <div className={s.heading}>
                 <strong>{job.stage}</strong>
                 <time>
+                  {job.stage === "À affecter" && <span>Créneau proposé · </span>}
                   {date(job)} · {job.slot}
                 </time>
                 <button

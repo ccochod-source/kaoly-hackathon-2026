@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   House, Map, Phone, CalendarDays, Wrench, Users, Box, User, FileText,
   Layers, CreditCard, ChartNoAxesColumn, Target, Mail, Percent, Wallet,
-  TrendingUp, Gauge, Lightbulb, Settings, Search, Bell, X, PanelLeft,
+  TrendingUp, Gauge, Lightbulb, Settings, Search, Bell, X, PanelLeft, Menu,
 } from "lucide-react";
 import { roles, tabs, type Props } from "./shared";
 import s from "./Shell.module.css";
@@ -20,6 +20,7 @@ function normalize(value: string) {
 export default function Shell(p: Props & { children: React.ReactNode }) {
   const [panel, setPanel] = useState<"search" | "alerts" | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [mobile, setMobile] = useState(false);
   const navigation = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
@@ -27,14 +28,27 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
   const main = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (main.current) main.current.scrollTop = 0;
-    setPanel(null);
-    if (window.matchMedia("(max-width: 760px)").matches) setExpanded(false);
-  }, [p.tab, p.role]);
+    const screen = window.matchMedia("(max-width: 760px)");
+    function resize() {
+      setMobile(screen.matches);
+      setExpanded(false);
+    }
+    resize();
+    screen.addEventListener("change", resize);
+    return () => screen.removeEventListener("change", resize);
+  }, []);
 
   useEffect(() => {
-    navigation.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
-  }, [p.tab, expanded]);
+    if (main.current) main.current.scrollTop = 0;
+    setPanel(null);
+    if (mobile) setExpanded(false);
+  }, [p.tab, p.role, mobile]);
+
+  useEffect(() => {
+    const active = navigation.current?.querySelector<HTMLButtonElement>('[aria-current="page"]');
+    if (mobile && expanded) active?.focus({ preventScroll: true });
+    active?.scrollIntoView({ block: "nearest" });
+  }, [p.tab, expanded, mobile]);
 
   useEffect(() => {
     if (!panel && !expanded) return;
@@ -43,7 +57,10 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
     }
     function escape(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      if (panel) setPanel(null);
+      if (panel) {
+        tools.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
+        setPanel(null);
+      }
       else {
         setExpanded(false);
         toggle.current?.focus();
@@ -72,7 +89,10 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
     const Icon = icons[index];
     return <button key={tab} title={tab} aria-label={tab}
       aria-current={p.tab === tab ? "page" : undefined} onClick={() => {
-        if (window.matchMedia("(max-width: 760px)").matches) setExpanded(false);
+        if (mobile) {
+          setExpanded(false);
+          toggle.current?.focus();
+        }
         p.go(tab);
       }}>
       <Icon aria-hidden /><span>{tab}</span>
@@ -85,20 +105,23 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
         <button ref={toggle} aria-controls="navigation" aria-expanded={expanded}
           title={expanded ? "Réduire le menu" : "Ouvrir le menu"}
           aria-label={expanded ? "Réduire le menu" : "Ouvrir le menu"}
-          onClick={() => setExpanded(!expanded)}><PanelLeft aria-hidden /></button>
+          onClick={() => { setPanel(null); setExpanded(!expanded); }}>
+          {mobile ? (expanded ? <X aria-hidden /> : <Menu aria-hidden />) : <PanelLeft aria-hidden />}
+        </button>
         <b>Brévan <span>OS</span></b>
+        <strong className={s.current}>{p.tab}</strong>
       </div>
       <nav className={s.roles} aria-label="Rôle">
         {roles.map(role => <button key={role} aria-pressed={p.role === role}
-          onClick={() => p.setRole(role)}>{role}</button>)}
+          onClick={() => { if (mobile) setExpanded(false); p.setRole(role); }}>{role}</button>)}
       </nav>
       <div className={s.tools} ref={tools}>
         <button title="Rechercher une intervention" aria-label="Rechercher une intervention" aria-expanded={panel === "search"}
-          onClick={() => { setQuery(""); setPanel(panel === "search" ? null : "search"); }}>
+          onClick={() => { if (mobile) setExpanded(false); setQuery(""); setPanel(panel === "search" ? null : "search"); }}>
           <Search />
         </button>
         <button title="Notifications" aria-label={`Notifications (${alerts.length})`} aria-expanded={panel === "alerts"}
-          onClick={() => setPanel(panel === "alerts" ? null : "alerts")}>
+          onClick={() => { if (mobile) setExpanded(false); setPanel(panel === "alerts" ? null : "alerts"); }}>
           <Bell />{alerts.length > 0 && <i />}
         </button>
         {panel && <section className={s.pop}>
@@ -118,7 +141,7 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
               p.select(j);
             }}>
               <b>{j.name}</b>
-              <small>{j.city} · {j.day} · {j.slot}</small>
+              <small>{j.city} · {j.day} · {normalize(j.stage).trim() === "a affecter" && "Créneau proposé · "}{j.slot}</small>
               <small>{j.priority} · {j.stage.replace(/_/g, " ")} · {j.kind}</small>
             </button>)}
           </div>
@@ -140,7 +163,7 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
         {tabs.slice(11).map((t,i) => link(t,i+11))}
       </section>
     </nav>
-    <div className={s.content} data-map={p.tab === "Carte"} ref={main}>{p.children}</div>
+    <div inert={mobile && expanded} className={s.content} data-map={p.tab === "Carte"} ref={main}>{p.children}</div>
   </div>;
 }
 

@@ -86,6 +86,7 @@
 .live .primary:hover { background: #0f4fd9; text-decoration: none }
 .live .primary:disabled { opacity: .55; cursor: progress }
 .live .link {
+  min-height: 44px;
   border: 0;
   background: none;
   color: #185cf6;
@@ -130,27 +131,29 @@
   gap: 0 .4em;
   margin: 8px 0 0;
   color: #185cf6;
-  font: 600 clamp(28px, 4.6cqi, 44px)/1.15 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 600 clamp(20px, 3.2cqi, 36px)/1.15 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: .02em;
+  max-width: 13em;
+  user-select: all;
 }
 .live .hint { margin-top: 8px }
 .live .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr 1.65fr;
   gap: 14px;
 }
 .live .stat { min-width: 0; border-top: 1px solid #dce1e8; padding-top: 12px }
 .live .value {
   display: block;
   margin: 4px 0 2px;
-  font-size: clamp(26px, 3.6cqi, 40px);
+  font-size: clamp(21px, 2.6cqi, 34px);
   font-weight: 550;
   letter-spacing: -.045em;
   line-height: 1.2;
 }
 .live .note { color: #555f6e; font-size: 12px; line-height: 1.5 }
 .live .simulation { font-size: 13px; font-weight: 550; color: #414954 }
-.live .feedBox { margin-top: clamp(28px, 4cqi, 44px); border-top: 1px solid #dce1e8; padding-top: 18px }
+.live .feedBox { margin-top: 8px; border-top: 1px solid #dce1e8; padding-top: 18px }
 .live .feed { list-style: none; margin: 10px 0 0; padding: 0 }
 .live .line {
   display: grid;
@@ -176,7 +179,6 @@
   line-height: 1.6;
 }
 .live .badge.p1 { background: #fdecea; color: #b42318 }
-.live .foot { margin-top: 18px; border-top: 1px solid #dce1e8; padding-top: 6px }
 .live .bump { display: inline-block }
 
 /* Motion: transform and opacity only. */
@@ -196,7 +198,33 @@
 @container (max-width: 740px) {
   .live .grid { grid-template-columns: minmax(0, 1fr) }
 }
-@container (max-width: 520px) {
-  .live .stats { grid-template-columns: minmax(0, 1fr) }
-  .live .value { font-size: 28px }
+.live .languages {
+  margin-left: auto;
+  display: flex;
+  padding: 3px;
+  background: #edf0f5;
+  border-radius: 12px;
+}
+.live .languages button {
+  min-width: 46px;
+  min-height: 44px;
+  font: 600 14px system-ui, sans-serif;
+  border: none;
+  border-radius: 9px;
+  color: #414954;
+  background: transparent;
+  cursor: pointer;
+}
+.live .languages button[aria-pressed=true] { background: #185cf6; color: white }
+.live button:focus-visible { outline: 3px solid #185cf6; outline-offset: 3px }
+.live .foot { margin: 0; border: 0; padding: 0; text-align: right }
+.live .foot .link { color: #a52e21 }
+@container (max-width: 600px) {
+  .live .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .live .stat:last-child { grid-column: 1 / -1 }
+  .live .languages { margin-left: 0 }
+  .live .head { align-items: center }
+  .live .head > div:first-child { width: 100% }
+  .live .primary { width: 100% }
+  .live .line { grid-template-columns: 42px minmax(0, 1fr); gap: 6px }
 }

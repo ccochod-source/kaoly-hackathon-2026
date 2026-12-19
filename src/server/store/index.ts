@@ -56,7 +56,7 @@ export async function sessionContext(req:Request,route:string,input:Row,key:stri
  const session=await tx(async q=>{
   if(create||join){
    if(!['director','dispatcher','technician'].includes(String(input.role))||
-      !['fr','en'].includes(String(input.locale??'fr')))fail(422)
+      (input.locale!==undefined && input.locale!=='fr' && input.locale!=='en'))fail(422)
    await q('delete from demo.sessions where expires_at<=now()')
    // Bind retries to the browser holding the minted cookie.
    const attempt=hash(route+':'+key)
@@ -153,19 +153,20 @@ export async function sessionContext(req:Request,route:string,input:Row,key:stri
     if(route!=='POST sessions/reset'||session.role!=='director')fail(403)
     if(input.confirm!==true)fail(422)
     const next=token()
+    const code=joinCode(next)
     const result=await guarded(async q=>{
      const attempt=hash(route+session.id+key)
      const prev=(await q('select response from demo.members where attempt=$1',[attempt])).rows[0]
      if(prev)return prev.response
-     await q('update demo.sessions set epoch=epoch+1,seq=0,started_at=now(),join_hash=null where id=$1',[session.id])
+     await q('update demo.sessions set epoch=epoch+1,seq=0,started_at=now(),join_hash=$2 where id=$1',[session.id,hash(code)])
      await q('delete from demo.pairings where session_id=$1',[session.id])
      const body={epoch:session.epoch+1}
      await q('update demo.members set epoch=epoch+1,token_hash=$1,attempt=$2,response=$3 where token_hash=$4',[hash(next),attempt,JSON.stringify(body),args[2]])
      return null
     })
-    if(result)return result
+    if(result)return {...result,joinCode:joinCode(credential)}
     cookie(next)
-    return {epoch:session.epoch+1}
+    return {epoch:session.epoch+1,joinCode:code}
    },
    async list(kind,filter){
     return read(kind,filter)

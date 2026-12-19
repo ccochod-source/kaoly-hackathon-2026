@@ -1,4 +1,5 @@
 "use client";
+import b from "../business.json";
 import Brief from "./Brief";
 import { useEffect, useState } from "react";
 import {
@@ -120,7 +121,111 @@ function Editor({ j, save }: { j: Job; save: Props["save"] }) {
     </form>
   );
 }
+const slotLabel = (j: Job) =>
+  j.stage === "À affecter" ? "Créneau proposé · " + j.slot : j.slot;
+
+const rate = (n: number, total: number) =>
+  total ? (n / total).toLocaleString("fr-FR", { style: "percent", maximumFractionDigits: 1 }) : "—";
+
+function PublicSummary(p: Props) {
+  const { tab, rows } = p;
+  const session = rows.filter(j => !j.id.startsWith("M-") || j.quote != null);
+  const accepted = session.filter(j => j.accepted && j.quote != null);
+  const summary = {
+    Stocks: {
+      title: "Missions en attente de pièce",
+      period: "Planning du 1ᵉʳ au 5 décembre 2026",
+      metrics: [
+        ["Total", b.waiting],
+        ...Object.entries(b.agencies).map(([site, a]) =>
+          [site === "idf" ? "Île-de-France" : "Lyon", a.waiting + " sur " + (a.waiting + a.active + a.planned)]),
+      ],
+      note: "Vérifier la disponibilité des pièces avant de confirmer les passages. Les quantités en stock et les références par mission ne sont pas publiées.",
+      next: "Planning",
+    },
+    Contrats: {
+      title: "Contrats de maintenance non renouvelés",
+      period: "Décembre 2025 à novembre 2026",
+      metrics: [
+        ["Clients sans contrat actif", b.prospects],
+        ["Ancienne valeur annuelle HT", euro.format(b.recurring)],
+        ["Moyenne HT par client et par an", b.prospects ? euro.format(b.recurring / b.prospects) : "—"],
+      ],
+      note: "Vérifier les renouvellements récents avant toute reprise de contact. Les montants correspondent aux contrats échus.",
+      next: "Opportunités",
+    },
+    Facturation: {
+      title: "Factures échues non réglées",
+      period: "Au 30 novembre 2026",
+      metrics: [
+        ["Total TTC · IDF et Lyon", euro.format(b.overdue)],
+        ["Compteur à zéro · IDF TTC", euro.format(b.unreminded)],
+        ["Part du total", rate(b.unreminded, b.overdue)],
+      ],
+      note: "Les devis acceptés dans la session restent à vérifier avant facturation. Ils sont exclus des montants échus.",
+      next: "Relances",
+    },
+    Relances: {
+      title: "Factures échues avec compteur de relance à zéro",
+      period: "Île-de-France au 30 novembre 2026",
+      metrics: [
+        ["Factures IDF", b.invoiceCount],
+        ["Montant TTC", euro.format(b.unreminded)],
+        ["Moyenne TTC par facture", b.invoiceCount ? euro.format(b.unreminded / b.invoiceCount) : "—"],
+      ],
+      note: "À Lyon, certains compteurs sont vides et sont exclus de ce calcul. Vérifier les paiements récents et les litiges avant de relancer.",
+      next: "Facturation",
+    },
+    Opportunités: {
+      title: "Signatures des devis de remplacement",
+      period: "Novembre 2025 à octobre 2026",
+      metrics: [
+        ["Envoi sous 3 jours", b.fastWon + " / " + b.fast + " · " + rate(b.fastWon, b.fast)],
+        ["Envoi après 3 jours", b.slowWon + " / " + b.slow + " · " + rate(b.slowWon, b.slow)],
+        ["Devis tardif signé · moyenne HT", euro.format(b.basket)],
+      ],
+      note: "Traiter en priorité les demandes à chiffrer, puis vérifier les devis en attente de réponse.",
+      next: "Devis",
+    },
+  };
+  const info = summary[tab as keyof typeof summary];
+  const queue = tab === "Stocks" ? rows.filter(j => j.stage === "Pièce attendue" && (!j.id.startsWith("M-") || j.history?.length))
+    : tab === "Facturation" ? accepted
+    : tab === "Opportunités" ? session.filter(j => !j.accepted)
+    : null;
+  const target = tab === "Stocks" ? "Interventions" : "Devis";
+  return (
+    <section className={s.desk} data-dark={p.dark}>
+      <div className={s.top}>
+        <h1>{tab}</h1>
+        <button className={s.cta} onClick={() => p.go(info.next)}>
+          {info.next} <ArrowRight size={18} />
+        </button>
+      </div>
+      <h2>{info.title}</h2>
+      <p>{info.period} · Agrégats publics</p>
+      <div className={s.detail}>
+        {info.metrics.map(([label, value]) => (
+          <div key={label}><small>{label}</small><b>{value}</b></div>
+        ))}
+      </div>
+      <p>{info.note}</p>
+      {queue && <>
+        <h2>Session · {tab === "Stocks" ? "Pièces attendues" : tab === "Facturation" ? "Devis acceptés" : "Demandes et devis ouverts"} ({queue.length})</h2>
+        {!queue.length && <p>Aucun dossier correspondant dans cette session.</p>}
+        {queue.map(j => (
+          <button key={j.id} className={s.record} onClick={() => { p.select(j); p.go(target); }}>
+            <span><strong>{j.name}</strong> · {j.city}</span>
+            <span>{tab === "Stocks" ? j.part || j.stage : j.quote == null ? "À chiffrer" : euro.format(j.quote) + " HT"} →</span>
+          </button>
+        ))}
+      </>}
+    </section>
+  );
+}
+
 export default function Desk(p: Props) {
+  if (p.job.demo && ["Stocks", "Contrats", "Facturation", "Relances", "Opportunités"].includes(p.tab)) return <PublicSummary {...p} />;
   return <>{p.tab==="Planning"&&<Brief {...p}/>}<View key={p.tab} {...p} /></>;
 }
 function View(p: Props) {
@@ -242,7 +347,10 @@ function View(p: Props) {
           ? "Export du 1ᵉʳ décembre 2026"
           : tab === "Techniciens"
             ? unique(list.map((x) => x.tech)).length + " techniciens affectés"
-            : "Interventions du planning";
+            : p.job.demo && tab === "Planning"
+              ? "Statuts initiaux simplifiés · En attente de pièce du 1ᵉʳ au 5 décembre, hors filtres et session · " +
+                b.agencies[city === "Paris" ? "idf" : "lyon"].waiting
+              : "Interventions du planning";
   return (
     <section className={s.desk} data-dark={p.dark}>
       <div className={s.top}>
@@ -357,8 +465,9 @@ function View(p: Props) {
                   {[
                     [list.length, "interventions"],
                     [
-                      list.filter((x) => x.stage === "Pièce attendue").length,
-                      "en attente de pièce",
+                      p.job.demo ? list.filter(x => x.stage === "À affecter").length
+                        : list.filter(x => x.stage === "Pièce attendue").length,
+                      p.job.demo ? "à affecter" : "en attente de pièce",
                     ],
                     [
                       list.filter((x) => x.stage === "Terminée").length,
@@ -379,7 +488,7 @@ function View(p: Props) {
                 </h2>
                 <div className={s.focus}>
                   <small>
-                    {j.priority} · {fmt(j.day)} · {j.slot}
+                    {j.priority} · {fmt(j.day)} · {slotLabel(j)}
                   </small>
                   <h3>{j.name}</h3>
                   {j.kind} · {j.unit}
@@ -486,7 +595,7 @@ function View(p: Props) {
                     ? row.slice(1)
                     : [
                         row.day,
-                        row.slot,
+                        slotLabel(row),
                         row.name,
                         row.person,
                         row.kind,

@@ -495,3 +495,68 @@
   white-space: pre-wrap;
   line-height: 1.5;
 }
+
+.phone {
+  overflow-wrap: anywhere;
+}
+.phone :is(button, input, textarea, details, div, label, a) {
+  min-width: 0;
+}
+.phone :focus-visible {
+  outline: 3px solid #163d85;
+  outline-offset: 2px;
+}
+.phone .role {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.menu {
+  max-width: calc(100% - 26px);
+  max-height: calc(100dvh - 100% - 8px);
+  overflow-y: auto;
+}
+.phone .tools input {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.phone .row time {
+  flex: none;
+}
+.title {
+  flex-wrap: wrap;
+}
+@media (max-width: 380px) {
+  .phone nav, .stats {
+    gap: 4px;
+  }
+  .stats > div {
+    padding-inline: 5px;
+  }
+  .phone .row {
+    flex-wrap: wrap;
+  }
+  .row div {
+    flex-basis: 110px;
+  }
+  .tools > :is(button, label) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+@media (max-height: 450px) {
+  .phone header, .phone nav {
+    padding-block: 4px;
+  }
+  .notice {
+    max-height: 24dvh;
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -36,7 +36,7 @@ const procedure = {file:'data/context-en/documents/procedure_depannage_2019.md',
 
 // Procedure v3 §2. Require both signals in each P1 pair. Missing exposure
 // information leaves a disruptive cooling fault at P2 pending clarification.
-function qualify(symptoms:string) {
+export function qualify(symptoms:string) {
   const s = symptoms.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
     .replace(/[^a-z0-9]+/g,' ').trim()
   const cold = /\b(froid|frigo|frigorifique|refrigerateur|congelateur|froide|cooling|freezer|fridge)\b/.test(s)
@@ -44,11 +44,13 @@ function qualify(symptoms:string) {
   const denied = /\b(pas de|aucune?|sans) (perte de froid|panne|arret du froid)\b/.test(s)
   const loss = !denied && ((cold && failure) ||
     /\b(plus de froid|pas de froid|no cooling|ne refroidit plus|ne fait plus froid|froid coupe)\b/.test(s))
-  const goods = /\b(marchandises?|denrees?|produits?|aliments?|stock|nourriture|goods|food|plein[e]?)\b/.test(s)
+  const goods = /\b(marchandises?|denrees?|produits?|aliments?|stock|nourriture|goods|food|pleine?(?! service\b))\b/.test(s)
   const safe = /\b(sans|aucune?|pas de|plus de|no) (marchandises?|denrees?|produits?|aliments?|stock|nourriture|goods|food)\b|\b(vide|empty|a l abri|hors de danger|a l abris|sauves?|sauvees?|non exposes?|non exposees?)\b/.test(s)
-  const kitchen = /\b(cuisine|kitchen|service) (est |a l )?(arret|arretee?|bloquee?|impossible|shutdown|stopped|down)\b|\barret (de la cuisine|du service)\b/.test(s) &&
-    /\b(en service|pendant le service|en plein service|durant le service|during service|service (bloque|impossible|arrete))\b/.test(s)
-  const urgent = (loss && goods && !safe) || kitchen
+  const noExposure = /\b(pas|jamais|ne sont plus|n est plus) (du tout )?(exposee?s?|en danger|a risque)\b|\b(aucun risque|pas de risque) pour (la |les )?(marchandises?|denrees?|produits?|stock)\b/.test(s)
+  const service = s.replace(/\b(pas d|aucun|sans) arret (de la cuisine|du service)\b|\b(pas de|aucun|sans) service (bloque|impossible|arrete)\b/g,' ')
+  const kitchen = /\b(cuisine|kitchen|service) (est |a l )?(arret|arretee?|bloquee?|impossible|shutdown|stopped|down)\b|\barret (de la cuisine|du service)\b/.test(service) &&
+    /\b(en service|pendant le service|en plein service|durant le service|during service|service (bloque|impossible|arrete))\b/.test(service)
+  const urgent = (loss && goods && !safe && !noExposure) || kitchen
   const disruptive = loss || failure || /\b(fuite|bruit|defaut|alarme|dysfonctionnement|leak)\b/.test(s)
   const priority = urgent ? 'P1' : disruptive ? 'P2' : 'P3'
   const questions:string[] = []

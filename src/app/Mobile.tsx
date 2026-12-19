@@ -45,13 +45,15 @@ const labels: Record<string, string> = {
   "Pièce attendue": "Pièce manquante",
   Prévue: "Replanifier",
 };
-const date = (j: Job) =>
+const pending = (j: Job) => j.stage === "À affecter";
+const date = (j: Job) => pending(j) ? "Date à confirmer" :
   new Date(j.day + "T12:00:00").toLocaleDateString("fr-FR", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
 function duration(j: Job) {
+  if (pending(j)) return 0;
   const [a, b] = j.slot.split("-").map((t) => {
     const [h, m] = t.split(":").map(Number);
     return h * 60 + m;
@@ -71,7 +73,7 @@ type Speech = {
   onresult: (e: {
     results: ArrayLike<ArrayLike<{ transcript: string }>>;
   }) => void;
-  onerror: () => void;
+  onerror: (event: { error: string }) => void;
   onend: () => void;
 };
 type Constructor = new () => Speech;
@@ -187,6 +189,11 @@ export default function Mobile(p: Props) {
   const [listening, listen] = useState(false);
   const speech = useRef<Speech | null>(null),
     noteBox = useRef<HTMLTextAreaElement>(null);
+  const roleButton = useRef<HTMLButtonElement>(null);
+  function closeMenu() {
+    setMenu(false);
+    roleButton.current?.focus();
+  }
   const urls = useRef(new Set<string>());
   useEffect(() => {
     const active = urls.current;
@@ -242,26 +249,33 @@ export default function Mobile(p: Props) {
   }
   function dictate() {
     if (listening) {
-      speech.current?.abort();
+      const current = speech.current;
+      speech.current = null;
+      listen(false);
+      current?.abort();
       return;
     }
-    noteBox.current?.focus();
+    function fallback(denied = false) {
+      speech.current = null;
+      listen(false);
+      notify(denied
+        ? "Accès au micro refusé. Saisissez le rapport ou autorisez le micro dans le navigateur."
+        : "Dictée indisponible. Saisissez le rapport ou réessayez.");
+      noteBox.current?.focus();
+    }
     const w = window as Window & {
       SpeechRecognition?: Constructor;
       webkitSpeechRecognition?: Constructor;
     };
     const Recognition = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!Recognition)
-      return notify(
-        "Dictée indisponible sur ce navigateur. Saisissez votre rapport.",
-      );
+    if (!Recognition) return fallback();
     try {
       const r = new Recognition();
       speech.current = r;
       r.lang = "fr-FR";
       r.onresult = (e) => {
         if (speech.current !== r) return;
-        const transcript = e.results[0][0].transcript.trim();
+        const transcript = e.results[0]?.[0]?.transcript.trim();
         if (!transcript) return notify("Aucun mot reconnu. Réessayez ou saisissez le rapport.");
         setTranscripts(d => ({ ...d, [j.id]: transcript }));
         setDrafts((d) => ({
@@ -269,9 +283,9 @@ export default function Mobile(p: Props) {
           [j.id]: [(d[j.id] ?? note).trim(), transcript].filter(Boolean).join("\n"),
         }));
       };
-      r.onerror = () => {
+      r.onerror = ({ error }) => {
         if (speech.current === r)
-          notify("Dictée interrompue. Vérifiez l’accès au micro.");
+          fallback(error === "not-allowed" || error === "service-not-allowed");
       };
       r.onend = () => {
         if (speech.current === r) {
@@ -282,9 +296,8 @@ export default function Mobile(p: Props) {
       notify("");
       listen(true);
       r.start();
-    } catch {
-      listen(false);
-      notify("Micro indisponible.");
+    } catch (error) {
+      fallback(error instanceof Error && ["NotAllowedError", "SecurityError"].includes(error.name));
     }
   }
   const map = <button className="routeLink" onClick={()=>p.go("Carte")}><MapPin size={18}/> Préparer mon trajet ↗</button>;
@@ -298,11 +311,11 @@ export default function Mobile(p: Props) {
         onClick={() => open(x)}
       >
         <span>{i + 1}</span>
-        {!page && <time>{x.slot.slice(0, 5)}</time>}
+        {!page && !pending(x) && <time>{x.slot.slice(0, 5)}</time>}
         <div>
           <b>{parts ? x.part : x.name}</b>
           <small>
-            {page
+            {page && !pending(x)
               ? x.day.split("-").reverse().join("/") + " · " + x.slot + " · "
               : ""}
             {parts ? x.name : x.city}
@@ -328,12 +341,12 @@ export default function Mobile(p: Props) {
     <div
       className={s.phone}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setMenu(false);
+        if (menu && e.key === "Escape") closeMenu();
       }}
     >
       <header>
         {page ? (
-          <button onClick={() => go()}>
+          <button aria-label={"Retour depuis " + page} onClick={() => go()}>
             <ChevronLeft />
             {page}
           </button>
@@ -343,6 +356,7 @@ export default function Mobile(p: Props) {
           </div>
         )}
         <button
+          ref={roleButton}
           className={s.role}
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
@@ -355,10 +369,14 @@ export default function Mobile(p: Props) {
           <>
             <button
               className={s.overlay}
-              aria-label="Fermer"
-              onClick={() => setMenu(false)}
+              aria-label="Fermer le choix du rôle"
+              tabIndex={-1}
+              onClick={closeMenu}
             />
-            <div className={s.menu}>
+            <div className={s.menu} onBlur={e => {
+              if (!e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== roleButton.current)
+                setMenu(false);
+            }}>
               {roles.map((r, i) => {
                 const Icon = [ChartColumn, Users, Wrench, User][i];
                 return (
@@ -388,10 +406,23 @@ export default function Mobile(p: Props) {
       <main key={page + role + j.id}>
         {page === "Nouvelle demande" ? (
           <form
+            onInput={({ target }) => {
+              if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)
+                target.setCustomValidity("");
+            }}
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
-              const get = (k: string) => String(f.get(k)).trim();
+              const get = (k: string) => String(f.get(k) ?? "").trim();
+              const missing = ["name", "address", "unit", "note"].find(k => !get(k));
+              if (missing) {
+                const field = e.currentTarget.elements.namedItem(missing);
+                if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+                  field.setCustomValidity("Renseignez ce champ avec du texte.");
+                  field.reportValidity();
+                }
+                return;
+              }
               void submit(
                 () =>
                   p.create({
@@ -406,6 +437,7 @@ export default function Mobile(p: Props) {
             }}
           >
             <h2>Demander un dépannage</h2>
+            <small>Tous les champs sont obligatoires.</small>
             <label>
               Établissement
               <input
@@ -459,6 +491,7 @@ export default function Mobile(p: Props) {
               ].map((title, i) => (
                 <li
                   key={title}
+                  aria-current={step === i ? "step" : undefined}
                   data-state={
                     i < step || step === 3
                       ? "done"
@@ -545,7 +578,7 @@ export default function Mobile(p: Props) {
                 <ChevronRight />
               </summary>
               <p>
-                {j.address} · {j.unit} · {j.slot}
+                {j.address} · {j.unit} · {pending(j) ? "Créneau à confirmer" : j.slot}
               </p>
             </details>
           </>
@@ -560,6 +593,7 @@ export default function Mobile(p: Props) {
               <a target="_blank" rel="noreferrer" href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(j.address)}>{j.address} ↗</a>
             </p>
             {map}
+            {pending(j) ? <p>Créneau à confirmer</p> : (
             <div className={s.times}>
               <Clock />
               <div>
@@ -572,6 +606,7 @@ export default function Mobile(p: Props) {
                 <b>{hours(duration(j))}</b>
               </div>
             </div>
+            )}
             {[
               [
                 "Équipement",
@@ -595,7 +630,7 @@ export default function Mobile(p: Props) {
             <Readiness {...p}/>
             {actions.length > 0 && (
               <>
-                <button className={s.primary} disabled={busy} onClick={dictate}>
+                <button className={s.primary} disabled={busy} aria-pressed={listening} onClick={dictate}>
                   {listening ? <Square /> : <Mic />}
                   {listening ? "Arrêter la dictée" : "Dicter le rapport"}
                 </button>
@@ -643,6 +678,8 @@ export default function Mobile(p: Props) {
                   <textarea
                     disabled={busy}
                     ref={noteBox}
+                    aria-describedby="report-help"
+                    aria-invalid={note.length > 1500}
                     value={note}
                     maxLength={1500}
                     placeholder="Décrivez votre intervention…"
@@ -651,7 +688,9 @@ export default function Mobile(p: Props) {
                     }
                   />
                 </label>
-                <small>
+                <small id="report-help">
+                  {(actions.includes("Terminée") || actions.includes("Pièce attendue")) &&
+                    "Obligatoire pour terminer ou signaler une pièce manquante. "}
                   {note.length}/1500 · Enregistré au changement de statut
                 </small>
                 {note.length > 1500 && <small role="alert">Retirez {note.length - 1500} caractères avant de continuer.</small>}
@@ -761,7 +800,7 @@ export default function Mobile(p: Props) {
           </>
         )}
       </main>
-      <nav>
+      <nav aria-label={client ? "Espace client" : "Espace technicien"}>
         {nav.map((n, i) => {
           const Icon = (
             client

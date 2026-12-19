@@ -9,8 +9,19 @@ const number = (n: number, digits = 0) =>
   n.toLocaleString('fr-FR', { maximumFractionDigits: digits })
 const euro = (n: number) => number(n) + ' €'
 const percent = (ratio: number) => number(100 * ratio, 1) + ' %'
-const defaults = { share: 30, volume: Math.min(400, b.slow), lift: 3, margin: 25 }
-const fee = 990 * 12
+// QA I4 · factures_lyon_ebp.csv, impayées échues au 30/11/2026 avec « Relances » vide.
+export const lyonMissing = 234
+export const defaults = { share: 30, volume: Math.min(400, b.slow), lift: 3, margin: 25 }
+export const fee = 990 * 12
+const base = b.slow ? b.slowWon / b.slow : 0
+export const maxLift = Math.max(0, Math.min(3, Math.floor((1 - base) * 100 + 1e-8)))
+
+export function simulate({ volume, lift, margin }: { volume: number; lift: number; margin: number }) {
+  const gain = Math.max(0, Math.min(lift, maxLift))
+  const sales = volume * gain / 100 * b.basket
+  const unit = b.basket * margin / 100
+  return { sales, unit, net: sales * margin / 100 - fee }
+}
 
 function Bar({ ratio, muted = false }: { ratio: number; muted?: boolean }) {
   return (
@@ -27,12 +38,8 @@ export default function Business({view}: {view: 'cash' | 'result'}) {
   const [params, setParams] = useState(defaults)
   const { share, volume, lift, margin } = params
   const cash = view === 'cash'
-  const base = b.slow ? b.slowWon / b.slow : 0
-  const maxLift = Math.max(0, Math.min(10, Math.floor((1 - base) * 100 + 1e-8)))
   const gain = Math.min(lift, maxLift)
-  const sales = volume * gain / 100 * Math.round(b.basket)
-  const unit = Math.round(b.basket) * margin / 100
-  const net = sales * margin / 100 - fee
+  const { sales, unit, net } = simulate(params)
   const potential = b.unreminded * share / 100
 
   function slider(key: keyof typeof defaults, label: string, max: number, suffix = '') {
@@ -56,7 +63,7 @@ export default function Business({view}: {view: 'cash' | 'result'}) {
   }
 
   return <section className={s.root} lang="fr">
-    <div className={s.kicker}>Paris + Lyon · {cash ? '30 novembre 2026' : 'Nov. 2025 – oct. 2026'}</div>
+    <div className={s.kicker}>Île-de-France et Lyon · {cash ? '30 novembre 2026' : 'Nov. 2025 – oct. 2026'}</div>
     <h2>{cash ? 'Accélérer les encaissements' : 'Réduire le délai des devis'}</h2>
     <div className={s.grid}>
       <article>
@@ -64,10 +71,11 @@ export default function Business({view}: {view: 'cash' | 'result'}) {
           <h3>Factures échues et impayées</h3>
           <div className={s.amount}>{euro(b.overdue)} TTC</div>
           <div className={s.metric}>
-            <div className={s.row}>{number(b.invoiceCount)} sans relance<strong>{euro(b.unreminded)} TTC</strong></div>
+            <div className={s.row}>IDF · {number(b.invoiceCount)} factures sans relance<strong>{euro(b.unreminded)} TTC</strong></div>
             <Bar ratio={b.overdue ? b.unreminded / b.overdue : 0} />
-            <small>{b.overdue ? percent(b.unreminded / b.overdue) + ' des montants échus. ' : ''}
-              Seules les factures avec un compteur de relances à zéro sont retenues. Les champs vides sont exclus.</small>
+            <small>{b.overdue ? percent(b.unreminded / b.overdue) + ' du total échu des deux agences. ' : ''}
+              Seuls les compteurs à zéro sont retenus.</small>
+            <p>Lyon · {number(lyonMissing)} factures ont un compteur de relances non renseigné. Elles restent incluses dans le total échu et sont exclues de la simulation.</p>
           </div>
           <h3>Exemple de suivi manuel</h3>
           <ol>
@@ -81,7 +89,7 @@ export default function Business({view}: {view: 'cash' | 'result'}) {
           {cohort('3 jours ou moins', b.fastWon, b.fast)}
           {cohort('Plus de 3 jours', b.slowWon, b.slow, true)}
           <p>Cette association ne prouve pas qu’un délai plus court augmente les signatures.</p>
-          <div className={s.row}>Panier moyen signé au-delà de 3 jours<strong>{euro(b.basket)}</strong></div>
+          <div className={s.row}>Devis signés après un envoi tardif · montant moyen<strong>{number(b.basket, 2)} € HT</strong></div>
         </>}
       </article>
       <article>
@@ -90,18 +98,19 @@ export default function Business({view}: {view: 'cash' | 'result'}) {
         </div>
         {cash ? slider('share', 'Part encaissée plus tôt', 100, ' %') : <>
           {slider('volume', 'Devis ciblés sur ' + number(b.slow) + ' au-delà de 3 jours', b.slow)}
-          {slider('lift', 'Gain de signature', maxLift, ' pt')}
+          {slider('lift', 'Hausse du taux de signature', maxLift, gain > 1 ? ' points' : ' point')}
+          <small>Taux de signature des devis ciblés · {percent(base)} observé, {percent(base + gain / 100)} simulé.</small>
           {slider('margin', 'Taux de contribution', 100, ' %')}
         </>}
         <div className={s.outcome} aria-live="polite">
-          {cash ? 'Encaissement anticipé potentiel TTC' : 'Contribution annuelle nette de l’abonnement'}
+          {cash ? 'Encaissement anticipé potentiel TTC' : 'Contribution annuelle supplémentaire après abonnement'}
           <div className={s.amount}>{euro(cash ? potential : net)}</div>
         </div>
         {cash ? <>
           <Bar ratio={share / 100} />
-          <p>La part choisie s’applique au montant sans relance. Le scénario avance la date d’encaissement sans créer de bénéfice supplémentaire. Aucune relance n’est envoyée.</p>
+          <p>La part choisie s’applique uniquement aux factures sans relance en Île-de-France. Le scénario avance la date d’encaissement sans créer de bénéfice supplémentaire. Aucune relance n’est envoyée.</p>
         </> : <>
-          <p>{number(volume * gain / 100, 2)} signatures supplémentaires en moyenne × panier moyen ≈ {euro(sales)} de chiffre d’affaires annuel supplémentaire.</p>
+          <p>{number(volume * gain / 100, 2)} signatures supplémentaires en moyenne × panier moyen ≈ {euro(sales)} de chiffre d’affaires HT supplémentaire par an.</p>
           <p>Contribution de {euro(sales * margin / 100)} moins {euro(fee)} d’abonnement (990 €/mois). Autres coûts additionnels exclus.</p>
           <strong>Seuil de rentabilité annuel</strong>
           <p>{unit > 0 ? number(Math.ceil(fee / unit)) + ' signatures supplémentaires au panier moyen pour couvrir l’abonnement.' : 'Abonnement impossible à couvrir avec une contribution nulle.'}</p>

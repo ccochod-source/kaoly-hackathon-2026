@@ -246,6 +246,11 @@
                   "joinCode": {
                     "type": "string"
                   },
+                  "locale": {
+                    "type": "string",
+                    "enum": ["fr", "en"],
+                    "default": "fr"
+                  },
                   "role": {
                     "type": "string"
                   }
@@ -286,12 +291,17 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "joinCode": {
+                      "type": "string",
+                      "description": "Nouveau code de connexion. Le précédent est révoqué."
+                    },
                     "epoch": {
                       "type": "integer"
                     }
                   },
                   "required": [
-                    "epoch"
+                    "epoch",
+                    "joinCode"
                   ]
                 }
               }

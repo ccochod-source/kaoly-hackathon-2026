@@ -25,8 +25,7 @@ const T = {
   guided:'Parcours guidé · Paris ou Lyon', startTitle:'Un restaurant en panne',
   startText:'Accompagnez un nouveau client du premier appel au devis. Choisissez une des deux villes, utilisez les exemples ou dictez vos réponses avec des données fictives.',
   code:'Code de la direction', codeHint:'Code de la direction (facultatif)', join:'Rejoindre la session', start:'Démarrer la session conseiller',
-  joinLang:'',
-  sessionLang:(l:Lang)=>`Réponses de l’assistant en ${l==='en'?'anglais':'français'} (langue choisie à l’ouverture de la session).`,
+  sessionLang:(l:Lang)=>`Dans cette session, l’assistant répond en ${l==='en'?'anglais':'français'}.`,
   conversation:'Conversation', ask:'Où intervenons-nous et pour quelle panne ?',
   retrySame:'Réessayer le même envoi', insert:'Insérer l’exemple', answer:'Réponse client', review:'Relire avant envoi',
   hoursHint:'0,25 à 12 h · ex. 1,1 pour 1 h 06', textHint:'Écrire ou dicter…',
@@ -66,8 +65,7 @@ const T = {
   guided:'Guided scenario · Paris or Lyon', startTitle:'A restaurant breakdown',
   startText:'Take a new customer from the first call to the quote. Pick one of the two cities, use the examples or dictate your answers with fictitious data.',
   code:'Manager code', codeHint:'Manager code (optional)', join:'Join the session', start:'Start the dispatcher session',
-  joinLang:'When joining a session, the assistant replies in French.',
-  sessionLang:(l:Lang)=>`Assistant replies are in ${l==='en'?'English':'French'} (language chosen when the session was opened).`,
+  sessionLang:(l:Lang)=>`In this session, the assistant replies in ${l==='en'?'English':'French'}.`,
   conversation:'Conversation', ask:'Where is the job and what is the fault?',
   retrySame:'Retry the same request', insert:'Insert example', answer:'Customer answer', review:'Review before sending',
   hoursHint:'0.25 to 12 h · e.g. 1.1 for 1 h 06', textHint:'Type or dictate…',
@@ -193,11 +191,10 @@ export default function Advisor(){
  async function start(){
   setBusy('open'); report('')
   try {
-   const joining = !!code.trim()
-   // sessions/join n'accepte pas de locale : le serveur applique alors le français.
-   if(joining) await api('POST sessions/join',{role:'dispatcher',joinCode:code.trim()})
+   const joinCode = code.trim()
+   if(joinCode) await api('POST sessions/join',{role:'dispatcher',joinCode,locale:lang})
    else await api('POST sessions',{role:'dispatcher',locale:lang})
-   setCode(''); reset(joining?'fr':lang)
+   setCode(''); reset(lang)
   } catch(e){fail(e)} finally {setBusy('')}
  }
  function labelOf(a:Action){
@@ -279,7 +276,6 @@ export default function Advisor(){
     {[t.examples.paris,t.examples.lyon].map(e=><li key={e.city}><strong>{e.city}</strong>« {e.call} »</li>)}
    </ul>
    <input aria-label={t.code} placeholder={t.codeHint} value={code} onChange={e=>setCode(e.target.value)}/>
-   {code.trim()&&t.joinLang&&<p className={s.note}>{t.joinLang}</p>}
    <button className={s.primary} disabled={!!busy}>{code.trim()?t.join:t.start}</button>
   </form>:<div className={s.grid}>
    <article>

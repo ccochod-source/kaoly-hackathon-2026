@@ -1,6 +1,6 @@
 # Brévan OS
 
-[Ouvrir la démonstration publique](https://delegation-pen-evening-blink.trycloudflare.com) · [Sources d’inspiration et propositions](docs/veille-kaoly.md)
+[Ouvrir la démonstration publique](https://brevan-kaoly-cc26.vercel.app) · [Sources d’inspiration et propositions](docs/veille-kaoly.md)
 
 Sélectionnez Client puis Nouvelle demande. Utilisez des informations fictives. Dans Collaborateur, affectez la mission. Dans Technicien, ouvrez la mission et renseignez le compte rendu. Dans Dirigeant, préparez un devis puis revenez dans Client pour le valider. Le planning anonymisé de Paris et Lyon vient de PostgreSQL. Les changements de démonstration expirent après 24 h. Le tunnel HTTPS est temporaire.
 
@@ -117,3 +117,5 @@ Les routes absentes renvoient 503. Le client TypeScript se trouve dans src/lib/b
 
 Depuis la racine, exécuter `npm ci`, puis `python3 scripts/terrain.py`, `python3 scripts/desk.py`, `npm run build` et `TERRAIN_DEMO=1 npm start -- --hostname 127.0.0.1 --port 47658` sous macOS ou Linux.
 Les 190 missions sont extraites localement. Un seul serveur partage les mises à jour toutes les cinq secondes entre onglets. Les changements sont enregistrés dans .terrain-state.json, séparément des exports et des indicateurs historiques. Pour rejouer la démo, arrêter le serveur et renommer ce fichier. Garder cette démo sans authentification sur la boucle locale, sans tunnel. Les affectations vérifient le planning et le créneau, les habilitations restent à vérifier par le responsable.
+
+Le lien Vercel redirige vers le tunnel de démonstration temporaire. Mettre à jour la redirection si le tunnel change. Les archives de contrats et la couverture individuelle restent privées. Le conseiller et le suivi en direct proposent le français et l’anglais. Les autres écrans métier sont en français.

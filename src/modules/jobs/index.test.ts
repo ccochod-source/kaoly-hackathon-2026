@@ -78,3 +78,13 @@ test('agency aggregates separate exported and demo jobs',async ()=>{
   assert.deepEqual((await handlers['GET map']({site:'lyon'},ctx)).points,[lyon])
   assert.deepEqual((await handlers['GET jobs']({site:'idf'},ctx)).items,[jobs[0]])
 })
+
+test('qualification respects negative exposure and service statements', async ()=>{
+  const {ctx} = session()
+  for(const symptoms of [
+    'Aucune marchandise exposée, simple bruit du compresseur.',
+    'Perte de froid, les marchandises ne sont pas exposées.',
+    'Panne frigorifique, pas d’arrêt du service en plein service.',
+    'Fuite, pas de service bloqué.'
+  ]) assert.equal((await create({...input,symptoms},ctx)).priority,'P2',symptoms)
+})

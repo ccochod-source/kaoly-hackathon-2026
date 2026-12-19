@@ -64,3 +64,18 @@
   .panel .body :is(textarea, select) { font-size: 16px }
   .panel .body button { width: 100% }
 }
+.panel :is(summary, select, button, .check) { min-height: 44px }
+.panel :is(summary, textarea, select, input, button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.panel .body button:focus-visible { outline-color: var(--text, #0864d9) }
+.panel .body :is(select, textarea, button) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.panel select { text-overflow: ellipsis }
+.panel .body textarea[aria-invalid="true"] { border-color: #ce532b }
+.panel summary svg { flex: none }
+.body > span:empty { margin-top: -11px }
