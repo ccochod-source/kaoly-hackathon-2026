@@ -1,5 +1,6 @@
 """Validate exports locally. --sql streams a transaction for psql."""
 import argparse
+import csv
 import hashlib
 import json
 import re
@@ -11,14 +12,14 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from examples.load_data import DATA_DIR, iter_jsonl, load_csv, parse_lyon_duration_minutes
+from examples.load_data import DATA_DIR, parse_lyon_duration_minutes
 
 KINDS = dict(zip(
     'clients_idf_sellsy clients_lyon_ebp salaries parc_equipements planning_techniciens interventions_planifiees interventions_idf interventions_lyon pieces_utilisees catalogue_pieces stock_magasins stock_vehicules garanties_constructeur contrats_maintenance devis factures_idf_sage factures_lyon_ebp courriels teams appels_aircall'.split(),
     'customer customer employee equipment shift job visit visit part_usage part depot kit warranty contract quote invoice invoice email message call'.split()))
 PARIS = ZoneInfo('Europe/Paris')
-NUMBERS = set('stock_gennevilliers stock_venissieux quantite quantite_cible_kit nb_equipements duree_sur_site_min trajet_min charge_kg seuil_reappro nb_relances Relances'.split())
-MONEY = {'montant_ht':'amountCents', 'Total HT':'amountCents', 'prix_achat_ht':'purchaseCents',
+NUMBERS = set('attente_s duree_s temps_travail_pct stock_gennevilliers stock_venissieux quantite quantite_cible_kit nb_equipements duree_sur_site_min trajet_min charge_kg seuil_reappro nb_relances Relances'.split())
+MONEY = {'Encours autorisé':'creditLimitCents','montant_ht':'amountCents', 'Total HT':'amountCents', 'prix_achat_ht':'purchaseCents',
          'prix_vente_ht':'saleCents', 'prix_annuel_ht':'annualCents', 'avoir_ht':'creditCents',
          'montant_reclame_ht':'claimedCents', 'montant_ttc':'grossCents', 'Total TTC':'grossCents'}
 DATES = {'Date','Date création','Réglée le','Echéance','Date interv','Date demande','Saisi le',
@@ -42,7 +43,7 @@ def normalize(row, issues):
         if isinstance(v,str):
             v = v.strip() or None
         if v is not None:
-            if key in NUMBERS or key in MONEY or key == 'Encours autorisé':
+            if key in NUMBERS or key in MONEY:
                 num = Decimal(''.join(str(v).split()).replace(',','.'))
                 if key in MONEY:
                     out[MONEY[key]] = int(num * 100)
@@ -81,15 +82,38 @@ def contract_term(r):
     r['endDateBasis'] = 'dernier_renouvellement' if r.get('dernier_renouvellement') else 'date_debut'
 
 
+def source_rows(meta):
+    path = meta['path']
+    columns = list(meta['columns_fr_to_en'])
+    with (DATA_DIR/path).open(encoding='utf-8-sig', newline='') as stream:
+        if meta['format'] == 'csv':
+            reader = csv.reader(stream, delimiter=meta['delimiter'], strict=True)
+            if next(reader, None) != columns:
+                raise ValueError(f'Unexpected header {path}')
+            for n, values in enumerate(reader, 1):
+                if len(values) != len(columns):
+                    raise ValueError(f'Invalid columns {path}:{n}')
+                yield dict(zip(columns, values))
+        elif meta['format'] == 'jsonl':
+            for n, line in enumerate(stream, 1):
+                row = json.loads(line)
+                if row.keys() != meta['columns_fr_to_en'].keys():
+                    raise ValueError(f'Invalid fields {path}:{n}')
+                yield row
+        else:
+            raise ValueError(f'Unknown format {path}')
+
+
 def records(files, revision, issues, counts, aliases):
     customers, by_siret, sites = {}, {}, {}
     shifts, equipment, contracts = {}, {}, {}
-    scheduled, occupied = Counter(), set()
+    scheduled, occupied = Counter(), defaultdict(list)
+    visits = {}
     initials = defaultdict(list)
     for name, kind in KINDS.items():
         meta = files[name]
         path = meta['path']
-        rows = load_csv(path) if path.endswith('.csv') else iter_jsonl(path)
+        rows = source_rows(meta)
         seen = set()
         counts[path] = 0
         for n, raw in enumerate(rows,1):
@@ -97,7 +121,7 @@ def records(files, revision, issues, counts, aliases):
             r = normalize(raw,issues)
             def pick(*keys):
                 return next((r[k] for k in keys if r.get(k) is not None), None)
-            id_ = str(next(iter(raw.values())))
+            id_ = str(r[next(iter(meta['columns_fr_to_en']))] or '')
             if kind in ('call','part_usage'):
                 id_ = f'{kind}-{n}'
             if kind == 'shift':
@@ -115,7 +139,7 @@ def records(files, revision, issues, counts, aliases):
             site = {'Gennevilliers':'idf','Vénissieux':'lyon'}.get(pick('site','agence'))
             site = site or ('lyon' if '_lyon' in name else 'idf' if '_idf' in name else sites.get(external or tech))
             if kind == 'employee':
-                r.update(name=f"{r['prenom']} {r['nom']}",role=r['poste'],level=r['niveau_technique'])
+                r.update(sourceSite=r["site"],name=f"{r['prenom']} {r['nom']}",role=r['poste'],level=r['niveau_technique'])
                 sites[id_] = site
                 initials[site,r['initiales']].append(id_)
             if r.get('Tech'):
@@ -133,6 +157,7 @@ def records(files, revision, issues, counts, aliases):
                 if canonical in customers:
                     customers[id_] = customers[canonical]
                     customers[id_]['aliases'].append(id_)
+                    customers[id_].setdefault('aliasRows', []).append(dict(fields=r, evidence=dict(file=path,id=id_,row=n,revision=revision)))
                     customers[id_]['aliasNames'].append(pick('Nom','raison_sociale'))
                     continue
                 r.update(name=pick('Nom','raison_sociale'),city=pick('ville','Ville'),
@@ -143,6 +168,22 @@ def records(files, revision, issues, counts, aliases):
             customer = customers.get(external,{}).get('id')
             if kind == 'customer':
                 customer = id_
+            if kind == 'visit':
+                # A repeated original key cannot safely identify a single intervention.
+                original = pick('intervention_id','N° bon')
+                visits[original] = None if original in visits else (site, customer, r.get('equipement_id'))
+            if kind in ('part_usage', 'warranty'):
+                link = visits.get(r['intervention_id'])
+                if link:
+                    visit_site, owner, unit = link
+                    if kind == 'warranty' and r.get('equipement_id') != unit:
+                        issues['warranty equipment mismatch'] += 1
+                    else:
+                        site, customer = visit_site, owner
+                    if kind == 'part_usage':
+                        r['equipement_id'] = unit
+                else:
+                    issues['unresolved visit '+kind] += 1
             if kind == 'contract':
                 contract_term(r)
                 contracts[id_] = customer
@@ -162,9 +203,9 @@ def records(files, revision, issues, counts, aliases):
                 scheduled[site] += 1
                 if shifts.get((tech,day)) != 'travail':
                     issues['planned outside working shift'] += 1
-                if (tech,day,start) in occupied:
+                if any(start < b and a < end for a,b in occupied[tech,day]):
                     issues['overlapping planned jobs'] += 1
-                occupied.add((tech,day,start))
+                occupied[tech,day].append((start,end))
                 if r.get('equipement_id') and equipment.get(r['equipement_id'],(None,))[0] != customer:
                     issues['planned equipment mismatch'] += 1
                 duration = datetime.fromisoformat(day+'T'+end)-datetime.fromisoformat(day+'T'+start)
@@ -177,7 +218,7 @@ def records(files, revision, issues, counts, aliases):
             occurred = pick('debut_intervention','Date interv','date_facture','Date','date','date_heure','start','date_demande','date_debut')
             r.update(id=id_,site=site,source='export',customerId=customer,technicianId=tech,
                      equipmentId=pick('equipement_id'),contractId=pick('contrat_id'),status=pick('statut','Etat'),
-                     evidence=dict(file=path,path=path,id=id_,revision=revision))
+                     evidence=dict(file=path,path=path,id=id_,row=n,revision=revision))
             r[kind+'Id'] = id_
             if kind != 'customer':
                 yield (revision,kind,id_,site,customer,r['equipmentId'],occurred,r,path,n)
@@ -191,6 +232,9 @@ def records(files, revision, issues, counts, aliases):
     for owner, link in equipment.values():
         if link and (not owner or contracts.get(link) != owner):
             issues['equipment contract mismatch'] += 1
+    if any(issues[k] for k in ('equipment contract mismatch','planned equipment mismatch',
+                               'missing customer equipment','missing customer contract')):
+        raise ValueError('Invalid customer or equipment coverage links')
     for key,r in customers.items():
         if key == r['id']:
             yield (revision,'customer',key,r['site'],key,None,None,r,r['evidence']['path'],r['sourceRow'])
@@ -212,12 +256,17 @@ def insert(table, columns, rows, conflict):
 
 def run(sql=False):
     schema = DATA_DIR/'SCHEMA.json'
-    files = {Path(m['path']).stem:m for m in json.loads(schema.read_text())['files']}
-    if files.keys() != KINDS.keys():
+    manifest = json.loads(schema.read_bytes())['files']
+    files = {Path(m['path']).stem:m for m in manifest}
+    if files.keys() != KINDS.keys() or len(files) != len(manifest):
         raise ValueError('Unexpected source list')
     digest = hashlib.sha256(schema.read_bytes())
     for meta in files.values():
-        digest.update((DATA_DIR/meta['path']).read_bytes())
+        content = (DATA_DIR/meta['path']).read_bytes()
+        if content.startswith(bytes.fromhex('efbbbf')) != meta['utf8_bom']:
+            raise ValueError(f"Unexpected BOM {meta['path']}")
+        digest.update(content)
+        del content
     rules = {}
     for key in RULES:
         path = 'context-en/documents/'+key+'.md'
@@ -226,10 +275,12 @@ def run(sql=False):
             raise ValueError(path)
         rules[key] = (path,body)
         digest.update(body.encode())
-    revision = 'v2-'+digest.hexdigest()
+    revision = 'v3-'+digest.hexdigest()
     issues, counts, aliases, batch = Counter(), {}, [], []
     if sql:
-        print("BEGIN; SET LOCAL standard_conforming_strings=on; SET LOCAL TIME ZONE 'Europe/Paris';")
+        if hasattr(sys.stdout, 'reconfigure'):
+            sys.stdout.reconfigure(encoding='utf-8')
+        print("BEGIN; SET LOCAL client_encoding='UTF8'; SET LOCAL standard_conforming_strings=on; SET LOCAL TIME ZONE 'Europe/Paris';")
         insert('imports','revision,counts,issues',[(revision,{}, {})],'revision')
     def flush():
         if sql and batch:
@@ -248,10 +299,27 @@ def run(sql=False):
         totals['rule'] += 1
     flush()
     if sql:
-        print(f"DO $$ BEGIN IF (SELECT count(*) FROM ref.records WHERE revision={literal(revision)}) <> {sum(totals.values())} THEN RAISE EXCEPTION 'Record count mismatch'; END IF; END $$;")
         for i in range(0,len(aliases),500):
             insert('aliases','revision,source,external_id,canonical_id,confidence,reason',
                    aliases[i:i+500],'revision,source,external_id')
+        rev = literal(revision)
+        print(f"""DO $$ BEGIN
+          IF (SELECT jsonb_object_agg(kind,n) FROM (
+                SELECT kind,count(*) n FROM ref.records WHERE revision={rev} GROUP BY kind
+              ) grouped) IS DISTINCT FROM {literal(totals)}::jsonb
+          THEN RAISE EXCEPTION 'Record totals mismatch'; END IF;
+          IF (SELECT count(*) FROM ref.aliases WHERE revision={rev}) <> {len(aliases)}
+             OR EXISTS (
+               SELECT 1 FROM ref.aliases a LEFT JOIN ref.records c
+                 ON c.revision=a.revision AND c.kind='customer' AND c.source_id=a.canonical_id
+               WHERE a.revision={rev} AND
+                 (c.payload->'aliases' ? a.external_id) IS NOT TRUE
+             ) THEN RAISE EXCEPTION 'Customer alias mismatch'; END IF;
+          IF EXISTS (SELECT 1 FROM ref.records WHERE revision={rev} AND
+              (payload #>> '{{evidence,file}}' IS DISTINCT FROM source_path OR
+               payload #>> '{{evidence,id}}' IS DISTINCT FROM source_id))
+          THEN RAISE EXCEPTION 'Evidence mismatch'; END IF;
+        END $$;""")
         print(f'UPDATE ref.imports SET counts={literal(counts)},issues={literal(issues)} WHERE revision={literal(revision)}; COMMIT;')
     return dict(revision=revision,counts=counts,issues=issues,totals=totals,aliases=len(aliases))
 
