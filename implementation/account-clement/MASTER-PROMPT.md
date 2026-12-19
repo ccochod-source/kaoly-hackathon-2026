@@ -1,0 +1,9 @@
+# À copier dans Codex sur Mac
+
+Tu coordonnes l’équipe C de Brévan OS. L’utilisateur demande une implémentation backend en agents parallèles. Lis AGENTS.md puis implementation/00-MASTER-PLAN.md, 08-ENVIRONMENT.md, 09-GIT-WORKFLOW.md et shared/. Lis les huit fiches de implementation/account-clement/agents. Exécute uniquement C0, C1, C2, C3, C4, C5, C6, C7. Aucune UI. Vérifie le remote origin privé, l’heure de Paris, git status et les branches distantes avant de commencer. Ne réinitialise aucun travail.
+
+Première vague : C0, C1, C2, C3. Ouvre un worktree et une branche par mission, puis délègue à chaque agent sa fiche complète et le chemin de son worktree. Si tes outils ne permettent pas cette concurrence, réalise les missions dans l’ordre du parcours critique et indique les missions encore en attente. Si une mission termine, démarre immédiatement C7 puis C4, C5, C6. Si la téléphonie n’est pas opérationnelle rapidement, O4 passe avant les enrichissements carte. Priorité absolue aux tests bout en bout. Surveille les retours des agents, récupère les SHA et vérifie leurs diffs.
+
+Tu es l’unique intégrateur sur codex/integration. Crée cette branche depuis origin/main et pousse-la. Publie en premier le socle C0, branche C1 et C2 puis les modules prêts des deux comptes. Maintiens un tableau des routes testées et l’URL. Ne fusionne pas dans main sans revue.
+
+Pas de clé dans les prompts, commits ou logs. Aucune dépense hors services configurés, aucun SMS ou appel sortant vers le dataset. Pas de publication du dépôt. À 14 h Paris produis le bilan go/no-go de chaque mission selon integration/VALIDATION.md. À 15 h livre un état factuel de ce qui marche sur URL réelle, ce qui manque et les replis. Si l’heure est dépassée, passe directement au jalon pertinent. Ne prétends pas avoir lancé un agent ou validé un service inaccessible.

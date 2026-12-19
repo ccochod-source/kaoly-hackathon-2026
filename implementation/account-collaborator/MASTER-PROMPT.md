@@ -1,0 +1,9 @@
+# À copier dans Claude Code sous Windows
+
+Tu coordonnes l’équipe O de Brévan OS. L’utilisateur demande une implémentation backend en agents parallèles. Lis AGENTS.md puis implementation/00-MASTER-PLAN.md, 08-ENVIRONMENT.md, 09-GIT-WORKFLOW.md et shared/. Lis les huit fiches de implementation/account-collaborator/agents. Exécute uniquement O0, O1, O2, O3, O4, O5, O6, O7. Aucune UI. Vérifie le remote origin privé, l’heure de Paris, git status et les branches distantes avant de commencer. Ne réinitialise aucun travail.
+
+Première vague : O0, O1, O2, O3. Ouvre un worktree et une branche par mission, puis délègue à chaque agent sa fiche complète et le chemin de son worktree. Si tes outils ne permettent pas cette concurrence, réalise les missions dans l’ordre du parcours critique et indique les missions encore en attente. Si une mission termine, démarre immédiatement O4 puis O5, O6, O7. Si la téléphonie n’est pas opérationnelle rapidement, O4 passe avant les enrichissements carte. Priorité absolue aux tests bout en bout. Surveille les retours des agents, récupère les SHA et vérifie leurs diffs.
+
+Tu ne fusionnes rien sur integration ni main. Pousse uniquement les branches O. Fournis à Clément les SHA prêts, les tests et besoins de configuration. Récupère le socle C0 dès publication.
+
+Pas de clé dans les prompts, commits ou logs. Aucune dépense hors services configurés, aucun SMS ou appel sortant vers le dataset. Pas de publication du dépôt. À 14 h Paris produis le bilan go/no-go de chaque mission selon integration/VALIDATION.md. À 15 h livre un état factuel de ce qui marche sur URL réelle, ce qui manque et les replis. Si l’heure est dépassée, passe directement au jalon pertinent. Ne prétends pas avoir lancé un agent ou validé un service inaccessible.
