@@ -1,7 +1,7 @@
 # Pitch Brevan OS — version 22 OS
 
 Fil rouge : une panne suivie du coup de fil à la réparation signée (« One call. Zero typing. Repair booked. »).
-Même moteur que `pitch/index.html` (lecture auto, flèches, espace, F, film démo, film de fin), au design 22 OS.
+Même moteur que `pitch/index.html` (lecture auto, flèches, espace, F), au design 22 OS. Le trailer (`pitch/closing.mp4`) ouvre le pitch, puis les slides. Musique de fond locale optionnelle : `pitch/22os/music.m4a` (non versionnée), démarre après le trailer.
 
 - Ouvrir `pitch/22os/index.html` dans Chrome, puis « Play pitch ».
 - Une slide = un fichier `slides/NN.js` (`S[N] = {dur, label, foot, css, html, motion(s)}`). Le film démo a été retiré (doublon avec les slides). Ordre : `ORDER` dans `index.html`.

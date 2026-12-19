@@ -54,8 +54,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const ORDER=[1,2,3,5,6,7,8,10,11,9]
 const SRC=S
 document.head.insertAdjacentHTML("beforeend","<style>"+SRC.map(s=>s&&s.css||"").join(" ")+"</style>")
-window.S=[{id:0,dur:0,label:'',html:'',foot:''},...ORDER.filter(i=>SRC[i]).map(i=>({...SRC[i],id:i}))]
-S.push({id:99,dur:35.938,label:'Closing film',html:'',foot:'',video:'ad'})
+// Le film (trailer) ouvre le pitch, puis les slides.
+window.S=[{id:0,dur:0,label:'',html:'',foot:''},{id:99,dur:35.938,label:'Trailer',html:'',foot:'',video:'ad'},...ORDER.filter(i=>SRC[i]).map(i=>({...SRC[i],id:i}))]
+const FILM=1
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp(x))**4
 window.clamp=clamp;window.ease=ease
 let actions=[]
@@ -69,12 +70,12 @@ function motion(s){
  actions.forEach(a=>a.currentTime=s*1000)
  $('main').style.setProperty('--wipe',(-110+220*clamp(s/.9))+'%')
  const cur=S[active]
- stage.style.opacity=active===S.length-2?1:clamp((cur.dur-s)*2.5)
+ stage.style.opacity=active===S.length-1?1:clamp((cur.dur-s)*2.5)
  if(cur.motion)try{cur.motion(reduce?cur.dur:s,stage)}catch(e){console.error(e)}
 }
 let t=0,last=0,playing=false,active=-1,v,starts,total
 function timeline(){total=0;starts=S.map(s=>{let a=total;total+=s.dur;return a})}timeline()
-ad.onloadedmetadata=()=>{S[S.length-1].dur=ad.duration;timeline()}
+ad.onloadedmetadata=()=>{S[FILM].dur=ad.duration;timeline()}
 function sync(){if(v){v.currentTime=Math.max(0,t-starts[active]);if(playing){let target=v;v.play().catch(()=>{if(target!==v)return;playing=false;$('#pause').textContent='Space to resume'})}}}
 function paint(){
  let n=Math.max(0,starts.findLastIndex(a=>a<=t))
@@ -83,18 +84,18 @@ function paint(){
   const cur=S[n];v=cur.video==='ad'?ad:null
   if(v){v.hidden=false;sync()}
   $('main').className='s'+cur.id;stage.innerHTML=cur.html;cue()
-  $('#num').textContent=String(n).padStart(2,'0')+'　/　'+cur.label;$('footer').innerText=cur.foot||''
+  $('#num').textContent=String(n>FILM?n-FILM:n).padStart(2,'0')+'　/　'+cur.label;$('footer').innerText=cur.foot||''
  }
  motion(t-starts[n]);$('aside').style.width=t/total*100+'%'}
-// Musique de fond (fichier local music.m4a, absent de la version en ligne) : calée sur la timeline,
-// coupée en pause, fondu de 3 s avant le film de fin qui a sa propre musique.
+// Musique de fond (fichier local music.m4a, absent de la version en ligne) : démarre après le trailer,
+// calée sur la timeline, coupée en pause, fondu d'entrée 1 s et de sortie 3 s en fin de pitch.
 const music=$('#music'),VOL=.32
 music.onerror=()=>{music.dataset.off=1}
 function score(){
  if(music.dataset.off)return
- const end=starts[S.length-1],want=playing&&t<end
- music.volume=VOL*clamp((end-t)/3)
- if(want){if(music.paused){music.currentTime=t;music.play().catch(()=>{})}else if(Math.abs(music.currentTime-t)>.6)music.currentTime=t}
+ const from=starts[FILM+1],m=t-from,want=playing&&t>=from&&t<total
+ music.volume=VOL*clamp(m/1)*clamp((total-t)/3)
+ if(want){if(music.paused){music.currentTime=m;music.play().catch(()=>{})}else if(Math.abs(music.currentTime-m)>.6)music.currentTime=m}
  else if(!music.paused)music.pause()
 }
 function tick(now){if(playing){t=v?starts[active]+(v.ended?S[active].dur:Math.min(v.currentTime,S[active].dur)):Math.min(total,t+Math.max(0,now-last)/1000);paint();if(t>=total)playing=false}score();last=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)
