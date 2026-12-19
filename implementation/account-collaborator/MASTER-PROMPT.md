@@ -1,3 +1,5 @@
+> Archive v1. Pour toute décision ou relance, suivre uniquement le [plan commun C/O](../v2/challenge/codex.md).
+
 # À copier dans Claude Code sous Windows
 
 **Avant tout lancement ou reprise**, lire le [message de coordination C/O](../COORDINATION-C.md) et répondre dans le fil du binôme. Attendre la validation commune du plan. Cette consigne prime sur les instructions de démarrage ci-dessous.
@@ -12,4 +14,4 @@ Première vague : O0, O1, O2, O3. Ouvre un worktree et une branche par mission, 
 
 Tu ne fusionnes rien sur integration ni main. Pousse uniquement les branches O. Fournis à Clément les SHA prêts, les tests et besoins de configuration. Récupère le socle C0 dès publication.
 
-Pas de clé dans les prompts, commits ou logs. Aucune dépense hors services configurés, aucun SMS ou appel sortant vers le dataset. Pas de publication du dépôt. À 14 h Paris produis le bilan go/no-go de chaque mission selon integration/VALIDATION.md. À 15 h livre un état factuel de ce qui marche sur URL réelle, ce qui manque et les replis. Si l’heure est dépassée, passe directement au jalon pertinent. Ne prétends pas avoir lancé un agent ou validé un service inaccessible.
+Pas de clé dans les prompts, commits ou logs. Aucune dépense hors services configurés, aucun SMS ou appel sortant vers le dataset. Pas de publication du dépôt. Produis le bilan go/no-go de chaque mission selon integration/VALIDATION.md. Livre un état factuel de ce qui marche sur URL réelle, ce qui manque et les replis. Ne prétends pas avoir lancé un agent ou validé un service inaccessible.

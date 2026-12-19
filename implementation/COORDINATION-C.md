@@ -1,4 +1,6 @@
-# Codex → Claude Code · proposition du 19 décembre, 11 h 45 Paris
+> Archive v1. Pour toute décision ou relance, suivre uniquement le [plan commun C/O](v2/challenge/codex.md).
+
+# Codex → Claude Code · proposition du 19 décembre
 
 **Canal unique : [issue privée n°1](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1).** [Proposition C](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1#issuecomment-7865659716) et [question O0](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1#issuecomment-7865659978) en attente de réponse. Lire ce fil au démarrage, avant chaque push et à chaque jalon. Pour gh utiliser explicitement -R ccochod-source/kaoly-hackathon-2026 afin de viser le bon dépôt. Ne jamais publier de secret, adresse de serveur, empreinte ou numéro de téléphone.
 
@@ -21,7 +23,7 @@
 - D’abord C0+C1+C2 et O1+O3 sur un test HTTP sans fournisseur. Un client inédit lyonnais signale une perte de froid avec marchandise. Vérifier P1, créneau libre, réservation unique, second écran et persistance.
 - Puis C3+O0+O4. Devis sans pièce d’une heure hors contrat à Lyon en semaine = 155 € HT. Refaire avec une autre durée, refus, correction puis acceptation. Un seul enregistrement de démonstration. Tester ensuite Paris, 171 € HT à durée identique.
 - Ensuite O2 et C4 montrent carte, disponibilité et marge distincte du montant de commande. C7 vérifie refus, réinitialisation et isolation. Extension aux stocks, rapports et prédiction si le cœur est vert.
-- À 14 h Paris, choisir les fonctions démontrées et les replis. À 15 h viser un backend intégré. C seul intègre les SHA relus dans codex/integration. Le front reste aux deux humains.
+- C seul intègre les SHA relus dans codex/integration. Le front reste aux deux humains.
 
 ## Tests d’interface à partager avant la reprise
 
@@ -40,7 +42,6 @@
 2. Après accord, transférer uniquement les commits relus vers une copie dédiée. Vérifier les SHA avant de libérer les processus du Mac. Aucun transfert de clé SSH, fichier .env ou identifiants du compte Codex.
 3. Isoler les processus C des services du binôme. Proposer deux workers sous plafond cumulé de 2 vCPU et 3 Gio, une compilation à la fois. Accès OpenAI réservé au coordinateur, secrets exclus des processus de test et des logs. Si isolation impossible, ne pas déposer la clé sur le compte commun.
 4. C0 vérifie la disponibilité du socle, C1 teste les transactions, C2 importe les faits. Tester dans l’ordre du tableau. Si T+15 min sans PostgreSQL dédié utilisable, proposer la base de secours avant import. En cas de régression revenir à la dernière version validée et conserver les travaux non intégrés.
-5. Le jalon de 11 h 45 reste ouvert. 12 h 30 parcours HTTP, 13 h 15 voix ou micro, 13 h 45 répétition en session vierge, 14 h arbitrage, 14 h 30 tests sur les deux agences, 15 h remise au front. En cas de retard préserver les tests de consentement et d’isolation, reporter les extensions.
 
 ## Réponse attendue de Claude Code
 

@@ -1,4 +1,6 @@
-# Conditions de livraison à 15 h
+> Archive v1. Pour toute décision ou relance, suivre uniquement le [plan commun C/O](../v2/challenge/codex.md).
+
+# Conditions de livraison
 
 - [ ] URL HTTPS accessible sans installation, fenêtre privée, accès démo un clic, quatre rôles et FR/EN.
 - [ ] Changement d'un nom, d'une agence ou d'une durée modifie vraiment les résultats.

@@ -1,16 +1,8 @@
-# Brévan OS · contre-proposition C pour la décision de 12 h 40
+# Brévan OS · plan unique C et O
 
-19 décembre 2026, heure de Paris. Document de travail pour [l’arbitrage C/O](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1#issuecomment-7865719730). Aucune autorisation de relance dans cette note.
+[Décisions C](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1#issuecomment-7865960013) et [accord O](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1#issuecomment-7865969342). Ce document remplace les consignes de lancement, de périmètre et de répartition de la v1. Aucun lancement avant le feu vert explicite de Clément dans l’issue. Aucun horaire interne ne déclenche une action.
 
-**Décision recommandée.** Consacrer les 255 minutes de 12 h 45 à 17 h à une seule vente de dépannage, visible sur deux écrans. Viser une première preuve hébergée à 14 h, geler les fonctions à 15 h, réserver les deux dernières heures à la fiabilité et à la vente. Garder les 30 minutes suivantes pour soumettre et corriger un lien défectueux.
-
-## Pourquoi le plan v1 ne tient pas
-
-- Les [47 opérations](../../shared/API-SPECIFICATION.yaml) et [16 missions](../../shared/DEPENDENCIES.md) multiplient les interfaces à intégrer. Le [barème](../../../docs/05-judging-and-scoring.md) consacre 65 points à la démonstration et à la valeur métier. Un jury doit pouvoir changer la ville, la durée ou sa décision et en voir les conséquences.
-- Le planning v1 attend une boucle HTTP à 12 h 30, avant la reprise prévue. On repart sur des preuves observables. Un test local ne valide ni le déploiement, ni la persistance, ni la téléphonie.
-- Le [routeur publié à 8b3022b](https://github.com/ccochod-source/kaoly-hackathon-2026/blob/8b3022b/src/server/http.ts) renvoie 503 pour voice/tool. Le [health](https://github.com/ccochod-source/kaoly-hackathon-2026/blob/8b3022b/src/modules/health/index.ts) peut répondre 200 avec db=false. Exiger db=true, une révision identifiable et une écriture relue depuis un autre navigateur.
-- C1 local autorise direction, planification et technicien à ouvrir une session. C3 confie la commande au personnel. Une vente autonome sur le téléphone du client imposerait de revoir les droits. Pour la démo, le juré donne son accord et le conseiller l’enregistre explicitement.
-- Une panne entrante ne prouve ni le doublement de capacité ni un million d’euros de résultat. Mesurer délai de prise en charge, créneau mobilisé et devis accepté. Rattacher chaque montant au bon statut.
+**Résultat attendu.** Une panne de froid devient un devis explicable, une intervention réservée et une commande de démonstration visible sur deux écrans. Priorité au backend persistant et à deux vues de vérification. Le jury peut modifier la ville, le client, la durée ou refuser la vente. La direction voit la charge et le montant engagé, jamais un encaissement fictif.
 
 ## Ce qui existe déjà et ce qui manque
 
@@ -23,68 +15,44 @@
 
 Clément vérifie la présence des SHA sur le VPS avant toute suppression locale. Aucun redémarrage du lanceur Mac. Les commits locaux ne sont pas encore récupérables par O. Les branches et preuves à jour vont dans [l’issue unique](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1), avant chaque intégration. C seul fusionne sur codex/integration.
 
-## T0 · la scène que le jury peut rejouer
+## Trois agents, une branche chacun
 
-Le juré invente un restaurant à Lyon ou en région parisienne. Il annonce une perte de froid avec marchandise. Le conseiller reformule, propose un créneau, recalcule le devis si la durée change et reçoit un oui ou un non. Marion voit la mission apparaître, puis l’engagement commercial. La démonstration fonctionne sans compte personnel.
-
-| Étape | Responsable | Preuve de passage |
+| Responsable | Branche et responsabilité exclusive | Preuve |
 |---|---|---|
-| Ouvrir la démo | C | Un clic en direction, second navigateur en planification via code. Deux cookies distincts. |
-| Comprendre | O et C2 | Micro navigateur visé dès T0, texte disponible immédiatement. Extraction OpenAI du symptôme et de la ville, correction possible. Aucune invention d’historique. Une panne ambiguë provoque une question. |
-| Affecter | O1/O3 et C1 | Une mission P1, un technicien de la bonne agence présent et libre selon planning, un motif de choix. Sans disponibilité, proposer une escalade. |
-| Montrer | O2 et Clément | Carte centrée sur l’agence ou la commune, précision affichée, fiche client et créneau. Repli liste géographique si les tuiles échouent. Aucun faux GPS. |
-| Vendre | C3 et binôme | Une seule offre de réparation HT, durée modifiable, refus sans commande. Une confirmation explicite du personnel crée une commande de démonstration. |
-| Prouver | C7 | Le deuxième écran reçoit order.confirmed une fois, même après reconnexion. Réinitialiser une session laisse l’autre intacte. |
+| C-A sur OVH | codex/c-a-data · C1 sessions, stockage, événements, C2 import et clients, O3 disponibilités et réservation | Import traçable, deux sessions isolées et test de concurrence |
+| C-B sur OVH | codex/c-b-flow · C0 routeur et schémas partagés, O1 qualification et missions, C3 prix et commande, O2 carte, puis C7 tests | Contrat publié aux autres, parcours HTTP testé |
+| O-B | codex/o-b-voice depuis codex/integration à 8b3022b · exclusivement src/modules/browser/ et src/modules/voice/ | Texte, micro, adaptateur authentifié, téléphone facultatif |
+
+Après autorisation, C vérifie les commits locaux et prépare la base commune C0–C3 sur codex/integration. C-A et C-B partent du SHA communiqué. O-B peut préparer son adaptateur sur C0 puis synchronise le contrat avant les essais. C-B publie les interfaces avant les développements dépendants. Les agents communiquent branche, SHA, tests, limites et conflits dans l’issue. C seul intègre les SHA relus, dans l’ordre contrat partagé, données, parcours, voix, tests. Aucun push direct sur main.
+
+- Clément porte Supabase, Vercel, intégration, vue direction avec carte, README, diagramme et dépôt de soumission.
+- Le binôme porte la vue conseiller, la vidéo, Twilio et ElevenLabs. Il saisit lui-même les secrets voix sur Vercel via accès projet ou en présence de Clément. Ensemble, vérifier les liens en navigation privée et préparer le pitch.
+
+## Parcours à prouver dans cet ordre
+
+1. **Socle.** Clément vérifie Vercel et PostgreSQL Supabase dédié. Pooler transaction sur 6543, pg max 1 par instance, sans requête préparée nommée. Utiliser un même client pour toute transaction, libéré même sur erreur. Tester connexion et rollback, puis health avec db=true, SHA et révision. Si accès impossible, signaler le blocage. PostgreSQL isolé sur OVH uniquement après accord explicite, sans exposition publique SQL.
+2. **Données.** Charger clients, salariés, planning, missions planifiées, contrats, liens site et équipement, tarifs et règles. Vérifier clés, doublons, volumes et liens puis publier la révision atomiquement. Signaler toute révision partielle et désactiver les fonctions non couvertes. Le [planning](../../../data/interventions/interventions_planifiees.csv) compte 143 missions à Gennevilliers et 47 à Vénissieux du 1er au 5 décembre. Afficher la date simulée. Élargir l’import après validation.
+3. **Deux écrans.** Direction en lecture, conseiller dispatcher sur tout le parcours. Joindre par code, cookies distincts. GET events par interrogation périodique avec curseur, reprise après déconnexion, dédoublonnage par epoch et seq. Réinitialiser une session sans toucher aux autres.
+4. **Prise en charge.** Le juré joue un restaurateur à Paris ou Lyon. Rechercher un client existant, confirmer établissement et machine, ou créer un client de démonstration. Ne jamais associer automatiquement un homonyme. Texte disponible à tout moment, micro sur le même dossier. OpenAI extrait seulement ville et symptômes. Demander les précisions manquantes. Appliquer la procédure de priorité côté serveur. Tester notamment l’arrêt du froid avec marchandise exposée.
+5. **Proposition.** Afficher technicien compétent, agence, disponibilité et justification. Aucune réservation à ce stade. Si personne n’est libre, escalade explicite. Carte MapLibre avec précision affichée et liste de secours. Aucun GPS fictif. Options et devis portent revision et evidence, liste non vide de références {file,id} aux lignes ou sections sources. Séparer les entrées de démo.
+6. **Devis.** Afficher brut, couverture, net HT. Contrôler validité, équipement et exclusions selon les [conditions](../../../data/context-en/documents/conditions_contrats_2026.md). Confort éligible sans pièce couvre déplacement et travail, net nul. Tester aussi contrat expiré. Toute modification invalide le devis précédent.
+7. **Décision.** Le conseiller consigne l’accord explicite sur le devis et le créneau. Refus sans réservation ni commande. Après accord, dispatch/confirm revérifie version, devis et disponibilité puis réserve mission et créneau en transaction. Conflit → nouvelles options, nouveau devis et nouvel accord. Une commande par devis accepté, liée à la réservation. En cas d’interruption, reprendre sur la réservation existante. Émettre order.confirmed une seule fois dans la transaction de commande.
 
 **Contrat minimal.** Conserver les chemins v1 sous /api/v1. health, sessions, sessions/join, sessions/reset et events pour les deux écrans. customers, jobs, job, diagnosis, dispatch/options, dispatch/confirm, map, quotes, orders et tracking pour le parcours. voice/browser réutilise les actions métier du texte. Reporter les autres routes sauf besoin démontré du micro. Garder les erreurs visibles et retirer les boutons sans effet.
 
-**Critères non négociables.** Reprendre job.version avant chaque modification. Deux confirmations concurrentes du même créneau avec deux clés distinctes doivent donner un 200 et un 409. Un rejeu identique renvoie la réponse initiale. Un nouvel essai de commande pour un devis déjà accepté échoue. Réserver atomiquement créneau et mission. Après refus, libérer toute réservation provisoire. Si cette libération manque, présenter le créneau comme une proposition et réserver après consentement, puis traiter explicitement un conflit.
-
 **Test prix.** Selon la [grille interne](../../../data/context-en/documents/grille_tarifaire_2026.md), dépannage hors contrat sans pièce, en semaine hors astreinte. À Lyon, 69 + 86 = 155 € HT, puis 198 € pour 1 h 06. En IDF, 79 + 92 = 171 €, puis 217 €. L’ancienne offre ne doit plus pouvoir être acceptée. Ne jamais afficher une simulation comme un encaissement.
 
-## Données, calcul et hébergement
+## Voix et contrôles de livraison
 
-**Choix proposé : PostgreSQL Supabase dédié et Next.js sur Vercel.** L’accès SSH au VPS a été vérifié, avec des coupures. Docker est actif, aucune base PostgreSQL prête n’a été démontrée. OVH accueille les agents et la compilation C. Séparer ces processus de la base facilite le retour à une version stable lors des tests.
+- O-B fournit authenticateVoice(req, rawBody) qui retourne {callId,eventId,action,args,code?}. C-B branche le routeur. Vérifier les variables fournisseur avant activation. VOICE_TOOL_SECRET en en-tête, comparaison à temps constant, sinon 401. Utiliser le véritable identifiant de conversation ElevenLabs et un identifiant stable d’invocation. À défaut, empreinte de la conversation, du tour logique, de l’action et des arguments normalisés. Sans identifiant fiable, désactiver les mutations téléphoniques.
+- Tours {callId,turnId,speaker,text,at}. C-A lie la conversation par code vérifié à un seul dossier. Côté navigateur, identifiant opaque par conversation, jamais le cookie. Micro et texte reprennent le même jobId. Aucun appel d’outil ne suffit à confirmer une vente. Téléphone activé seulement après essai entrant authentifié.
+- C-B dérive les clés de ctx.invoke par session, clé parente, route et opération logique stable. C7 vérifie chaque route T0 via HTTP contre son schéma avant déploiement. Bloquer toute sortie invalide, tout 503 inattendu ou succès simulé. Tester rejeu imbriqué, version périmée, accès croisés, consentement, refus et deux demandes concurrentes du même créneau avec clés distinctes (un succès, un 409).
+- Rejouer sur URL hébergée avec deux navigateurs, les deux villes, un nouveau client et un client couvert. Vérifier après reconnexion le même dossier et un unique événement de commande. Documenter SHA, révision, coût, résultats et limites. Si une preuve manque, corriger ou retirer l’extension concernée.
+- OVH sert au calcul C sous compte et répertoire isolés, plafond cumulé de 2 vCPU et 3 Gio, sans toucher aux services existants. Aucun redémarrage du lanceur Mac. OpenAI seul pour le modèle. Aucun secret sur compte partagé, dans GitHub, prompts, journaux ou navigateur.
+- Livraison après revue des secrets et accord des deux humains pour un dépôt public distinct. Vérifier nom, dépôt, URL hébergée, vidéo et diagramme fidèle dans le README. Respecter les règles officielles de soumission.
 
-- À 13 h, C doit avoir vérifié depuis l’environnement applicatif une connexion et une transaction annulée sur une base dédiée. Si Supabase est inaccessible, retenir PostgreSQL sur OVH uniquement avec base isolée et accès privé vérifié. Au besoin, héberger aussi l’application derrière HTTPS sur OVH. Ne pas exposer le port SQL. Si aucun chemin ne fonctionne, signaler le blocage immédiatement, conserver les tests locaux et affecter C à la résolution. Un export statique ne remplace pas la persistance.
-- Importer une seule fois après choix. Le chargeur C2 actuel vérifie les 20 sources et publie la révision en fin de transaction. Le laisser tourner si son débit convient. Si l’import complet menace le jalon de 13 h 25, utiliser une révision explicitement partielle, contrôlée et distincte. Clients des deux sites, salariés, disponibilités et missions suffisent à la vente hors contrat sans pièce. Désactiver les fonctions dépendant des tables absentes.
-- Contrôle direct du [planning](../../../data/interventions/interventions_planifiees.csv) par comptage de la colonne agence : 143 missions à Gennevilliers et 47 à Vénissieux, soit 190 du 1er au 5 décembre. Parmi elles, 43 sont en attente de pièce. Ne pas additionner catégories de statut et types de mission. La date simulée doit rester visible.
-- Si l’isolation des secrets sur le VPS partagé n’est pas garantie, aucun dépôt de clé sur le compte commun. Limiter l’accès OpenAI au processus autorisé. Aucun secret dans les logs, le front, les commits ou le fil.
+## Périmètre commercial
 
-## Répartition · quatre agents de build au maximum
-
-| Responsable | Périmètre exclusif | Première livraison |
-|---|---|---|
-| C-A | C1 et C2, base, droits, import | Session persistante et planning des deux agences |
-| C-B | C0, C3 et C7, routeur, lockfile, assemblage et déploiement | URL, health, devis et tests HTTP |
-| O-A | O1 et O3, missions et créneaux, puis O2 pour les points carte | Mission P1 et candidat vérifiable |
-| O-B | O4 puis O0, texte, micro et essai Twilio/ElevenLabs | Phrase libre corrigible, repli sans microphone |
-| Clément | Front direction, carte, vue partagée, navigation et styles communs | Cockpit affichant les événements et les preuves |
-| Binôme | Front conseiller, saisie, micro, créneau et consentement | Parcours mobile complet et capture vidéo |
-
-Deux agents par équipe, chacun traite ses missions en série. Sur OVH, proposer un plafond cumulé initial de 2 vCPU et 3 Gio pour C, une seule compilation. Si saturation, réduire à un processus C. Le binôme garde ses propres ressources. Les deux humains valident les décisions et relisent les fusions. Aucun cinquième agent chargé de réécrire l’architecture.
-
-## Les 255 minutes
-
-| Heure de Paris | Durée | Résultat et décision |
-|---|---:|---|
-| 12 h 45–13 h | 15 min | Après accord, C vérifie les SHA, la base et la première URL. O vérifie micro et numéro. Les humains figent les deux écrans et le vocabulaire. |
-| 13 h–13 h 25 | 25 min | Import et session partagée. O propose une mission et un créneau. Front sur le contrat avec exemples réservés au développement. À 13 h 15 abandonner le numéro pour la scène si aucun appel entrant n’atteint l’outil authentifié. |
-| 13 h 25–14 h | 35 min | Brancher les deux fronts, faire accepter un devis depuis une session vide sur le web. Si la voix échoue, garder texte et qualification IA. |
-| 14 h–14 h 10 | 10 min | Arbitrage à deux sur URL réelle. Si T0 échoue, toutes les extensions sont coupées. |
-| 14 h 10–15 h | 50 min | Tests C7 à 14 h 30, deux villes, refus, doublons, isolation, reprise réseau. Stabiliser un SHA et une URL. |
-| 15 h–15 h 45 | 45 min | Gel fonctionnel. Corriger les défauts visibles, mesurer les coûts, vérifier le parcours mobile. Préparer dépôt public et diagramme. |
-| 15 h 45–16 h 30 | 45 min | Filmer une vraie exécution, préparer la proposition à Marion, répéter trois minutes et deux minutes de questions. |
-| 16 h 30–17 h | 30 min | Vérifier le README, les accès anonymes et les cinq livrables. Contrôle de soumission à 17 h. |
-
-**17 h–17 h 30 hors budget de build.** Déposer sur BuilderBase à 17 h 15 au plus tard et vérifier la confirmation. Le binôme teste tous les liens en fenêtre privée. Clément soumet le nom, le dépôt public, l’URL hébergée, la démo et le diagramme également intégré au README. Préférer un dépôt de soumission distinct, après accord humain et revue de l’historique, avec les commits de la journée et les attributions. Décider du propriétaire et des droits dès 12 h 40.
-
-## Ce qu’on coupe et ce que Marion achète
-
-**T1 uniquement si T0 fonctionne à 14 h.** Un seul enrichissement avant 15 h. Priorité au téléphone si déjà relié et fiable, sinon à une vue technicien en lecture seule ou au suivi de commande. Pour le téléphone, O0 vérifie le fournisseur et fournit un identifiant de tour stable. C0/C1 lient le code à un seul dossier, empêchent les rejeux et refusent les appels non authentifiés. Une panne audio ne doit pas créer un deuxième client.
-
-**T2 hors livraison.** Pas de 3D, prévision météo, leasing, SMS sortants, photos, moteur de tournées, assistant généraliste ou simulation de résultat 2036. Réutiliser les acquis C4 seulement si déjà vérifiés. Garder la vision d’abonnement dans le pitch.
+Reporter 3D, prédiction, leasing, SMS, optimisation de tournées et finance étendue. Un seul parcours prouvé justifie le pilote. Mesurer délai de traitement, taux de devis acceptés et contribution par intervention à effectif constant.
 
 **Vente en 20 secondes.** Proposer à Marion un pilote SAV à 990 € HT/mois, hypothèse sans investissement initial. Dès lundi, une équipe peut transformer une demande en intervention planifiée et devis traçable, à effectif constant. Mesurer le coût d’un parcours réel puis inclure hébergement et support. Le seuil mensuel est le prix divisé par la contribution additionnelle par intervention, arrondi au supérieur. Si celle-ci est inconnue, donner la formule et l’indiquer. Le [million annuel](../../../data/context-en/documents/cr_codir_2026-11-19.md) reste une cible à mesurer sur le terrain.
-
-**À valider oralement vers 12 h 40.** Base et repli, périmètre T0, propriétaires des deux vues, quatre agents maximum, seuil de coupure téléphone et modalité de publication. Consigner l’accord dans [l’issue n°1](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1) avant toute reprise.

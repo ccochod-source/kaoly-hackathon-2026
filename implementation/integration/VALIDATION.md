@@ -1,4 +1,6 @@
-# Rendez-vous à 14 h Paris · décision commune
+> Archive v1. Pour toute décision ou relance, suivre uniquement le [plan commun C/O](../v2/challenge/codex.md).
+
+# Décision commune
 
 Chacun apporte son URL, SHA, résultats d’essais et défauts. Remplir en direct. Vert = démontré depuis un autre navigateur. Orange = repli testé. Rouge = retirer de la scène et garder le code isolé.
 
@@ -12,4 +14,4 @@ Chacun apporte son URL, SHA, résultats d’essais et défauts. Remplir en direc
 | Impact annuel | C4 | Un seul levier recalculé et documenté | À tester |
 | IA prédictive, météo, photo, 3D | O7/O4/front | Couper en premier | À tester |
 
-À 14 h 10, écrire la liste retenue. À 14 h 30 couper tout module rouge hors cœur. Aucune fausse réponse de succès. À 15 h livrer URL, SHA, instructions de démo, limitations, mesure des coûts et résultats des tests.
+Écrire la liste retenue. Couper tout module rouge hors cœur. Aucune fausse réponse de succès. Livrer URL, SHA, instructions de démo, limitations, mesure des coûts et résultats des tests.
