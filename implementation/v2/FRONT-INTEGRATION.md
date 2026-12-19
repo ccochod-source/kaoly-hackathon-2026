@@ -32,7 +32,7 @@ Afficher `reply` et remplacer les boutons par les dernières `actions`. Afficher
 | `accept_quote` | Après accord explicite sur l’offre affichée, transmettre son identifiant et son jeton via le texte fourni |
 | `refuse`, `escalate` | Clore sans vente ou signaler l’absence de disponibilité. Le bouton d’escalade relance `/reprendre` sans notifier de tiers |
 
-**Micro conditionnel.** Dans ce clone, `registry.mjs` exclut `voicebackup`, seul module de transcription identifié. Masquer le micro tant que `POST voice/transcribe` n’est pas intégré et testé. Le format prévu pour `audioId` est une URL de données base64 WebM ou MP4 audio de 250000 caractères maximum, préfixe compris. Demander la permission au clic, proposer de réenregistrer si trop long et faire relire la transcription avant envoi comme texte sur le même dossier. Garder la saisie disponible. Aucun appel téléphonique requis.
+**Micro** Utiliser le module navigateur src/modules/browser/mic.ts avec POST voice/transcribe. Envoyer audioId en URL de données audio WebM ou MP4 de 180 Kio maximum avant encodage. Faire relire la transcription et conserver le même callId. Garder la saisie disponible.
 
 ## Recette sur URL hébergée
 

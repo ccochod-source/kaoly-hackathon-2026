@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 // Transcription d'un court extrait micro. audioId = data URL audio (contrat figé, sans stockage).
 // Aucun audio n'est conservé ; seul le texte revient, et il ne vaut jamais confirmation.
 export type Audio = {bytes:Uint8Array; mime:string; ext:string}
@@ -31,7 +32,7 @@ export function parseAudio(audioId:string):Audio {
 
 // Client OpenAI injectable. Sans clé ni modèle de transcription configurés : undefined, donc 503 honnête.
 export function openaiTranscriber(env:Record<string,string|undefined>=process.env, fetcher:typeof fetch=fetch):Transcriber|undefined {
- const key = env.OPENAI_API_KEY, model = env.OPENAI_TRANSCRIBE_MODEL
+ const key = env.TRANSCRIPTION_KEY_FILE ? readFileSync(env.TRANSCRIPTION_KEY_FILE,'utf8').trim() : env.OPENAI_API_KEY, model = env.OPENAI_TRANSCRIBE_MODEL
  if(!key || !model) return undefined
  return async (audio, locale) => {
   const form = new FormData()
