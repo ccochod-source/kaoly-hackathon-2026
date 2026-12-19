@@ -10,11 +10,20 @@ export async function GET(r: NextRequest) {
   )
     return new Response(null, { status: 403 });
   const tab = r.nextUrl.searchParams.get("tab") || "";
-  if (!["Clients", "Stocks", "Contrats", "Facturation", "Devis"].includes(tab))
+  if (
+    !["Cash", "Clients", "Stocks", "Contrats", "Facturation", "Devis"].includes(
+      tab,
+    )
+  )
     return new Response(null, { status: 400 });
   try {
     return new Response(
-      await readFile(".terrain-desk-" + tab + ".json", "utf8"),
+      await readFile(
+        tab === "Cash"
+          ? ".terrain-cash.json"
+          : ".terrain-desk-" + tab + ".json",
+        "utf8",
+      ),
       {
         headers: {
           "Content-Type": "application/json",

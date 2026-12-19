@@ -1,0 +1,66 @@
+.panel {
+  width: min(100%, 580px);
+  margin: 14px auto;
+  border: 1px solid var(--rule, #8884);
+  border-radius: 15px;
+  background: var(--surface, transparent);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.panel summary, .body .check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.panel summary {
+  list-style: none;
+  padding: 13px 15px;
+  font-weight: 550;
+}
+.panel summary::-webkit-details-marker { display: none }
+.panel summary svg:last-child { margin-left: auto }
+.panel[open] summary svg:last-child { transform: rotate(180deg) }
+.body, .body label, .result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 6px;
+}
+.body {
+  border: 0;
+  margin: 0;
+  padding: 0 15px 15px;
+  gap: 11px;
+}
+.panel .body :is(textarea, select) {
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--chrome, #8881);
+  border: 1px solid var(--rule, #8885);
+  border-radius: 10px;
+  resize: vertical;
+}
+.result { padding: 12px; background: #80808012; border-radius: 10px }
+.body small { font-size: 13px; color: var(--muted, inherit) }
+.panel .check input { flex: none; width: 18px; height: 18px; margin: 0; padding: 0 }
+.panel .body button {
+  justify-self: start;
+  background: #0864d9;
+  color: white;
+  border: 0;
+  padding: 10px 15px;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+.panel .body button:disabled { opacity: .48; cursor: default }
+@media (max-width: 600px) {
+  .panel .body :is(textarea, select) { font-size: 16px }
+  .panel .body button { width: 100% }
+}

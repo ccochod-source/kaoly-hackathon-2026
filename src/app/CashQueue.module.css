@@ -1,0 +1,132 @@
+.root {
+  --ink: #191b20;
+  --muted: #60646d;
+  --line: #e4e6eb;
+  --paper: white;
+  --blue: #065dcc;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(14px, 3vw, 28px);
+  font-size: 14px;
+  line-height: 1.45;
+  min-width: 0;
+  container-type: inline-size;
+}
+.root[data-dark="true"] {
+  --paper: #1c1c1e;
+  --ink: #fafafa;
+  --muted: #b3b4ba;
+  --line: #38383c;
+  --blue: #78baff;
+  color-scheme: dark;
+}
+.root h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.top,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.top {
+  justify-content: space-between;
+}
+.root p,
+.root small,
+.top span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.root :is(input, select, button) {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: inherit;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font: inherit;
+  min-height: 44px;
+  min-width: 0;
+}
+.tools input {
+  flex: 1 1 160px;
+}
+.root button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 550;
+}
+.root button:hover,
+.root button[aria-pressed="true"] {
+  border-color: var(--blue);
+}
+.item {
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.item summary {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  padding: 16px 0;
+}
+.item summary::-webkit-details-marker {
+  display: none;
+}
+.item[open] summary svg {
+  transform: rotate(90deg);
+}
+.item strong,
+.item small {
+  display: block;
+  font-weight: 400;
+}
+.item strong {
+  font-weight: 550;
+  font-size: 15px;
+  margin: 2px 0;
+}
+.item b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.proof {
+  padding: 0 0 18px 29px;
+  font-size: 13px;
+}
+.proof ul {
+  padding-left: 17px;
+  color: var(--muted);
+}
+@container (max-width:500px) {
+  .item summary {
+    grid-template-columns: 16px 1fr;
+    gap: 6px;
+  }
+  .item b {
+    grid-column: 2;
+    text-align: left;
+  }
+  .item b small {
+    display: inline;
+  }
+  .tools input {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .proof {
+    padding-left: 22px;
+  }
+}

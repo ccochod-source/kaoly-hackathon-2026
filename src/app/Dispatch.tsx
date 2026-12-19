@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { Job, Props } from "./shared";
+import Readiness from "./Readiness";
 import business from "../business.json";
 import s from "./Dispatch.module.css";
 
@@ -254,6 +255,7 @@ export default function Dispatch(p: Props) {
                   <Navigation size={16} /> Itinéraire
                 </button>
               </div>
+              <Readiness {...p}/>
               {job.note && <p>{job.note}</p>}
               {job.person && job.stage !== "À affecter" && (
                 <p>Technicien · {job.person}</p>

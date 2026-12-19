@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   House, Map, Phone, CalendarDays, Wrench, Users, Box, User, FileText,
   Layers, CreditCard, ChartNoAxesColumn, Target, Mail, Percent, Wallet,
-  TrendingUp, Gauge, Lightbulb, Settings, Search, Bell, X, PanelLeft, Ellipsis, ChevronUp,
+  TrendingUp, Gauge, Lightbulb, Settings, Search, Bell, X, PanelLeft,
 } from "lucide-react";
 import { roles, tabs, type Props } from "./shared";
 import s from "./Shell.module.css";
@@ -20,9 +20,8 @@ function normalize(value: string) {
 export default function Shell(p: Props & { children: React.ReactNode }) {
   const [panel, setPanel] = useState<"search" | "alerts" | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [more, setMore] = useState(() => tabs.slice(12).includes(p.tab));
+  const navigation = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const extra = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const tools = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLDivElement>(null);
@@ -30,13 +29,12 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
   useEffect(() => {
     if (main.current) main.current.scrollTop = 0;
     setPanel(null);
-    if (tabs.slice(12).includes(p.tab)) setMore(true);
     if (window.matchMedia("(max-width: 760px)").matches) setExpanded(false);
   }, [p.tab, p.role]);
 
   useEffect(() => {
-    if (more) extra.current?.scrollIntoView({ block: "nearest" });
-  }, [more]);
+    navigation.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [p.tab, expanded]);
 
   useEffect(() => {
     if (!panel && !expanded) return;
@@ -111,7 +109,7 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
           {panel === "search" && <input autoFocus type="search" value={query}
             aria-label="Rechercher" placeholder="Client, adresse, technicien, référence…"
             onChange={e => setQuery(e.target.value)} />}
-          {!results.length && <p>{panel === "search" ? "Aucun résultat" : "Aucune alerte"}</p>}
+          {!results.length && <p>{panel === "search" ? "Aucune intervention ne correspond à ces termes. Essayez un nom ou une référence." : "Aucune intervention prioritaire ou en attente dans le planning chargé."}</p>}
           <div className={s.list}>
             {results.map(j => <button key={j.id} onClick={() => {
               setPanel(null);
@@ -128,7 +126,7 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
       </div>
     </header>
     {expanded && <div className={s.backdrop} aria-hidden onClick={() => setExpanded(false)} />}
-    <nav id="navigation" className={s.side} aria-label="Navigation principale">
+    <nav ref={navigation} id="navigation" className={s.side} aria-label="Navigation principale">
       <section aria-label="Activité">
         <h2>Activité</h2>
         {tabs.slice(0,7).map(link)}
@@ -139,18 +137,10 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
       </section>
       <section aria-label="Pilotage">
         <h2>Pilotage</h2>
-        {link(tabs[11],11)}
-        <button aria-expanded={more} aria-controls="extra-tabs"
-          aria-label={more ? "Moins d’onglets" : "Plus d’onglets"}
-          title={more ? "Moins d’onglets" : "Plus d’onglets"} onClick={() => setMore(!more)}>
-          {more ? <ChevronUp aria-hidden /> : <Ellipsis aria-hidden />}
-          <span>{more ? "Moins" : "Plus"}</span>
-        </button>
-        <div id="extra-tabs" hidden={!more} ref={extra}>
-          {tabs.slice(12).map((t,i) => link(t,i+12))}
-        </div>
+        {tabs.slice(11).map((t,i) => link(t,i+11))}
       </section>
     </nav>
     <div className={s.content} data-map={p.tab === "Carte"} ref={main}>{p.children}</div>
   </div>;
 }
+

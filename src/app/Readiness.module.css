@@ -1,0 +1,38 @@
+.panel {
+  --line: color-mix(in srgb, currentColor 13%, transparent);
+  min-width: 0;
+  margin-block: 10px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  color: inherit;
+  font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.panel summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.panel > summary { padding: 3px 14px; }
+.panel summary::-webkit-details-marker { display: none; }
+.panel summary svg { flex: none; }
+.panel summary svg:last-child { margin-left: auto; opacity: .7; }
+.panel[open] > summary svg:last-child,
+.panel details[open] > summary svg:last-child { transform: rotate(180deg); }
+.block, .item { border-top: 1px solid var(--line); padding: 12px 14px; }
+.panel details.block { padding-block: 3px; }
+.item { padding-inline: 0; }
+.panel strong { font-weight: 600; }
+.panel small { display: block; font-size: 13px; opacity: .78; }
+.block > div, .panel small { margin-top: 5px; }
+.panel details > small:last-child { margin-bottom: 10px; }
+@media (max-width: 480px) {
+  .block, .panel > summary { padding-inline: 10px; }
+}

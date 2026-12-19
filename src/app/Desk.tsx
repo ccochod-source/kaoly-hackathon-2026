@@ -1,4 +1,5 @@
 "use client";
+import Brief from "./Brief";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -120,7 +121,7 @@ function Editor({ j, save }: { j: Job; save: Props["save"] }) {
   );
 }
 export default function Desk(p: Props) {
-  return <View key={p.tab} {...p} />;
+  return <>{p.tab==="Planning"&&<Brief {...p}/>}<View key={p.tab} {...p} /></>;
 }
 function View(p: Props) {
   const [q, query] = useState(""),
@@ -145,6 +146,11 @@ function View(p: Props) {
             : "";
   useEffect(() => {
     if (!source) return;
+    if(p.job.demo){
+      const records=p.rows.filter(j=>!j.id.startsWith("M-"))
+      load(source==="Clients"?records.map(j=>[j.city,j.name,j.id.slice(0,8),j.address,"Démo","—","Actif"]):source==="Devis"?records.filter(j=>j.quote).map(j=>[j.city,j.name,j.id.slice(0,8),j.unit,j.day,euro.format(j.quote!),j.accepted?"Accepté":"En attente"]):[])
+      return
+    }
     const controller = new AbortController();
     load(null);
     fail(false);
@@ -160,7 +166,7 @@ function View(p: Props) {
         if (!controller.signal.aborted) fail(true);
       });
     return () => controller.abort();
-  }, [source]);
+  }, [source,p.job.demo,p.job.demo?p.rows:null]);
   function reset() {
     paginate(0);
     pick([]);
@@ -341,7 +347,7 @@ function View(p: Props) {
           {error ? "Export local indisponible." : "Chargement…"}
         </p>
       ) : !count ? (
-        <p>Aucun résultat pour cette sélection.</p>
+        <p>{p.job.demo?"Les archives privées sont exclues de la démonstration. Les demandes et devis créés dans cette session restent accessibles.":"Aucun résultat pour cette sélection."}</p>
       ) : (
         <>
           {!source && j && (

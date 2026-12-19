@@ -5,7 +5,7 @@
   --paper: #fff;
   background: var(--paper);
   color: var(--ink);
-  font: 400 15px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 15px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
   letter-spacing: -.012em;
   container-type: inline-size;
   min-width: 0;
@@ -61,6 +61,17 @@
 }
 
 .hero { padding-block: clamp(32px, 6vh, 76px) }
+.hero .eyebrow, .metrics h2 {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+.hero .eyebrow { color: #005fc9 }
+.home[data-dark=true] .eyebrow { color: #87beff }
+.hero h1 button:hover { color: var(--secondary) }
+.cities button[aria-pressed=true] { box-shadow: inset 0 -2px currentColor }
+.top { border-bottom: 1px solid var(--line) }
 .hero h1 {
   font-size: clamp(36px, 5cqi, 60px);
   letter-spacing: -.059em;
@@ -79,7 +90,7 @@
 .home strong { color: var(--ink); font-weight: 600 }
 .actions { margin-top: 26px; gap: 30px }
 .home .primary {
-  background: #006aff;
+  background: #0064da;
   color: white;
   padding: 0 23px;
   min-height: 48px;
@@ -90,7 +101,11 @@
 
 .primary:hover { filter: brightness(.91) }
 .metrics { border-top: 1px solid var(--line); padding-top: 24px }
-.metrics h2 { font: inherit; margin-bottom: 14px }
+.metrics h2 { margin-bottom: 18px }
+.metrics button { display: grid; gap: 3px }
+.metrics span { color: var(--ink); font-weight: 500 }
+.metrics svg { vertical-align: -2px; color: var(--secondary) }
+.metrics small { font-size: 12px; text-wrap: pretty }
 .metrics > div {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
@@ -100,7 +115,7 @@
 
 .metrics strong {
   display: block;
-  font-size: clamp(24px, 2.9cqi, 34px);
+  font-size: clamp(24px, 2.75cqi, 34px);
   letter-spacing: -.045em;
   line-height: 1.15;
   margin-bottom: 4px;
@@ -126,7 +141,7 @@
 .row small { display: block; color: var(--secondary); font-size: 13px }
 .row span:first-child { font-variant-numeric: tabular-nums }
 
-@container (max-width: 620px) {
+@container (max-width: 760px) {
   .content { padding: 10px 5% 32px }
   .top { font-size: 13px }
   .cities { gap: 14px }
@@ -134,8 +149,11 @@
   .actions { gap: 20px; flex-wrap: wrap }
   .home .primary { padding-inline: 17px; gap: 9px }
   .metrics > div { grid-template-columns: 1fr; gap: 0 }
-  .metrics button { display: flex; align-items: baseline; gap: 14px; min-height: 44px }
-  .metrics strong { min-width: 32%; font-size: 20px }
+  .metrics button { padding-block: 12px; grid-template-columns: minmax(0,1fr) auto; column-gap: 10px }
+  .metrics button + button { border-top: 1px solid var(--line) }
+  .metrics h2 { margin-bottom: 4px }
+  .metrics strong { grid-area: 1/2; font-size: clamp(16px,4.6cqi,22px); margin: 0 }
+  .metrics small { grid-column: 1/-1 }
   .home .row { grid-template-columns: 50px 1fr auto; gap: 12px }
   .person { display: none }
   .row strong, .row span:first-child { font-size: 16px }

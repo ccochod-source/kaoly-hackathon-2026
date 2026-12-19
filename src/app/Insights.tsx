@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ArrowRight, ChevronRight, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { Props } from './shared'
+import CashQueue from "./CashQueue"
 import Business from './Business'
 
 import b from '../business.json'
@@ -66,6 +67,7 @@ export default function Insights(p:Props){
   const simulation = settings || forecast || profit
   return <section className={s.root} data-dark={p.dark}>
     <h1>{tab}</h1>
+    {tab==='Recommandations'&&!p.job.demo&&<CashQueue {...p}/>}
     {tab==='Résultats'||tab==='Trésorerie' ? <div className={s.business}><Business view={tab==='Résultats'?'result':'cash'}/></div> :
     simulation ? <>
       <p>{settings?'Personnalisez la carte et les hypothèses de Rentabilité et Prévisions.':'Simulation annuelle · Devis de remplacement · Paris et Lyon'}</p>

@@ -23,9 +23,12 @@ import {
   Square,
   Plus,
   History,
+  Copy,
+  PenLine,
 } from "lucide-react";
 
 import { roles, type Props, type Job } from "./shared";
+import Readiness from "./Readiness";
 import s from "./Mobile.module.css";
 
 const next: Record<string, string[]> = {
@@ -73,6 +76,104 @@ type Speech = {
 };
 type Constructor = new () => Speech;
 
+const routes = [
+  ["Garantie", /garantie|prise en charge/i],
+  ["Devis", /devis|chiffrag|à remplacer|à commander/i],
+  ["Contrôle", /contr[ôo]le|vérifier|surveill|repasser|non résolu|ne fonctionne/i],
+  ["Facture", /factur|réparé|remis[e]? en service|essai[s]? concluant|fonctionne à nouveau/i],
+] as const;
+
+function Guidance({ report, transcript }: { report: string; transcript?: string }) {
+  const spoken = transcript && report.includes(transcript) ? transcript : "";
+  const matches = routes.flatMap(([label, pattern]) => {
+    const source = pattern.test(spoken) ? spoken : report;
+    const excerpt = source.split(/[.!?;\n]+/).find(line => pattern.test(line))?.trim();
+    return excerpt ? [{ label, excerpt, dictated: Boolean(spoken && source === spoken) }] : [];
+  });
+  return (
+    <div className={s.guidance}>
+      <b>Suites à vérifier</b>
+      {matches.map(({ label, excerpt, dictated }) => (
+        <div key={label}>
+          <strong>{label}</strong> · {dictated ? "Dictée" : "Rapport"}
+          <blockquote>« {excerpt} »</blockquote>
+        </div>
+      ))}
+      {spoken && !matches.some(match => match.dictated) && (
+        <div>Dernière dictée<blockquote>« {spoken} »</blockquote></div>
+      )}
+      {!matches.length && <small>{report.trim()
+        ? "Aucun indice reconnu. Précisez le résultat ou la suite à donner."
+        : "Dictez ou saisissez le constat, les travaux et le résultat."}</small>}
+      {matches.length > 0 && <small>Mots repérés, y compris dans les négations. Aucune action automatique.</small>}
+    </div>
+  );
+}
+
+function FollowUp({ job }: { job: Job }) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [feedback, setFeedback] = useState("");
+  const message = [
+    "Bonjour,",
+    "Votre intervention n° " + job.id + (job.unit ? " (" + job.unit + ")" : "") +
+      " chez " + job.name + " a pour statut « " + job.stage + " ».",
+    job.stage === "Pièce attendue" && job.part ? "Pièce attendue : " + job.part + "." : "",
+    job.quote != null && !job.accepted ? "Un devis est disponible dans votre suivi." : "",
+    job.stage === "Terminée" && job.note ? "Vous pouvez consulter le rapport dans votre suivi." : "",
+    "Pour toute question, indiquez ce numéro en réponse.",
+    "L’équipe Brévane",
+  ].filter(Boolean).join("\n");
+  return (
+    <details className={s.card}>
+      <summary>Message client <ChevronRight size={18}/></summary>
+      <textarea aria-label="Message de suivi" readOnly rows={7} ref={field} value={message}/>
+      <button className={s.secondary} onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(message);
+          setFeedback("Message copié. Aucun envoi automatique.");
+        } catch {
+          field.current?.focus();
+          field.current?.select();
+          setFeedback("Copie automatique indisponible. Copiez le texte sélectionné.");
+        }
+      }}><Copy size={18}/> Copier le message</button>
+      <small role="status">{feedback}</small>
+    </details>
+  );
+}
+
+function Closure({ report, disabled, finish }: {
+  report: string;
+  disabled: boolean;
+  finish: (note: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const signed = report.trimEnd() + "\n\nFin de visite confirmée par le client : " +
+    name.trim() + ". Je confirme la fin de la visite et la lecture du rapport.";
+  return (
+    <>
+      <details className={s.card}>
+        <summary><PenLine size={19}/> Confirmation client <ChevronRight size={18}/></summary>
+        <small>Facultatif · À remplir par le client après lecture du rapport.</small>
+        <input aria-label="Nom du client" placeholder="Prénom et nom" maxLength={90}
+          value={name} onChange={e => { setName(e.target.value); setConfirmed(false); }}/>
+        <label className={s.consent}>
+          <input type="checkbox" checked={confirmed} disabled={!name.trim() || !report.trim()}
+            onChange={e => setConfirmed(e.target.checked)}/>
+          Je confirme la fin de la visite et la lecture du rapport.
+        </label>
+        {signed.length > 1500 && <small>Raccourcissez le rapport de {signed.length - 1500} caractères pour inclure la confirmation.</small>}
+        <button className={s.primary} disabled={disabled || !confirmed || signed.length > 1500}
+          onClick={() => finish(signed)}>Confirmer et terminer</button>
+      </details>
+      <button className={s.secondary} disabled={disabled} onClick={() => finish(report)}>
+        Terminer sans signature
+      </button>
+    </>
+  );
+}
+
 export default function Mobile(p: Props) {
   const { job: j, rows, role } = p,
     client = role === "Client";
@@ -82,6 +183,7 @@ export default function Mobile(p: Props) {
     [message, notify] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>({}),
     [photos, setPhotos] = useState<Record<string, string>>({});
+  const [transcripts, setTranscripts] = useState<Record<string, string>>({});
   const [listening, listen] = useState(false);
   const speech = useRef<Speech | null>(null),
     noteBox = useRef<HTMLTextAreaElement>(null);
@@ -158,13 +260,14 @@ export default function Mobile(p: Props) {
       speech.current = r;
       r.lang = "fr-FR";
       r.onresult = (e) => {
-        if (speech.current === r)
-          setDrafts((d) => ({
-            ...d,
-            [j.id]: [(d[j.id] ?? note).trim(), e.results[0][0].transcript]
-              .filter(Boolean)
-              .join(" "),
-          }));
+        if (speech.current !== r) return;
+        const transcript = e.results[0][0].transcript.trim();
+        if (!transcript) return notify("Aucun mot reconnu. Réessayez ou saisissez le rapport.");
+        setTranscripts(d => ({ ...d, [j.id]: transcript }));
+        setDrafts((d) => ({
+          ...d,
+          [j.id]: [(d[j.id] ?? note).trim(), transcript].filter(Boolean).join("\n"),
+        }));
       };
       r.onerror = () => {
         if (speech.current === r)
@@ -186,6 +289,7 @@ export default function Mobile(p: Props) {
   }
   const map = <button className="routeLink" onClick={()=>p.go("Carte")}><MapPin size={18}/> Préparer mon trajet ↗</button>;
   function list(items: Job[], parts = false) {
+    if (!items.length && !parts) return <p>Aucune intervention trouvée pour cette sélection.</p>;
     return items.map((x, i) => (
       <button
         className={s.row}
@@ -488,9 +592,10 @@ export default function Mobile(p: Props) {
                 <p>{info || "Aucun détail"}</p>
               </details>
             ))}
+            <Readiness {...p}/>
             {actions.length > 0 && (
               <>
-                <button className={s.primary} onClick={dictate}>
+                <button className={s.primary} disabled={busy} onClick={dictate}>
                   {listening ? <Square /> : <Mic />}
                   {listening ? "Arrêter la dictée" : "Dicter le rapport"}
                 </button>
@@ -536,6 +641,7 @@ export default function Mobile(p: Props) {
                 <label>
                   Compte rendu
                   <textarea
+                    disabled={busy}
                     ref={noteBox}
                     value={note}
                     maxLength={1500}
@@ -548,31 +654,55 @@ export default function Mobile(p: Props) {
                 <small>
                   {note.length}/1500 · Enregistré au changement de statut
                 </small>
-                {actions.map((stage) => (
-                  <button
-                    key={stage}
-                    className={s.primary}
-                    disabled={busy || listening || note.length > 1500}
-                    onClick={() => {
-                      if (
-                        ["Terminée", "Pièce attendue"].includes(stage) &&
-                        !note.trim()
-                      ) {
-                        noteBox.current?.focus();
-                        return notify("Compte rendu obligatoire.");
-                      }
-                      void submit(
-                        () => p.save(j, { stage, note }),
-                        "Statut et compte rendu enregistrés",
-                      );
-                    }}
-                  >
-                    {labels[stage]}
-                  </button>
-                ))}
+                {note.length > 1500 && <small role="alert">Retirez {note.length - 1500} caractères avant de continuer.</small>}
+                <div className={s.choices} aria-label="Ajouter au rapport" role="group">
+                  {["Remis en service", "À contrôler", "Devis à prévoir", "Garantie à vérifier", "À facturer", "Pièce à commander"].map(choice => {
+                    const line = choice + ".";
+                    const lines = note.split("\n");
+                    const index = lines.lastIndexOf(line);
+                    const selected = index >= 0;
+                    const updated = selected
+                      ? lines.filter((_, i) => i !== index).join("\n")
+                      : [note, line].filter(Boolean).join("\n");
+                    return (
+                      <button key={choice} aria-pressed={selected}
+                        disabled={busy || listening || (!selected && updated.length > 1500)}
+                        onClick={() => setDrafts({ ...drafts, [j.id]: updated })}>
+                        {selected ? <Check size={16}/> : <Plus size={16}/>}{choice}
+                      </button>
+                    );
+                  })}
+                </div>
+                <Guidance report={note} transcript={transcripts[j.id]}/>
+                {actions.map(stage => {
+                  const disabled = busy || listening || note.length > 1500;
+                  function finish(value: string) {
+                    if (["Terminée", "Pièce attendue"].includes(stage) && !note.trim()) {
+                      noteBox.current?.focus();
+                      return notify("Compte rendu obligatoire.");
+                    }
+                    void submit(
+                      () => p.save(j, { stage, note: value }),
+                      "Statut et compte rendu enregistrés",
+                    );
+                  }
+                  return stage === "Terminée" ? (
+                    <Closure key={stage + note} report={note} disabled={disabled} finish={finish}/>
+                  ) : (
+                    <button key={stage} className={s.primary} disabled={disabled}
+                      onClick={() => finish(note)}>{labels[stage]}</button>
+                  );
+                })}
               </>
             )}
-            {!actions.length && <p>{j.note}</p>}
+            {!actions.length && (
+              <>
+                <h2>Compte rendu</h2>
+                <div className={s.report}>{j.note || "Aucun rapport enregistré pour cette intervention."}</div>
+                <Guidance report={(j.note || "").split("\n\nFin de visite confirmée par le client")[0]} transcript={transcripts[j.id]}/>
+              </>
+            )}
+            <FollowUp key={j.stage} job={j}/>
           </>
         ) : page === "Profil" ? (
           <>

@@ -8,11 +8,12 @@ import Dispatch from "./Dispatch";
 import Mobile from "./Mobile";
 import Insights from "./Insights";
 import Geo from "./Geo";
+import Mail from "./Mail";
 import Advisor from "./Advisor";
 function Calls(p: Props) {
   const [voice, V] = useState(false);
   return (
-    <div className="phone">
+    <div className="phone"><Mail {...p}/>
       <button onClick={() => V(!voice)}>
         {voice ? "← Saisie d’appel" : "Ouvrir le conseiller vocal ↗"}
       </button>
@@ -84,7 +85,7 @@ export default function Page() {
       if (pending.current) return;
       const v = version.current;
       try {
-        const res = await fetch("/api/terrain", { cache: "no-store" });
+        const res = await fetch("/api/v1/workspace", { cache: "no-store" });
         if (!res.ok) throw Error();
         const str = await res.text();
         if (!alive || v !== version.current) return;
@@ -121,7 +122,7 @@ export default function Page() {
     version.current++;
     E("");
     try {
-      const res = await fetch("/api/terrain", {
+      const res = await fetch("/api/v1/workspace", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -166,6 +167,7 @@ export default function Page() {
         tab==="Carte"?<div style={{height:"100dvh"}}><Geo key={p.city} {...p}/></div>:<Mobile key={role} {...p} />
       ) : (
         <Shell {...p}>
+          {job.demo&&tab!=="Carte"&&<div className="demoNotice">Démo OVH · Planning anonymisé · Saisissez des données fictives uniquement</div>}
           {tab === "Accueil" && !p.dark ? (
             <Home {...p} />
           ) : tab === "Carte" ? (

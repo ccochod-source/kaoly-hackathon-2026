@@ -1,4 +1,8 @@
 export type Job = {
+  ready?: any;
+  history?: {at:string;action:string}[];
+  demo?:boolean;
+  advisorVersion?:number;
   id: string;
   day: string;
   slot: string;

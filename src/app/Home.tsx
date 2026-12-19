@@ -5,11 +5,9 @@ import business from "../business.json";
 import type { Job, Props } from "./shared";
 import s from "./Home.module.css";
 
-const metrics = [
-  [business.waiting, "missions en attente de pièce", "Stocks"],
-  [business.missed, "appels manqués", "Appels"],
-  [business.unreminded, "de factures sans relance", "Relances"],
-] as const;
+const number = new Intl.NumberFormat("fr-FR");
+const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const shortDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "UTC" });
 
 function location(j: Job) {
   return j.address.match(/\b\d{5}\s+(.+)$/)?.[1] || j.address || j.city;
@@ -22,8 +20,35 @@ function decision(job: Job) {
 }
 
 export default function Home(p: Props) {
+  const dates = p.rows.map(j => j.day).filter(Boolean).sort();
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  const waiting = p.rows.filter(j => j.stage === "Pièce attendue").length;
+  const metrics = [
+    {
+      value: first ? number.format(waiting) : "—",
+      label: "Missions en attente de pièce",
+      proof: first
+        ? "Planning · " + shortDate.format(new Date(first)) +
+          (last === first ? "" : " – " + shortDate.format(new Date(last)))
+        : "Aucune date dans le planning chargé",
+      tab: "Stocks",
+    },
+    {
+      value: number.format(business.missed),
+      label: "Appels SAV manqués",
+      proof: "Aircall · " + number.format(business.calls) + " appels de déc. 2025 à nov. 2026",
+      tab: "Appels",
+    },
+    {
+      value: euros.format(business.unreminded),
+      label: "Impayés TTC sans relance",
+      proof: "Sage et EBP · " + number.format(business.invoiceCount) + " factures au 30 nov. 2026",
+      tab: "Relances",
+    },
+  ];
   const agency = p.rows.filter((j) => j.city === p.city);
-  const day = p.job?.city === p.city ? p.job.day : agency[0]?.day;
+  const day = p.job?.city === p.city ? p.job.day : agency.map(j => j.day).sort()[0];
   const active = agency
     .filter((j) => j.day === day && j.stage !== "Terminée")
     .sort((a, b) => a.slot.localeCompare(b.slot));
@@ -33,7 +58,7 @@ export default function Home(p: Props) {
       Number(b.stage === "Pièce attendue") - Number(a.stage === "Pièce attendue"),
   )[0];
   const next = agency
-    .filter((j) => j.day >= day && j.stage === "Prévue")
+    .filter((j) => j.id !== focus?.id && j.day >= day && j.stage === "Prévue")
     .sort((a, b) => a.day.localeCompare(b.day) || a.slot.localeCompare(b.slot))
     .slice(0, 3);
   const date = day
@@ -69,8 +94,8 @@ export default function Home(p: Props) {
         <section className={s.hero}>
           {focus ? (
             <>
-              <p>{focus.priority} · {focus.stage} · {focus.slot.slice(0, 5)}</p>
-              <h1>{decision(focus)}</h1>
+              <p className={s.eyebrow}>Priorité du jour · {focus.priority} · {focus.slot.slice(0, 5)}</p>
+              <h1><button onClick={() => open(focus)}>{decision(focus)}</button></h1>
               <p className={s.client}>
                 <strong>{focus.name}</strong> · {location(focus)}
               </p>
@@ -83,12 +108,17 @@ export default function Home(p: Props) {
               </p>
             </>
           ) : (
-            <h1>Aucune mission à traiter.</h1>
+            <>
+              <h1>Aucune mission à traiter</h1>
+              <p className={s.client}>{agency.length
+                ? "Toutes les missions de cette journée sont terminées."
+                : "Le planning chargé ne contient aucune mission pour " + p.city + "."}</p>
+            </>
           )}
           <div className={s.actions}>
             {focus && (
               <button className={s.primary} onClick={() => open(focus)}>
-                Ouvrir la mission <ArrowRight size={18} />
+                Voir l’intervention <ArrowRight size={18} />
               </button>
             )}
             <button className={s.link} onClick={() => {if(focus) p.select(focus);p.go("Carte")}}>
@@ -98,15 +128,13 @@ export default function Home(p: Props) {
         </section>
 
         <section className={s.metrics}>
-          <h2>Paris et Lyon réunis</h2>
+          <h2>Paris et Lyon</h2>
           <div>
-            {metrics.map(([value, label, tab]) => (
-              <button key={tab} onClick={() => p.go(tab)}>
-                <strong>
-                  {value.toLocaleString("fr-FR", { maximumFractionDigits: 0 })}
-                  {tab === "Relances" && " €"}
-                </strong>
-                {label}
+            {metrics.map(({ value, label, proof, tab }) => (
+              <button key={tab} onClick={() => p.go(tab)} title={"Ouvrir " + tab}>
+                <strong>{value}</strong>
+                <span>{label} <ChevronRight size={14} /></span>
+                <small>{proof}</small>
               </button>
             ))}
           </div>
@@ -135,7 +163,7 @@ export default function Home(p: Props) {
               <ChevronRight size={17} />
             </button>
           ))}
-          {!next.length && <p>Aucune mission à venir dans le planning.</p>}
+          {!next.length && <p>Aucune autre mission prévue à partir de la date sélectionnée.</p>}
         </section>
       </div>
     </div>
