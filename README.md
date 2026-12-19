@@ -72,3 +72,13 @@ This repository is built so your coding agent catches on in **under 30 seconds**
 ---
 
 *100% synthetic data: Brévane Froid & Cuisine and every person, company, SIRET, phone number, and email inside `data/` are fictional. Never contact anyone listed in the data.*
+
+## Brévan OS · API v1
+Node 24+, npm ci --ignore-scripts, npm run lint (TypeScript strict), npm test, npm run build puis npm start.
+Next.js et React (MIT), node-postgres (MIT), Ajv et ajv-formats (MIT).
+Le registre est régénéré avant chaque commande depuis le contrat OpenAPI et les modules présents.
+GET customers reprend le schéma de GET search conformément à C2.
+GET /api/v1/health indique db=false sans base et expose BUILD_REVISION si définie.
+Configurer DATABASE_URL côté serveur uniquement après migration. Aucun fournisseur activé par défaut.
+Les POST JSON exigent Idempotency-Key stable par intention. Taille maximale de 256 Kio.
+Les routes absentes renvoient 503. Le client TypeScript se trouve dans src/lib/bo/client.ts.
