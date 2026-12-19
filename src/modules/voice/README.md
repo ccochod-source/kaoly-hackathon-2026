@@ -26,14 +26,16 @@
 
 Raccordement côté C : lire le corps brut (16 Kio au maximum), appeler `authenticateVoice(req, raw)`, puis `voiceContext(callId, code, eventId, input)`, puis `handlers['POST voice/tool'](input, ctx)`, sans exiger d'`Idempotency-Key`.
 
-## Configuration ElevenLabs (non testée)
+## Configuration ElevenLabs (agent créé par O-TEL)
 
-1. Créer l'agent, en français avec l'anglais en seconde langue, et y coller le prompt ci-dessous.
-2. Dans *Secrets*, créer `brevan_voice_tool_secret` avec la valeur de `VOICE_TOOL_SECRET`.
-3. Ajouter deux outils *Webhook*. Le premier, `brevan_turn`, se configure ainsi :
+Agent `agent_0501ma73tagyfzz8dqffcjajpqnz`, voix française avec un préréglage anglais, appel limité à 180 s. Les deux outils ont été vérifiés dans les tests ElevenLabs, avec des outils simulés. Le premier appel réel reste à faire.
+
+1. Dans *Secrets*, créer `brevan_voice_tool_secret` avec la valeur de `VOICE_TOOL_SECRET`.
+2. Les deux outils *Webhook* envoient `action: "turn"`, parce que `src/server/phone-adapter.ts` (équipe C) refuse toute autre action avec 403. `brevan_turn` se configure ainsi :
 
 ```json
 {"type":"webhook","name":"brevan_turn","description":"Transmet chaque phrase de l'appelant au système Brévane et renvoie la réponse à lire.",
+ "response_timeout_secs":20,"tool_error_handling_mode":"passthrough","interruption_mode":"disable_during_tool",
  "api_schema":{"url":"https://<hôte>/api/v1/voice/tool","method":"POST","content_type":"application/json",
   "request_headers":{"X-Voice-Tool-Secret":{"secret_id":"<id de brevan_voice_tool_secret>"}},
   "request_body_schema":{"type":"object","required":["callId","turn","action","args"],"properties":{
@@ -43,16 +45,15 @@ Raccordement côté C : lire le corps brut (16 Kio au maximum), appeler `authent
    "args":{"type":"object","required":["text"],"properties":{"text":{"type":"string","description":"Phrase exacte de l'appelant"}}}}}}}
 ```
 
-Le second, `brevan_pair`, reprend le même modèle avec `action` fixé à `"pair"`. Ses `args` sont vides, et un champ `code` (chaîne, rempli par l'agent) porte le code lu par l'appelant.
+`brevan_pair` reprend le même modèle, avec en plus un champ `code`, obligatoire et rempli par l'agent. C'est le code lu par l'appelant : 16 caractères hexadécimaux en minuscules, au format exigé par `voice-bridge.ts`. Ses `args.text` portent la première phrase de l'appelant. Il n'est appelé qu'une fois par appel, et les tours suivants passent sans code.
 
-4. Téléphone : dans *Phone Numbers*, importer le numéro Twilio (SID et jeton saisis par le binôme), puis l'affecter à l'agent. Aucun SMS.
+3. Téléphone : dans *Phone Numbers*, importer le numéro Twilio (SID et jeton saisis par le binôme) avec `enable_sms: false`, puis l'affecter à l'agent.
 
-Points à vérifier dans l'interface avant le premier appel :
-- `constant_value` sur une propriété simple ;
-- le type réel (chaîne ou nombre) de `system__agent_turns`, que le serveur accepte sous les deux formes ;
-- le délai `response_timeout_secs`, qui vaut 20 s par défaut.
+Vérifié dans la documentation officielle : `system__agent_turns` est un entier, et `system__conversation_id` une chaîne. Le délai `response_timeout_secs` vaut 20 s par défaut.
 
 ## Prompt de l'agent
+
+Résumé ci-dessous. Le prompt déployé, plus détaillé, se lit dans l'agent : appairage, puis lecture de `reply` mot pour mot, aucune promesse, et repli par écrit si l'outil échoue.
 
 **FR.** Tu es l'assistant d'accueil SAV de Brévane, spécialiste du froid et des cuisines professionnelles. Commence par demander le code affiché à l'écran du conseiller, puis appelle `brevan_pair`. Ensuite, à chaque phrase de l'appelant, appelle `brevan_turn` avec sa phrase exacte, et lis la réponse sans rien ajouter. Ne promets jamais de prix, de créneau ou de prise en charge. Le conseiller confirme lui-même le créneau, puis le devis. Si l'outil échoue, dis-le, et propose que le conseiller poursuive par écrit.
 
@@ -63,7 +64,7 @@ Points à vérifier dans l'interface avant le premier appel :
 ```sh
 curl -sS -X POST "$URL/api/v1/voice/tool" -H 'content-type: application/json' \
  -H "X-Voice-Tool-Secret: $VOICE_TOOL_SECRET" \
- -d '{"callId":"conv_test_0001","turn":1,"action":"pair","args":{},"code":"<code>"}'
+ -d '{"callId":"conv_test_0001","turn":1,"action":"turn","args":{"text":"Bonjour"},"code":"<16 hex de voice/pair>"}'
 ```
 
 Le même corps renvoyé une seconde fois doit donner la même réponse. Sans l'en-tête, la réponse doit être 401.
