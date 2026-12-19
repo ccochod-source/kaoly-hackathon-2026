@@ -69,35 +69,35 @@ async function event(screen,kind,id,start) {
 
 async function field(team) {
   const {director,second,customerId,site}=team
-  const {jobId,priority}=await director.replay('jobs',{customerId,symptoms:'Perte de froid avec marchandise en danger'})
+  const {jobId,priority}=await second.replay('jobs',{customerId,site,symptoms:'Arrêt du froid avec marchandises exposées'})
   check(priority==='P1','Qualification P1 attendue')
   await second.post('diagnosis',{jobId})
   await second.get('map',{site})
+  const quote={jobId,hours:1,parts:[]}
+  const first=await second.replay('quotes',quote,{...quote,hours:2})
+  check(first.totalCents===(site==='lyon'?15500:17100),'Tarif hors contrat incorrect')
+  const revised=await second.replay('quotes',{...quote,hours:1.1})
+  check(revised.totalCents===(site==='lyon'?19800:21700),'Demi-heure incorrecte')
   const {candidates}=await second.post('dispatch/options',{jobId})
   check(candidates.length>0,'Aucun créneau admissible')
   const {technicianId,start}=candidates[0]
   const {job}=await second.get('job',{jobId})
-  const booking={jobId,technicianId,start,version:job.version}
-  const attempts=await Promise.all([second,director].map(screen=>
+  const booking={jobId,technicianId,start,version:job.version,quoteId:revised.quoteId,confirm:true}
+  const attempts=await Promise.all([second,second.reconnect()].map(screen=>
     screen.post('dispatch/confirm',booking,[200,409])))
   check(attempts.sort().join(',')==='200,409','Conflit de réservation attendu')
-  const quote={jobId,hours:1,parts:[]}
-  const first=await director.replay('quotes',quote,{...quote,hours:2})
-  check(first.totalCents===(site==='lyon'?15500:17100),'Tarif hors contrat incorrect')
-  const revised=await director.replay('quotes',{...quote,hours:1.1})
-  check(revised.totalCents===(site==='lyon'?19800:21700),'Demi-heure incorrecte')
   const order={quoteId:revised.quoteId,offerId:revised.offers[0].offerId,confirm:true}
-  await director.post('orders',{...order,confirm:false},422)
+  await second.post('orders',{...order,confirm:false},422)
   const time=performance.now()
-  const {orderId}=await director.replay('orders',order)
-  await director.post('orders',order,409)
+  const {orderId}=await second.replay('orders',order)
+  await second.post('orders',order,409)
   await event(second.reconnect(),'order.confirmed',orderId,time)
   await second.reconnect().get('tracking',{jobId})
 }
 
 export async function run(origin,core) {
   const visitor=browser(origin)
-  await visitor.get('health')
+  check((await visitor.get('health')).db,'Base indisponible')
   await visitor.get('unknown',{},404)
   await visitor.post('sessions',{},422)
   await visitor.get('events',{after:0},401)
@@ -112,7 +112,8 @@ export async function run(origin,core) {
     await second.post('sessions/reset',{confirm:true},403)
     const input={name:'Restaurant QA '+randomUUID(),city,address:'1 rue de la République',site}
     const time=performance.now()
-    const {customerId}=await director.replay('customers',input,{...input,name:input.name+' bis'})
+    await director.post('customers',input,403)
+    const {customerId}=await second.replay('customers',input,{...input,name:input.name+' bis'})
     await event(second.reconnect(),'customer.created',customerId,time)
     const record=await second.reconnect().get('customer',{customerId})
     check(record.customer.name===input.name && record.customer.site===site &&

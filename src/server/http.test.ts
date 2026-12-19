@@ -44,7 +44,7 @@ test('fresh and replayed results must satisfy evidence schema',async()=>{
  assert.equal((await router(actions)('quotes',input)).status,503)
  for(const evidence of [[],[{id:'1'}],[{file:' ',id:'1'}],[{file:'rates',id:'1'}]]){
   const call=router(actions,'dispatcher',{...empty,replay:async()=>({...quote,evidence})})
-  assert.equal((await call('quotes',input)).status,evidence[0]?.file==='rates'?200:503)
+  assert.equal((await call('quotes',input)).status,(evidence[0] as {file?:string}|undefined)?.file==='rates'?200:503)
  }
 })
 
