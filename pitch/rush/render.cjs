@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core'),{spawn}=require('child_process'),fs=require('fs'),{once}=require('events');
 (async()=>{
  const b=await chromium.launch({args:['--disable-gpu']}),p=await b.newPage()
- await p.setContent(fs.readFileSync('rush/film.html','utf8').replace("name+'.png'",JSON.stringify(Object.fromEntries(fs.readdirSync('rush').filter(n=>/^(live|ui).*png$/.test(n)).map(n=>[n.slice(0,-4),'data:image/png;base64,'+fs.readFileSync('rush/'+n).toString('base64')])))+'[name]'))
+ await p.setContent(fs.readFileSync('rush/film.html','utf8').replace("name+'.png'",JSON.stringify(Object.fromEntries(fs.readdirSync('rush').filter(n=>/^(live|ui|chef).*png$/.test(n)).map(n=>[n.slice(0,-4),'data:image/png;base64,'+fs.readFileSync('rush/'+n).toString('base64')])))+'[name]'))
  await p.evaluate(()=>ready.then(()=>true))
  if(process.argv[2]==='proof'){
  for(let t of [3,6,8.6,13.65,15.8,17.4,22.9,26.97,28.7,32.95,34,38.5]){

@@ -1,10 +1,10 @@
 # Brévan OS — live demo guide
 
-The eight filmed stops are marked **Film**. Use the other views for questions. Links open the French demo and depend on the live tunnel. The translated capture labels are for the film only. Use sample data only.
+The filmed app views are marked **Film**. Use the other views for questions. Links open the French demo and depend on the live tunnel. The translated capture labels are for the film only. Use sample data only.
 
 | View | What to show |
 |---|---|
-| [Dashboard](https://delegation-pen-evening-blink.trycloudflare.com/#0/0/M-124) **Film** | See the next job, 43 jobs waiting for parts, 6,465 missed service calls and overdue balances in one view. |
+| [Dashboard](https://delegation-pen-evening-blink.trycloudflare.com/#0/0/M-124)  | See the next job, 43 jobs waiting for parts, 6,465 missed service calls and overdue balances in one view. |
 | [Map](https://delegation-pen-evening-blink.trycloudflare.com/#0/1/M-124) **Film** | Select stops, reverse a route, zoom or tilt the map. Show the 18-minute Lyon example. Locations are approximate and traffic is excluded. |
 | [Calls](https://delegation-pen-evening-blink.trycloudflare.com/#0/2/M-124)  | Start a request from a call or email. The advisor can collect details for dispatch. The merged ElevenLabs feature needs a live test before a jury call. |
 | [Schedule](https://delegation-pen-evening-blink.trycloudflare.com/#0/3/M-124)  | Compare daily workloads by branch and date. Use December 1–5, 2026 for the sample schedule. |
@@ -28,4 +28,4 @@ The eight filmed stops are marked **Film**. Use the other views for questions. L
 | [Technician mobile](https://delegation-pen-evening-blink.trycloudflare.com/#2/0/M-124) **Film** | Open the route, mark arrival, dictate or type a report, flag missing parts and complete the visit. |
 | [Customer mobile](https://delegation-pen-evening-blink.trycloudflare.com/#3/0/M-124) **Film** | Request service, follow progress, review the technician’s notes and approve the quote. |
 
-The customer view appears twice, once for intake and once for approval. See [the timed script](conducteur.md) for all eight lines. The example route and finance overview are separate from the repair case.
+The restaurant introduction opens the film. The customer view appears twice, once for intake and once for approval. See [the timed script](conducteur.md) for all eight lines. The example route and finance overview are separate from the repair case.

@@ -4,16 +4,16 @@
 <script>
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false})
 const imgs={},cl=v=>Math.min(1,Math.max(0,v)),mix=(a,b,u)=>a+(b-a)*u,smooth=t=>cl(t)**2*(3-2*cl(t))
-const ready=Promise.all(['live0','ui0','ui1','live1','ui3','ui4','ui5','ui6','live13'].map(async name=>{let im=imgs[name]=new Image;im.src=name+'.png';await new Promise((ok,err)=>{im.onload=ok;im.onerror=()=>err(Error(name))})}))
+const ready=Promise.all(['chef','ui0','ui1','live1','ui3','ui4','ui5','ui6','live13'].map(async name=>{let im=imgs[name]=new Image;im.src=name+'.png';await new Promise((ok,err)=>{im.onload=ok;im.onerror=()=>err(Error(name))})}))
 const scenes=[
-['live0','Operations   /   43 jobs waiting for parts',[[0,240,136,480],[1.1,232,147,431],[2.65,165,184,233],[3.62,155,185,223],[5.6,214,144,390]],[[0,330,202],[1.6,115,137],[2.85,121,194],[3.5,124,193],[4.42,179,156]]],
+['chef','Lyon   /   Bistrot Lumière',[[0,240,136,480],[1.1,232,147,431],[2.65,165,184,233],[3.62,155,185,223],[5.6,214,144,390]],[[0,330,202],[1.6,115,137],[2.85,121,194],[3.5,124,193],[4.42,179,156]]],
 ['ui0','Customer   /   Request a repair',[[-.7,240,105,365],[.85,240,85,245],[2.6,240,145,192],[3.8,240,163,174],[5.6,240,148,290]],[[0,217,73],[1.1,199,116],[2.6,281,142],[3.54,247,182],[5,247,182]]],
 ['ui1','Dispatch   /   Assign a technician',[[-.6,240,135,480],[.75,240,138,472],[2.25,313,151,284],[3.7,317,178,245],[5.6,295,149,349]],[[0,64,78],[1.5,262,92],[2.3,247,197],[3.55,406,195],[4.8,406,195]]],
 ['live1','Route planner   /   Lyon',[[-.6,240,161,480],[.9,240,161,480],[2.25,146,101,275],[3.1,130,100,253],[4.65,240,161,480],[5.6,240,161,480]],[[0,329,264],[1,289,63],[2.4,79,103],[3.02,82,102],[4.5,323,259]]],
 ['ui3','Technician   /   Record the fix',[[-.6,240,106,291],[.85,240,92,203],[2.3,240,136,184],[3.8,240,151,173],[5.6,240,150,300]],[[0,210,61],[.9,244,87],[2.4,281,143],[3.7,285,150],[5,256,166]]],
-['ui4','Office   /   Send the €450 quote',[[-.6,240,135,480],[.65,240,135,480],[2,376,145,208],[3.62,400,178,160],[5.6,334,155,292]],[[0,92,159],[1.1,397,124],[1.98,375,177],[2.92,383,178],[3.65,411,193],[5,411,193]]],
-['ui5','Customer   /   Approve the quote',[[-.6,240,141,330],[.7,240,98,257],[2.42,240,212,190],[3.18,240,227,170],[4.16,240,213,181],[5.6,240,165,290]],[[0,184,67],[1.43,190,138],[2.47,211,219],[2.96,243,246],[3.42,243,246],[4.5,278,219]]],
-['live13','Finance   /   Review unpaid bills',[[-.6,240,135,480],[.8,225,129,440],[2.4,131,90,248],[3.6,109,91,198],[5,122,89,232]],[[0,84,66],[1.55,44,103],[2.56,77,104],[3.8,81,104],[5,101,107]]]]
+['ui4','Office   /   Offer the repair for €450',[[-.6,240,135,480],[.65,240,135,480],[2,376,145,208],[3.62,400,178,160],[5.6,334,155,292]],[[0,92,159],[1.1,397,124],[1.98,375,177],[2.92,383,178],[3.65,411,193],[5,411,193]]],
+['ui5','Customer   /   Accept the €450 repair',[[-.6,240,141,330],[.7,240,98,257],[2.42,240,212,190],[3.18,240,227,170],[4.16,240,213,181],[5.6,240,165,290]],[[0,184,67],[1.43,190,138],[2.47,211,219],[2.96,243,246],[3.42,243,246],[4.5,278,219]]],
+['live13','Finance   /   All overdue bills in the Paris region',[[-.6,240,135,480],[.8,225,129,440],[2.4,131,90,248],[3.6,109,91,198],[5,122,89,232]],[[0,84,66],[1.55,44,103],[2.56,77,104],[3.8,81,104],[5,101,107]]]]
 const clicks=[8.66,13.68,20.98,26.99,28.76,33.08]
 function tween(keys,t){
  let i=1;while(i<keys.length-1&&t>keys[i][0])i++
@@ -30,6 +30,16 @@ function pointer(x,y,t,alpha){
 }
 function page(i,t){
  let [name,label,cam,path]=scenes[i],s=t-i*5,[x,y,w]=tween(cam,s),[px,py]=tween(path,s)
+ if(i===0){
+ c.drawImage(imgs.chef,0,0,1920,1080)
+ let shade=c.createLinearGradient(0,0,1400,0);shade.addColorStop(0,'#000911dd');shade.addColorStop(1,'#00000000')
+ c.fillStyle=shade;c.fillRect(0,0,1920,1080)
+ ;['Lunch starts at noon.','The cooler is down.','The chef needs a repair.'].forEach((line,j)=>{
+ let a=smooth((t-.58*j)/.65)
+ c.save();c.globalAlpha=a;c.fillStyle=['#ffffff','#aef4ff','#ffffff'][j];c.font=j===2?'500 53px Helvetica,Arial':'bold 91px Helvetica,Arial';c.fillText(line,100,402+j*121+(1-a)*36);c.restore()
+ })
+ return
+ }
  let scale=1920/w,dx=960-x*scale,dy=540-y*scale
  c.save();c.translate(dx,dy);c.scale(scale,scale)
  function show(im){c.drawImage(imgs[im],0,0,480,296.104)}
