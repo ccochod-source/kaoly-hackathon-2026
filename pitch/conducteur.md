@@ -2,7 +2,7 @@
 
 Open Brevan.html in Chrome. Select Add ad for the opening film, then Play pitch. Space pauses or resumes. The arrow keys change slides. F toggles full screen.
 
-The times assume a 40-second ad. Without it, start on Net income and subtract 40 seconds from each cue. The eight spoken sections total 100 seconds. The demo runs for 40 seconds.
+The times assume a 40-second ad. Without it, start on Our plan and subtract 40 seconds from each cue. The eight spoken sections total 100 seconds. The demo runs for 40 seconds.
 
 ## 00:00–00:40 · Opening film
 
@@ -10,11 +10,11 @@ The team will supply the ad separately.
 
 ## 00:40–00:54 · The turnaround · Speaker 1
 
-“We’re on course to lose six hundred and sixty thousand euros. Our goal is a million-euro turnaround with the same 150 people. The first place we looked was the work we almost won.”
+“We’re keeping all 150 people. No layoffs. No new hires. If faster quotes help us win 105 more jobs, we could earn an extra 230 thousand euros after costs in year one.”
 
 ## 00:54–01:08 · The opportunity · Speaker 1
 
-“We took more than three days to send twenty-one million euros in quotes. Faster quotes won forty-two percent of the time. Slower ones won thirty-one. Watch how we shorten that handoff.”
+“Look at how often customers said yes. When we sent a quote within three days, 42 out of 100 accepted. When we took longer, only 31 did. Here’s what we changed.”
 
 ## 01:08–01:48 · Live-product footage
 
@@ -22,27 +22,27 @@ Let the music play. English translations were applied to snapshots of the actual
 
 ## 01:48–01:58 · One report · Speaker 2
 
-“One report tells dispatch which parts to check, tells the office when to invoice, and helps sales spot customers who need maintenance coverage.”
+“The technician writes the report once. The office uses it to set the price. The customer can approve the quote online.”
 
 ## 01:58–02:10 · Cash · Speaker 2
 
-“We found 755 overdue invoices with no recorded reminder. Collect thirty percent sooner, and we bring forward two hundred thousand euros in cash. We keep that separate from profit.”
+“Customers owe us nearly 668 thousand euros. We check who still owes what, then send reminders. Getting thirty percent sooner brings forward 200 thousand euros in cash.”
 
 ## 02:10–02:22 · New sales · Speaker 1
 
-“Suppose faster follow-up wins six more deals per hundred late quotes. Across both branches, that’s 105 extra jobs, worth over a million euros in potential sales.”
+“Each square is a quote. Imagine 37 customers saying yes instead of 31. Across a year’s worth of slow quotes, that means 105 more jobs.”
 
 ## 02:22–02:39 · Economics · Speaker 1
 
-“What do we keep? At a quarter margin, nearly two hundred and ninety thousand euros. Deduct our proposed sixty-thousand-euro budget. That leaves about two hundred and thirty thousand. We need twenty-two extra wins to break even.”
+“Those jobs could bring in 1.16 million euros in sales. At a 25 percent margin, that leaves 290 thousand euros. After a 60 thousand euro budget, we keep nearly 230 thousand. That’s a 383 percent return.”
 
 ## 02:39–02:51 · The rest of the million · Speaker 2
 
-“That covers twenty-three percent of our target. We still have to prove the rest. We’ll measure repeat visits avoided, completed jobs actually billed, and margin on renewed contracts.”
+“That would cover 23 percent of our million-euro goal. To close the gap, we’ll test fewer return trips and renewals of expired service contracts.”
 
 ## 02:51–03:00 · The ask · Speaker 1
 
-“Fund a ninety-day test in Paris and Lyon. Expand only if we cover every cost and protect urgent response times.”
+“Back a ninety-day trial. We expand only if the same team earns more and urgent repairs stay on time.”
 
 ## Investor questions
 
