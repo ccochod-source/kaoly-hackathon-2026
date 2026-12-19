@@ -168,7 +168,7 @@ function timeline(){total=0;starts=slides.map(s=>{let a=total;total+=s[0];return
 $('input').onchange=e=>{let f=e.target.files[0];if(!f)return;ad.onloadedmetadata=()=>{slides[0][0]=ad.duration;timeline();statusText.textContent='Ad loaded · total runtime '+total.toFixed(1)+' s'+(total>180?' · over by '+(total-180).toFixed(1)+' s':'')};ad.src=URL.createObjectURL(f)}
 function sync(){if(v){v.currentTime=Math.max(0,t-starts[active]);if(playing){let target=v;v.play().catch(()=>{if(target!==v)return;playing=false;$('#pause').textContent='Space to resume'})}}}
 function paint(){
-let n=starts.findLastIndex(a=>a<=t),i=n===0&&!ad.src?Math.floor(t/10):0
+let n=Math.max(0,starts.findLastIndex(a=>a<=t)),i=n===0&&!ad.src?Math.floor(t/10):0
 if(n!==active||stage.dataset.i!=i){
 if(v){v.pause();v.hidden=true}active=n;stage.dataset.i=i
 let [d,title,body,foot]=slides[n];v=n===3?demo:n===0&&ad.src?ad:null
@@ -176,7 +176,7 @@ if(v){v.hidden=false;sync()}
 $('main').className='s'+n;stage.innerHTML=body;cue()
 $('#num').textContent=String(n+1).padStart(2,'0')+'　/　'+title;$('footer').innerText=foot}
 motion(t-starts[n]);$('aside').style.width=t/total*100+'%'}
-function tick(now){if(playing){t=Math.min(total,t+(now-last)/1000);paint();if(t>=total)playing=false}last=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)
+function tick(now){if(playing){t=Math.min(total,t+Math.max(0,now-last)/1000);paint();if(t>=total)playing=false}last=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)
 function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}
 $('button').onclick=()=>{nav.hidden=true;full();last=performance.now();playing=true;paint()}
 onkeydown=e=>{if(nav.hidden===false)return;if(e.key==='f')full();if(e.code==='Space'){e.preventDefault();if(t>=total){t=0;active=-1;paint()}playing=!playing;if(!playing)v?.pause();else sync()}
