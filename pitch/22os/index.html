@@ -39,23 +39,23 @@ aside{height:.16cqw;background:var(--encre);position:absolute;bottom:0;left:0;z-
 /*SLIDE-CSS*/
 </style>
 <main><header><span class="brand"><svg viewBox="0 0 300 300" aria-hidden="true"><g fill="#18181B"><rect width="200" height="100"/><rect x="200" y="100" width="100" height="100"/><circle cx="164.64" cy="235.36" r="50"/></g></svg><span>Brevan OS<small>One call. Zero typing. Repair booked.</small></span></span><span id=num></span></header><article></article><footer></footer>
-<video hidden playsinline id=ad preload=auto src=../closing.mp4></video><video hidden playsinline id=demo preload=auto src=../demo.mp4></video><aside></aside><div id=pause></div>
+<video hidden playsinline id=ad preload=auto src=../closing.mp4></video><aside></aside><div id=pause></div>
 <nav><svg class="logo22" viewBox="0 0 300 300" aria-hidden="true"><g fill="#18181B"><rect width="200" height="100"/><rect x="200" y="100" width="100" height="100"/><circle cx="164.64" cy="235.36" r="50"/></g></svg>
 <div><h2>One call.<br>Zero typing.</h2><p style="margin-top:2cqw">How a broken cold room becomes a signed repair, with an AI doing the paperwork.</p></div>
 <button>Play pitch</button></nav>
 </main>
 <script>window.S=[]</script>
-<script src="slides/01.js"></script><script src="slides/02.js"></script><script src="slides/03.js"></script><script src="slides/05.js"></script><script src="slides/06.js"></script><script src="slides/07.js"></script><script src="slides/08.js"></script><script src="slides/09.js"></script>
+<script src="slides/01.js"></script><script src="slides/02.js"></script><script src="slides/03.js"></script><script src="slides/05.js"></script><script src="slides/06.js"></script><script src="slides/07.js"></script><script src="slides/08.js"></script><script src="slides/10.js"></script><script src="slides/11.js"></script><script src="slides/09.js"></script>
 <script>
 // Moteur conservé du pitch d'origine : timeline, lecture auto, scrub, flèches, espace, plein écran, film démo et film de fin.
-const $=q=>document.querySelector(q),ad=$('#ad'),demo=$('#demo'),nav=$('nav'),stage=$('article')
+const $=q=>document.querySelector(q),ad=$('#ad'),nav=$('nav'),stage=$('article')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-// S[0] = écran d'accueil vide ; S[4] = film démo ; dernier = film de fin
-S[0]=S[0]||{dur:0,label:'',html:'',foot:''}
-S[4]=S[4]||{dur:40,label:'Product walkthrough',html:'',foot:'',video:'demo'}
-for(let i=0;i<S.length;i++)S[i]=S[i]||{dur:6,label:'(missing slide '+i+')',html:'<h1>Slide '+i+'</h1>',foot:''}
-document.head.insertAdjacentHTML("beforeend","<style>"+S.map(s=>s.css||"").join(" ")+"</style>")
-S.push({dur:35.938,label:'Closing film',html:'',foot:'',video:'ad'})
+// Ordre du fil rouge (numéros = fichiers slides/NN.js) : panne → appel IA → fiche → dispatch → technicien → signé → pourquoi ça paie → abonnement → ROI → fin, puis film de fin.
+const ORDER=[1,2,3,5,6,7,8,10,11,9]
+const SRC=S
+document.head.insertAdjacentHTML("beforeend","<style>"+SRC.map(s=>s&&s.css||"").join(" ")+"</style>")
+window.S=[{id:0,dur:0,label:'',html:'',foot:''},...ORDER.filter(i=>SRC[i]).map(i=>({...SRC[i],id:i}))]
+S.push({id:99,dur:35.938,label:'Closing film',html:'',foot:'',video:'ad'})
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp(x))**4
 window.clamp=clamp;window.ease=ease
 let actions=[]
@@ -80,9 +80,9 @@ function paint(){
  let n=Math.max(0,starts.findLastIndex(a=>a<=t))
  if(n!==active){
   if(v){v.pause();v.hidden=true}active=n
-  const cur=S[n];v=cur.video==='demo'?demo:cur.video==='ad'?ad:null
+  const cur=S[n];v=cur.video==='ad'?ad:null
   if(v){v.hidden=false;sync()}
-  $('main').className='s'+n;stage.innerHTML=cur.html;cue()
+  $('main').className='s'+cur.id;stage.innerHTML=cur.html;cue()
   $('#num').textContent=String(n).padStart(2,'0')+'　/　'+cur.label;$('footer').innerText=cur.foot||''
  }
  motion(t-starts[n]);$('aside').style.width=t/total*100+'%'}
@@ -94,5 +94,5 @@ onkeydown=e=>{if(nav.hidden===false)return;if(e.key==='f')full();if(e.code==='Sp
  $('#pause').innerText=playing?'':'Ⅱ'}
 // ?slide=N&at=S : ouvre directement une slide figée à S secondes (captures de vérification)
 const q=new URLSearchParams(location.search)
-if(q.has('slide')){nav.hidden=true;t=starts[+q.get('slide')]+(+q.get('at')||0);paint()}
+if(q.has('slide')){nav.hidden=true;const p=S.findIndex(x=>x.id===+q.get('slide'));t=starts[p<0?1:p]+(+q.get('at')||0);paint()}
 </script></html>

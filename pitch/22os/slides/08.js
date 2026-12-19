@@ -38,9 +38,9 @@ S[8] = {
   </div>
 </div>
 <div class="stats" data-manual>
-  <div class="stat"><div class="v mono"><span class="c">+0</span></div><div class="l">jobs</div></div>
-  <div class="stat"><div class="v mono"><span class="c">€0.00M</span></div><div class="l">in sales</div></div>
-  <div class="stat"><div class="v mono"><span class="c">0th</span></div><div class="l">job pays for<br>the year</div></div>
+  <div class="stat"><div class="v mono"><span class="c">0</span></div><div class="l">offers priced late<br>in 12 months</div></div>
+  <div class="stat"><div class="v mono"><span class="c">+0</span></div><div class="l">jobs if we<br>answer faster</div></div>
+  <div class="stat"><div class="v mono"><span class="c">€0.00M</span></div><div class="l">in extra sales</div></div>
 </div>`,
   motion(s, stage) {
     const e = window.ease, k = window.clamp
@@ -62,12 +62,9 @@ S[8] = {
       r.style.opacity = o
       r.style.transform = 'translateY(' + (1.6 * (1 - o)) + 'cqw)'
       const c = r.querySelector('.c')
-      if (i === 0) c.textContent = '+' + Math.round(105 * p)
-      if (i === 1) c.textContent = '€' + (1.16 * p).toFixed(2) + 'M'
-      if (i === 2) {
-        const n = Math.max(1, Math.round(22 * p))
-        c.textContent = n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th')
-      }
+      if (i === 0) c.textContent = Math.round(1756 * p).toLocaleString('en-US')
+      if (i === 1) c.textContent = '+' + Math.round(105 * p)
+      if (i === 2) c.textContent = '€' + (1.16 * p).toFixed(2) + 'M'
     })
   }
 }
