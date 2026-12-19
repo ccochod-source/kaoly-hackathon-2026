@@ -4,6 +4,7 @@ import {useEffect, useRef, useState} from 'react'
 import {api} from '../lib/bo/client'
 import {captureSpeech, newCallId, sendTurn} from '../modules/browser/mic'
 import s from './Advisor.module.css'
+import VoiceAgent from './VoiceAgent'
 
 type Lang = 'fr'|'en'
 type Candidate = {technicianId?:string; start?:string; end?:string; eta?:string; reasons?:unknown}
@@ -26,7 +27,7 @@ const T = {
   startText:'Accompagnez un nouveau client du premier appel au devis. Choisissez une des deux villes, utilisez les exemples ou dictez vos réponses avec des données fictives.',
   code:'Code de la direction', codeHint:'Code de la direction (facultatif)', join:'Rejoindre la session', start:'Démarrer la session conseiller',
   sessionLang:(l:Lang)=>`Dans cette session, l’assistant répond en ${l==='en'?'anglais':'français'}.`,
-  conversation:'Conversation', ask:'Où intervenons-nous et pour quelle panne ?',
+  conversation:'Conversation', ask:'Où intervenons-nous et pour quelle panne ?', voiceSaid:'Voix',
   retrySame:'Réessayer le même envoi', insert:'Insérer l’exemple', answer:'Réponse client', review:'Relire avant envoi',
   hoursHint:'0,25 à 12 h · ex. 1,1 pour 1 h 06', textHint:'Écrire ou dicter…',
   dictate:'Dicter', stopDictate:'Terminer la dictée', cancel:'Annuler', apply:'Appliquer', send:'Envoyer',
@@ -66,7 +67,7 @@ const T = {
   startText:'Take a new customer from the first call to the quote. Pick one of the two cities, use the examples or dictate your answers with fictitious data.',
   code:'Manager code', codeHint:'Manager code (optional)', join:'Join the session', start:'Start the dispatcher session',
   sessionLang:(l:Lang)=>`In this session, the assistant replies in ${l==='en'?'English':'French'}.`,
-  conversation:'Conversation', ask:'Where is the job and what is the fault?',
+  conversation:'Conversation', ask:'Where is the job and what is the fault?', voiceSaid:'Voice',
   retrySame:'Retry the same request', insert:'Insert example', answer:'Customer answer', review:'Review before sending',
   hoursHint:'0.25 to 12 h · e.g. 1.1 for 1 h 06', textHint:'Type or dictate…',
   dictate:'Dictate', stopDictate:'Stop dictation', cancel:'Cancel', apply:'Apply', send:'Send',
@@ -236,16 +237,31 @@ export default function Advisor(){
    label:action ? labelOf(action)+(action.input?' · '+value:'') : value
   }
   if(pending.text.length>2000) return report(t.tooLong)
-  report(''); setBusy('send'); save({...call,pending})
+  await deliver(call,pending,true).catch(()=>{})
+ }
+ // Envoi commun au clavier et à l'agent vocal : même callId, même historique, même gestion d'erreur.
+ async function deliver(c:Call,pending:NonNullable<Call['pending']>,typed:boolean):Promise<Turn>{
+  report(''); setBusy('send'); save({...c,pending})
   try {
-   const result=await sendTurn(call.id,pending.text,pending.key) as Turn
-   save({id:call.id,locale:call.locale,history:[...history,{...result,sent:pending.label}]})
-   write(''); select(undefined)
+   const result=await sendTurn(c.id,pending.text,pending.key) as Turn
+   save({id:c.id,locale:c.locale,history:[...c.history,{...result,sent:pending.label}]})
+   if(typed) write('')
+   select(undefined)
+   return result
   } catch(e){
    const status=(e as {status?:number}).status
-   if(status && status<500 && status!==408) save({...call,pending:undefined})
+   if(status && status<500 && status!==408) save({...c,pending:undefined})
    fail(e)
+   throw e
   } finally {setBusy('')}
+ }
+ // Tour de l'agent vocal : uniquement du texte libre de l'appelant, jamais une action de confirmation.
+ async function say(text:string,key:string){
+  if(!call||closed) throw Object.assign(new Error('closed'),{code:'closed'})
+  if(busy||call.pending) throw Object.assign(new Error('busy'),{code:'busy'})
+  if(!text||text.startsWith('/')||text.length>2000) throw Object.assign(new Error('invalid'),{code:'invalid'})
+  const result=await deliver(call,{key,text,label:t.voiceSaid+' · '+text},false)
+  return {reply:human(result.reply,call.locale??'fr')}
  }
  async function record(){
   if(stop.current){stop.current();stop.current=null;setBusy('transcribe');return}
@@ -280,6 +296,7 @@ export default function Advisor(){
   </form>:<div className={s.grid}>
    <article>
     <small>{t.conversation}</small>
+    <VoiceAgent lang={lang} speech={session} deliver={say} disabled={closed}/>
     {session!==lang&&<p className={s.note}>{t.sessionLang(session)}</p>}
     <div className={s.log} ref={log} role="log">
      {!last&&<h2>{t.ask}</h2>}

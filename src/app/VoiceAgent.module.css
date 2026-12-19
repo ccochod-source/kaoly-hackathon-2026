@@ -1,0 +1,29 @@
+.voice {
+ --blue:#185cf6;
+ margin:10px 0 4px;
+ padding:12px 14px;
+ border-radius:16px;
+ background:#f6f7f9;
+}
+.row {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.voice .start,.voice .stop {min-height:44px;border-radius:30px;padding:10px 18px;font-weight:600}
+.voice .start {background:var(--blue);color:#fff;border-color:transparent}
+.voice .start:hover:enabled {background:#1048c9}
+.voice .stop {background:#fff;color:#8d2819;border-color:#f0c4bb}
+.state {display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#535c69}
+.dot {width:10px;height:10px;border-radius:50%;background:#aab2bf;flex:none}
+.voice[data-phase=connecting] .dot {background:#e0a100}
+.voice[data-phase=listening] .dot {background:#1f9d55}
+.voice[data-phase=speaking] .dot {background:var(--blue)}
+.voice[data-phase=error] .dot {background:#c2412d}
+.voice[data-phase=error] .state {color:#8d2819}
+.voice .note {margin:8px 0 0;font-size:12.5px;line-height:1.4;color:#535c69}
+@media (prefers-reduced-motion:no-preference) {
+ .voice[data-phase=connecting] .dot {animation:blink 1s ease-in-out infinite}
+ .voice[data-phase=listening] .dot {animation:pulse 1.6s ease-in-out infinite}
+ .voice[data-phase=speaking] .dot {animation:pulse .7s ease-in-out infinite}
+ .note {animation:show .2s ease-out}
+}
+@keyframes pulse {0%,100% {transform:scale(1);opacity:1} 50% {transform:scale(1.45);opacity:.55}}
+@keyframes blink {0%,100% {opacity:1} 50% {opacity:.3}}
+@keyframes show {from {opacity:0;transform:translateY(-3px)} to {opacity:1;transform:none}}
