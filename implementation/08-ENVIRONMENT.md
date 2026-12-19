@@ -1,5 +1,7 @@
 # Configuration et choix de base
 
+**Lire en premier [le relais OVH et les consignes des deux équipes](OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Les branches O démarrent sans attendre SSH.
+
 Un seul PostgreSQL partagé de démonstration. Clément annonce le choix avant migration. Si un VPS dédié est prêt et accessible par liaison sécurisée, choisir PostgreSQL sur VPS. Sinon utiliser un projet Supabase dédié. Même schéma SQL et même interface Store, jamais de double écriture. C1 utilise un pilote PostgreSQL Node côté serveur et des fonctions SQL transactionnelles portables. Aucun besoin de Supabase Auth ou Realtime pour le parcours minimal.
 
 ## Option VPS

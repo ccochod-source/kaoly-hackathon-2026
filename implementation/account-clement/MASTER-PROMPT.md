@@ -1,5 +1,7 @@
 # À copier dans Codex sur Mac
 
+**Lire en premier [le relais OVH et les consignes des deux équipes](../OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Les branches O démarrent sans attendre SSH.
+
 Tu coordonnes l’équipe C de Brévan OS. L’utilisateur demande une implémentation backend en agents parallèles. Lis AGENTS.md puis implementation/00-MASTER-PLAN.md, 08-ENVIRONMENT.md, 09-GIT-WORKFLOW.md et shared/. Lis les huit fiches de implementation/account-clement/agents. Exécute uniquement C0, C1, C2, C3, C4, C5, C6, C7. Aucune UI. Vérifie le remote origin privé, l’heure de Paris, git status et les branches distantes avant de commencer. Ne réinitialise aucun travail.
 
 Première vague : C0, C1, C2, C3. Ouvre un worktree et une branche par mission, puis délègue à chaque agent sa fiche complète et le chemin de son worktree. Si tes outils ne permettent pas cette concurrence, réalise les missions dans l’ordre du parcours critique et indique les missions encore en attente. Si une mission termine, démarre immédiatement C7 puis C4, C5, C6. Si la téléphonie n’est pas opérationnelle rapidement, O4 passe avant les enrichissements carte. Priorité absolue aux tests bout en bout. Surveille les retours des agents, récupère les SHA et vérifie leurs diffs.
