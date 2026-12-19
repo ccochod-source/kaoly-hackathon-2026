@@ -627,12 +627,54 @@
                     },
                     "totalCents": {
                       "type": "integer"
+                    },
+                    "grossCents": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "coveredCents": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "file": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "file",
+                          "id"
+                        ]
+                      }
                     }
                   },
                   "required": [
                     "quoteId",
                     "offers",
-                    "totalCents"
+                    "totalCents",
+                    "grossCents",
+                    "coveredCents",
+                    "version",
+                    "revision",
+                    "evidence"
                   ]
                 }
               }
@@ -657,10 +699,12 @@
                 "type": "object",
                 "properties": {
                   "jobId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   },
                   "hours": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0
                   },
                   "parts": {
                     "type": "array",
@@ -747,13 +791,16 @@
                 "type": "object",
                 "properties": {
                   "quoteId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   },
                   "offerId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   },
                   "confirm": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -1074,6 +1121,106 @@
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "jobs_create",
+        "tags": [
+          "O1"
+        ],
+        "summary": "Créer une intervention",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobId": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "priority": {
+                      "type": "string",
+                      "enum": [
+                        "P1",
+                        "P2",
+                        "P3"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "jobId",
+                    "version",
+                    "priority"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customerId": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "site": {
+                    "type": "string",
+                    "enum": [
+                      "idf",
+                      "lyon"
+                    ]
+                  },
+                  "symptoms": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "equipmentId": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "customerId",
+                  "site",
+                  "symptoms"
+                ],
+                "additionalProperties": false
               }
             }
           }
@@ -1486,11 +1633,38 @@
                       "items": {
                         "type": "object"
                       }
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "file": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "file",
+                          "id"
+                        ]
+                      }
                     }
                   },
                   "required": [
                     "candidates",
-                    "rejections"
+                    "rejections",
+                    "revision",
+                    "evidence"
                   ]
                 }
               }
@@ -1515,7 +1689,8 @@
                 "type": "object",
                 "properties": {
                   "jobId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   }
                 },
                 "required": [
@@ -1591,23 +1766,37 @@
                 "type": "object",
                 "properties": {
                   "jobId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   },
                   "technicianId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   },
                   "start": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "\\S"
                   },
                   "version": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "quoteId": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "confirm": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
                   "jobId",
                   "technicianId",
                   "start",
-                  "version"
+                  "version",
+                  "quoteId",
+                  "confirm"
                 ]
               }
             }

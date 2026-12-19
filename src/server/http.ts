@@ -1,9 +1,10 @@
+import {createHash} from 'node:crypto'
 import Ajv from 'ajv'
 import formats from 'ajv-formats'
-import type {Context, Row} from '../lib/bo'
+import type {Context, Handlers, Row} from '../lib/bo'
 import {handlers, specs, sessionContext} from './generated'
 
-const ajv = formats(new Ajv({strict:false}))
+const ajv = formats(new Ajv({strict:false,ownProperties:true,strictNumbers:true}))
 const routes = new Map(Object.entries(specs).map(([route,s])=>[route,{
  input:ajv.compile(s.input), output:ajv.compile(s.output),tag:s.tag
 }]))
@@ -25,12 +26,21 @@ async function parse(req:Request){
  try{return JSON.parse(body+decoder.decode()) as Row}catch{fail(422)}
 }
 
-export async function serve(req:Request){
+type Base=Omit<Context,'invoke'|'requestId'>
+type Session=(req:Request,route:string,input:Row,key:string,cookie:(value:string)=>void)=>Promise<Base>
+
+function canonical(data:Row){
+ return JSON.stringify(data,(_,value)=>value && typeof value==='object' && !Array.isArray(value)
+  ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value)
+}
+
+export const createRouter=(actions:Handlers,session:Session)=>async (req:Request)=>{
  const requestId=crypto.randomUUID()
  const headers=new Headers({'Cache-Control':'no-store','X-Request-Id':requestId})
  try{
   const url=new URL(req.url)
   const route=req.method+' '+url.pathname.replace(/^\/api\/v1\//,'')
+  if(route==='POST voice/tool') fail(401)
   if(!routes.has(route)) fail(404)
   const post=req.method==='POST'
   const key=req.headers.get('idempotency-key')||''
@@ -47,20 +57,28 @@ export async function serve(req:Request){
    }
   }
   if(!routes.get(route)?.input(input)) fail(422)
-  if(!handlers[route]||route==='POST voice/tool') fail(503)
-  const base=route==='GET health'?null:await sessionContext(req,route,input,key,c=>headers.append('Set-Cookie',c))
-  async function run(name:string,data:Row,depth=0):Promise<Row>{
+  if(!actions[route]) fail(503)
+  const base=route==='GET health'?null:await session(req,route,input,key,c=>headers.append('Set-Cookie',c))
+  async function run(name:string,data:Row,depth=0,parent=key,parentRoute=route,operation?:string):Promise<Row>{
    const spec=routes.get(name)
-   if(!spec||!handlers[name]||depth>8) fail(503)
-   if(!spec.input(data)) fail(422)
-   if(depth && (spec.tag==='C1'||name==='POST voice/tool')) fail(403)
+   if(!spec||!actions[name]||depth>8) fail(503)
+   const mutation=name.startsWith('POST ')
+   if(depth && (!base||spec.tag==='C1'||name==='POST voice/tool'||(mutation&&!post))) fail(403)
    if(base){
     if(base.role==='customer' && name!=='GET tracking') fail(403)
-    if(base.role!=='director' && (['C4','C6'].includes(spec.tag)||['POST sessions/reset','POST voice/pair'].includes(name))) fail(403)
+    if(base.role!=='director' && (['C4','C6'].includes(spec.tag)||name==='POST sessions/reset')) fail(403)
     if(base.role==='technician' && ['C2','C5'].includes(spec.tag)) fail(403)
+    if(mutation && spec.tag!=='C1' && base.role!=='dispatcher') fail(403)
    }
-   const ctx={...base,requestId,invoke:(n:string,d:Row)=>run(n,d,depth+1)} as Context
-   const result=await handlers[name](data,ctx)
+   if(!spec.input(data)) fail(422)
+   const invocationKey=depth && base ? createHash('sha256').update(JSON.stringify([
+    base.sessionId,base.epoch,parentRoute,parent,name,operation===undefined?['input',canonical(data)]:['operation',operation]
+   ])).digest('hex'):key
+   const scoped=depth?base?.store.forInvocation?.(name,invocationKey,data):base?.store
+   const store=scoped??base?.store
+   const ctx={...base,store,key:invocationKey,requestId,invoke:(n:string,d:Row,op?:string)=>run(n,d,depth+1,invocationKey,name,op)} as Context
+   const replay=mutation && spec.tag!=='C1'?await scoped?.replay?.():null
+   const result=replay??await actions[name](data,ctx)
    if(!spec.output(result)) fail(503)
    return result
   }
@@ -72,3 +90,5 @@ export async function serve(req:Request){
   return Response.json({code:'HTTP_'+status,message:status===503?'Service indisponible':'Requête refusée',requestId},{status,headers})
  }
 }
+
+export const serve=createRouter(handlers,sessionContext)
