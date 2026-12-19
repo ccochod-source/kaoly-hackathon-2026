@@ -1,0 +1,8 @@
+import "./globals.css";
+import type { ReactNode } from "react";
+
+export const metadata = { title: "Brévan OS · Direction" };
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return <html lang="fr"><body>{children}</body></html>;
+}

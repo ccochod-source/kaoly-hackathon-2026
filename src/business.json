@@ -1,0 +1,29 @@
+{
+  "overdue": 1950575.96,
+  "unreminded": 667758.21,
+  "invoiceCount": 755,
+  "calls": 42716,
+  "missed": 6465,
+  "corrective": 21852,
+  "returns": 5600,
+  "fast": 222,
+  "fastWon": 100,
+  "slow": 800,
+  "slowWon": 267,
+  "basket": 9720.41,
+  "prospects": 111,
+  "recurring": 144380.0,
+  "agencies": {
+    "idf": {
+      "planned": 90,
+      "waiting": 37,
+      "active": 16
+    },
+    "lyon": {
+      "planned": 41,
+      "waiting": 6,
+      "active": 0
+    }
+  },
+  "waiting": 43
+}

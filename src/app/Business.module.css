@@ -1,0 +1,88 @@
+.root {
+  container-type: inline-size;
+  background: white;
+  color: #20242b;
+  font: 400 16px/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: clamp(16px, 3vw, 44px);
+  overflow-wrap: anywhere;
+}
+.kicker {
+  color: #185cf6;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.root h2 {
+  margin: 10px 0 32px;
+  font-size: clamp(28px, 4.4cqi, 52px);
+  font-weight: 550;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 6cqi, 88px);
+}
+.grid article {
+  border-top: 1px solid #dce1e8;
+  padding-top: 22px;
+  min-width: 0;
+}
+.root h3 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  margin: 0;
+}
+.root p, .root ol, .root small {
+  color: #555f6e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.root ol { padding-left: 22px }
+.root li { margin-bottom: 10px; padding-left: 5px }
+.root li::marker { color: #185cf6 }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.amount {
+  font-size: clamp(26px, 4cqi, 46px);
+  letter-spacing: -.05em;
+  font-weight: 550;
+  line-height: 1.2;
+  margin: 10px 0;
+}
+.metric { margin: 30px 0 }
+.bar { display: block; width: 100%; height: 12px; margin: 12px 0; border-radius: 3px }
+.control { display: block; margin-top: 22px; font-size: 15px }
+.control strong, .outcome .amount { color: #185cf6 }
+.control input {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  height: 32px;
+  accent-color: #185cf6;
+  cursor: pointer;
+}
+.outcome { border-top: 1px solid #dce1e8; padding-top: 22px; margin-top: 20px }
+.root button {
+  border: 0;
+  background: white;
+  color: #185cf6;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.root button:hover { text-decoration: underline }
+.root :focus-visible { outline: 2px solid #185cf6; outline-offset: 3px }
+@container (max-width: 740px) {
+  .grid { grid-template-columns: minmax(0, 1fr) }
+}
