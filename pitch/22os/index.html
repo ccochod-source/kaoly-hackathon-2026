@@ -39,7 +39,7 @@ aside{height:.16cqw;background:var(--encre);position:absolute;bottom:0;left:0;z-
 /*SLIDE-CSS*/
 </style>
 <main><header><span class="brand"><svg viewBox="0 0 300 300" aria-hidden="true"><g fill="#18181B"><rect width="200" height="100"/><rect x="200" y="100" width="100" height="100"/><circle cx="164.64" cy="235.36" r="50"/></g></svg><span>Brevan OS<small>One call. Zero typing. Repair booked.</small></span></span><span id=num></span></header><article></article><footer></footer>
-<video hidden playsinline id=ad preload=auto src=../closing.mp4></video><aside></aside><div id=pause></div>
+<video hidden playsinline id=ad preload=auto src=../closing.mp4></video><audio id=music preload=auto src=music.m4a></audio><aside></aside><div id=pause></div>
 <nav><svg class="logo22" viewBox="0 0 300 300" aria-hidden="true"><g fill="#18181B"><rect width="200" height="100"/><rect x="200" y="100" width="100" height="100"/><circle cx="164.64" cy="235.36" r="50"/></g></svg>
 <div><h2>One call.<br>Zero typing.</h2><p style="margin-top:2cqw">How a broken cold room becomes a signed repair, with an AI doing the paperwork.</p></div>
 <button>Play pitch</button></nav>
@@ -86,7 +86,18 @@ function paint(){
   $('#num').textContent=String(n).padStart(2,'0')+'　/　'+cur.label;$('footer').innerText=cur.foot||''
  }
  motion(t-starts[n]);$('aside').style.width=t/total*100+'%'}
-function tick(now){if(playing){t=v?starts[active]+(v.ended?S[active].dur:Math.min(v.currentTime,S[active].dur)):Math.min(total,t+Math.max(0,now-last)/1000);paint();if(t>=total)playing=false}last=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)
+// Musique de fond (fichier local music.m4a, absent de la version en ligne) : calée sur la timeline,
+// coupée en pause, fondu de 3 s avant le film de fin qui a sa propre musique.
+const music=$('#music'),VOL=.32
+music.onerror=()=>{music.dataset.off=1}
+function score(){
+ if(music.dataset.off)return
+ const end=starts[S.length-1],want=playing&&t<end
+ music.volume=VOL*clamp((end-t)/3)
+ if(want){if(music.paused){music.currentTime=t;music.play().catch(()=>{})}else if(Math.abs(music.currentTime-t)>.6)music.currentTime=t}
+ else if(!music.paused)music.pause()
+}
+function tick(now){if(playing){t=v?starts[active]+(v.ended?S[active].dur:Math.min(v.currentTime,S[active].dur)):Math.min(total,t+Math.max(0,now-last)/1000);paint();if(t>=total)playing=false}score();last=now;requestAnimationFrame(tick)}requestAnimationFrame(tick)
 function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}
 $('nav button').onclick=()=>{nav.hidden=true;full();last=performance.now();playing=true;paint()}
 onkeydown=e=>{if(nav.hidden===false)return;if(e.key==='f')full();if(e.code==='Space'){e.preventDefault();if(t>=total){t=0;active=-1;paint()}playing=!playing;if(!playing)v?.pause();else sync()}

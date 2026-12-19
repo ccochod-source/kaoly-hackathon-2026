@@ -9,5 +9,8 @@ def data(path, mime):
 s = s.replace('../../public/polices/inter.woff2', data(here / '../../public/polices/inter.woff2', 'font/woff2'))
 for name, mime in [('closing.mp4', 'video/mp4'), ('chef.png', 'image/png')]:
     s = s.replace('../' + name, data(here / '..' / name, mime))
+# Musique locale (non versionnée, morceau protégé) : intégrée seulement si présente. Ne pas mettre ce fichier en ligne.
+if (here / 'music.m4a').exists():
+    s = s.replace('src=music.m4a', 'src="' + data(here / 'music.m4a', 'audio/mp4') + '"')
 (here / '..' / 'Brevan-22os.html').write_text(s, encoding='utf-8')
 print('ok', len(s) // 1024, 'Ko')
