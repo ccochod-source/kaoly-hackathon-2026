@@ -1,3 +1,31 @@
+# Brévan OS
+
+[Ouvrir la démonstration publique](https://delegation-pen-evening-blink.trycloudflare.com) · [Sources d’inspiration et propositions](docs/veille-kaoly.md)
+
+Sélectionnez Client puis Nouvelle demande. Utilisez des informations fictives. Dans Collaborateur, affectez la mission. Dans Technicien, ouvrez la mission et renseignez le compte rendu. Dans Dirigeant, préparez un devis puis revenez dans Client pour le valider. Le planning anonymisé de Paris et Lyon vient de PostgreSQL. Les changements de démonstration expirent après 24 h. Le tunnel HTTPS est temporaire.
+
+## AI Agent Orchestration Chart
+
+```mermaid
+flowchart TD
+  H[Binôme humain · choix métier et validation] --> C[Codex · intégration]
+  H --> O[Équipe O · conseiller et voix]
+  C --> A[Agent préparation terrain]
+  C --> B[Agent encaissements]
+  C --> D[Agent tournée]
+  C --> E[Agent courriels]
+  C --> F[Agent mobile]
+  C --> G[Agent interface]
+  A & B & D & E & F & G --> Q[Contrôles TypeScript, tests et parcours Chromium]
+  O --> Q
+  Q --> P[Démo OVH · PostgreSQL isolé]
+  P --> J[Décision humaine · affectation, rapport et devis]
+```
+
+Le conseiller web utilise les sessions de démonstration. La téléphonie externe reste à valider. Les rapprochements détaillés de stocks et les preuves financières sont réservés au mode privé. Pour celui-ci, exécuter aussi `python3 scripts/readiness.py` et `python3 scripts/cashqueue.py` après la préparation des fichiers terrain et bureau. Appliquer la migration 006 dans la base de démo avec le rôle propriétaire des tables de session.
+
+## Documentation initiale du hackathon
+
 > **Brévan OS** · [Débrief business et conducteur des slides](DEBRIEF-BUSINESS.md) · Lire avant toute mise à jour du pitch ou des projections.
 
 # Kaoly Hackathon — Paris 2026
