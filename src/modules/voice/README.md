@@ -28,7 +28,11 @@ Raccordement côté C : lire le corps brut (16 Kio au maximum), appeler `authent
 
 ## Configuration ElevenLabs (agent créé par O-TEL)
 
-Agent `agent_0501ma73tagyfzz8dqffcjajpqnz`, voix française avec un préréglage anglais. Les deux outils ont été vérifiés dans les tests ElevenLabs, avec des outils simulés. Le premier appel réel reste à faire. La durée maximale de 180 s n'est pas encore appliquée : il faut pour cela la clé API.
+Agent `agent_0501ma73tagyfzz8dqffcjajpqnz`, voix française avec un préréglage anglais.
+
+Modèle de langage OpenAI uniquement, comme le prévoit le plan commun : `gpt-6-luna`, avec un raisonnement à `none` et une température de 0. ElevenLabs l'indique comme successeur à faible latence de `gpt-4o-mini` et `gpt-4.1-mini`. En secours : `gpt-5.6-luna`, puis `gpt-5.4-mini`.
+
+Les deux outils ont été vérifiés dans les tests ElevenLabs, avec des outils simulés. Le premier appel réel reste à faire. La durée maximale de 180 s n'est pas encore appliquée : il faut pour cela la clé API.
 
 1. Dans *Secrets*, créer `brevan_voice_tool_secret` avec la valeur de `VOICE_TOOL_SECRET`.
 2. Les deux outils *Webhook* envoient `action: "turn"`, parce que `src/server/phone-adapter.ts` (équipe C) refuse toute autre action avec 403. `brevan_turn` se configure ainsi :
