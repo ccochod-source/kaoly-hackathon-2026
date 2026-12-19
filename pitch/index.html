@@ -88,7 +88,7 @@ const flow=(a)=>'<div class="flow">'+a.map(([name,desc])=>'<div class="pane"><sm
 let slides=[
 [0,'','',''],
 [14,'Our plan','','Year-one scenario · 105 additional jobs at 25% margin, less €60,000 in costs · Requires capacity within the existing team'],
-[14,'What customers did','','2,416 offers · November 2025 – October 2026 · Rounded rates · Simple jobs may take less time to price.'],
+[14,'Hackathon dataset','','Source · 2,416 synthetic quotes, Nov 2025–Oct 2026 · The figures describe the fictional business.'],
 [40,'Product walkthrough','',''],
 [10,'How it works','<h1>How did the chef<br>get a price<br><em>so quickly?</em></h1><p>The office sees the technician’s<br>report as soon as it’s saved.</p>'+flow([['Technician','“Replace the thermostat.”'],['Office','“We can do it for €450.”'],['Restaurant','“Yes, go ahead.”']]),'20 data exports from Paris and Lyon → PostgreSQL → Shared API on OVH → Four Next.js views'],
 [12,'Unpaid bills','<h1>Who still owes us money?</h1><div class="debt"><p><b>755</b><br>overdue bills</p><p><b>€667,758</b><br>still owed in the Paris region</p></div><p>We found no payment reminders on file.<br><em>Check recent payments and disputes, then follow up.</em></p>','November 30, 2026 · Includes VAT · Collecting an existing bill brings in cash without creating another sale.'],
@@ -99,9 +99,9 @@ let slides=[
 ]
 const glass=(headline,desc,blocks)=>'<div class="ground"></div><div class="world"><div class="deck">'+blocks.map(([x,w,h,num,label])=>'<div class="block" style="left:'+x+'cqw;--w:'+w+'cqw;--h:'+h+'cqw"><div class="edge"></div><div class="edge r"></div><div class="cap"></div><div class="face"></div><section><b>'+num+'</b>'+label+'</section></div>').join('')+'</div></div><div class="copy"><h1>'+headline+'</h1><p>'+desc+'</p></div>'
 const dots=n=>'<div class="dots">'+Array.from({length:n},(_,i)=>'<i class="'+(n===150?'staff':i<31?'won':i<37?'new':'open')+'"></i>').join('')+'</div>'
-slides[1][2]='<div class="lead"><h1>Same <em>150 people.</em><br>No layoffs. No hires.</h1><p>What if more customers chose us?</p><b>+€229,695</b><p>in year one after costs</p></div>'+dots(150)
-slides[2][2]=glass('Who said yes?','Out of 100 customers, how many accepted our price?', [[-29,26,22,'42 of 100','Price sent within 3 days'],[3,26,16.36,'31 of 100','Price sent after 3 days']])
-slides[6][2]='<div class="sales"><h1>What if <em>37 say yes</em><br>instead of 31?</h1><p>We took over 3 days to price 1,756 jobs.<br>6 more sales per 100 offers ≈ <em>105 extra jobs.</em></p><p>105 jobs × €11,036 per job</p><b>€1.16M</b><p>in potential annual sales</p></div>'+dots(100)+'<div class="legend">31 today　 <em>+6 more</em>　 = 37</div>'
+slides[1][2]='<div class="lead"><h1>Same <em>150 people.</em><br>No layoffs. No hires.</h1><p>Modeled opportunity in the hackathon case</p><b>+€229,695</b><p>in year one after costs</p></div>'+dots(150)
+slides[2][2]=glass('Quote history in the dataset','Acceptance rates in the fictional company’s records, before BREVAN OS.', [[-29,26,22,'41.5%','≤3 days · 274 / 660 quotes'],[3,26,16.36,'30.9%','>3 days · 542 / 1,756 quotes']])
+slides[6][2]='<div class="sales"><h1>What if acceptance rose<br><em>by 6 percentage points?</em></h1><p>The dataset contains 1,756 late quotes.<br>6 more sales per 100 offers ≈ <em>105 extra jobs.</em></p><p>105 jobs × €11,036 per job</p><b>€1.16M</b><p>in potential annual sales</p></div>'+dots(100)+'<div class="legend">31 baseline (rounded)　 <em>+6 more</em>　 = 37</div>'
 slides[7][2]=glass('What do<br><em>we keep?</em>','Assume a 25% margin on extra sales.<br><br><b id="net"></b><br>after estimated costs<br><br><em id="roi"></em> year-one ROI', [[-26,16,30,'€289,695','Margin'],[-8,16,6.21,'−€60,000','Budget'],[10,16,23.79,'€229,695','Extra profit']])+'<div class="risk">22 extra jobs cover costs　 /　 No extra jobs means a €60,000 loss</div>'
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp(x))**4
 let actions=[],counts=[]

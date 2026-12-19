@@ -8,7 +8,7 @@ Open Brevan.html in Chrome and select Play pitch. Space pauses or resumes. The a
 
 ## 00:14–00:28 · The opportunity · Speaker 1
 
-“When we sent a price within three days, about 42 in every hundred said yes. When we took longer, only 31 did. Let’s see how we can move faster.”
+“The hackathon gave us fictional quote records. In that dataset, 41.5 percent of quotes sent within three days were accepted, versus 30.9 percent for later quotes.”
 
 ## 00:28–01:08 · Product walkthrough · Speaker 2
 
@@ -37,7 +37,7 @@ The map is a separate example. The last screen is a portfolio view. The approved
 
 ## 01:30–01:42 · New sales · Speaker 1
 
-“Each square is an offer. Six more yeses per hundred is our hypothesis. Across the 1,756 offers we sent late, that’s about 105 extra jobs.”
+“Each square is an offer. Six more acceptances per hundred is a scenario to test. Applied to the 1,756 late quotes in the dataset, that’s about 105 extra jobs.”
 
 ## 01:42–01:59 · Economics · Speaker 1
 
