@@ -1,0 +1,430 @@
+.phone {
+  --blue: #0055ed;
+  --light: #eaf2ff;
+  --line: #e7e8eb;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 460px);
+  height: 100dvh;
+  background: white;
+  color: #090c12;
+  color-scheme: light;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 60px #13213414;
+  font:
+    16px/1.3 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.025em;
+  isolation: isolate;
+}
+.phone * {
+  box-sizing: border-box;
+}
+.phone button,
+.phone summary,
+.tools label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  min-height: 44px;
+}
+.phone button:disabled {
+  opacity: 0.5;
+}
+.phone svg {
+  flex: none;
+  stroke-width: 1.75;
+}
+.phone header,
+.phone nav,
+.title,
+.times,
+.stats,
+.tools,
+.phone section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.phone header {
+  padding: calc(10px + env(safe-area-inset-top)) 17px 10px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  position: relative;
+  z-index: 5;
+}
+.logo {
+  font-size: clamp(17px, 5vw, 22px);
+  font-weight: 200;
+  letter-spacing: -1px;
+}
+.logo b {
+  font-weight: 1000;
+}
+.phone .role {
+  border: 1px solid #dedfe3;
+  border-radius: 30px;
+  padding: 0 12px;
+  min-height: 40px;
+  box-shadow: 0 2px 4px #0001;
+  font-size: 15px;
+}
+.phone .overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.menu {
+  position: absolute;
+  right: 13px;
+  top: calc(100% - 5px);
+  width: 194px;
+  border: 1px solid var(--line);
+  background: white;
+  box-shadow: 0 6px 24px #0002;
+  border-radius: 15px;
+  padding: 6px 0;
+}
+.menu button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 16px;
+  gap: 14px;
+  font-weight: 450;
+  border-radius: 10px;
+}
+.menu button[aria-current] {
+  background: var(--light);
+  font-weight: bold;
+}
+.menu button[aria-current] svg,
+.phone nav button[aria-current] {
+  color: var(--blue);
+}
+.menu svg + svg {
+  margin-left: auto;
+}
+.phone main {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 20px 16px 30px;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.phone h1,
+.phone h2,
+.phone p {
+  margin: 0;
+}
+.phone h1 {
+  font-size: clamp(30px, 8.5vw, 37px);
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+.phone h2 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.title h2 {
+  font-size: 26px;
+}
+.phone p,
+.phone small {
+  color: #535866;
+  font-weight: 400;
+}
+.phone p {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 4px 0 19px;
+  font-size: 17px;
+}
+.phone small {
+  display: block;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  white-space: pre-line;
+}
+.map {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  isolation: isolate;
+  background: #f4f6f7;
+}
+.stats {
+  margin: 14px 0 23px;
+  font-size: clamp(12px, 3.4vw, 14px);
+}
+.stats > div,
+.tools > * {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #f8f8fa;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 8px 13px 7%;
+}
+.stats b {
+  font-size: 21px;
+  margin: 3px 0;
+}
+.phone .row {
+  width: 100%;
+  padding: 11px 6px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.phone h2 + .row {
+  margin-top: 13px;
+}
+.row div,
+.card summary div {
+  flex: 1;
+}
+.row span,
+.timeline span {
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: #eceef0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: bold;
+}
+.row[aria-current] {
+  background: var(--light);
+  border-radius: 12px;
+  border-color: transparent;
+}
+.row[aria-current] span,
+.timeline li[data-state="done"] span {
+  background: var(--blue);
+  color: white;
+}
+.row time {
+  margin: 0 5px;
+}
+.phone strong {
+  background: #e2eeff;
+  color: var(--blue);
+  padding: 6px 9px;
+  border-radius: 10px;
+  flex: none;
+  font-size: 14px;
+}
+.row strong {
+  font-size: 12px;
+  padding: 5px;
+}
+.times {
+  padding: 18px 5px;
+}
+.times div {
+  flex: 1;
+}
+.times b {
+  font-size: 18px;
+}
+.card {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  margin: 10px 0;
+  padding: 10px 14px;
+}
+.phone summary {
+  justify-content: space-between;
+  gap: 14px;
+  font-weight: bold;
+  font-size: 18px;
+  list-style: none;
+}
+.phone summary::-webkit-details-marker {
+  display: none;
+}
+.card[open] summary > svg:last-child {
+  transform: rotate(90deg);
+}
+.phone .primary,
+.card em {
+  background: var(--blue);
+  border-radius: 14px;
+  color: white;
+  font-weight: 650;
+  font-style: normal;
+  padding: 14px;
+}
+.phone .primary {
+  width: 100%;
+  font-size: 19px;
+  margin: 19px 0 12px;
+  min-height: 54px;
+}
+.card em {
+  font-size: 14px;
+  padding: 12px;
+}
+.tools > *:is(button, label) {
+  border: 1px solid var(--line);
+  background: #f8f8fa;
+  padding: 12px 3px;
+  position: relative;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 80px;
+  margin: 0;
+}
+.tools input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tools label:focus-within {
+  outline: 2px solid var(--blue);
+}
+.phone main > label,
+.phone form label {
+  display: block;
+  font-weight: bold;
+  margin: 16px 0 6px;
+}
+.phone textarea,
+.phone input {
+  display: block;
+  width: 100%;
+  border: 1px solid #dfe1e5;
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: 400;
+  margin-top: 6px;
+  font-family: inherit;
+  font-size: 16px;
+}
+.phone textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+}
+.timeline li {
+  position: relative;
+  padding-left: 52px;
+  min-height: 78px;
+  font-size: 19px;
+}
+.timeline small {
+  font-size: 16px;
+  margin-top: 4px;
+}
+.timeline li div {
+  padding: 12px 10px;
+}
+.timeline span {
+  position: absolute;
+  top: 14px;
+  left: 15px;
+  border: 3px solid #adb0b7;
+  background: white;
+  z-index: 1;
+}
+.timeline li:not(:last-child):before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 18px;
+  width: 2px;
+  height: 100%;
+  background: #c9ccd3;
+}
+.timeline li[data-state="done"]:before {
+  background: var(--blue);
+}
+.timeline li[data-state="done"] span {
+  border: 0;
+}
+.timeline li[data-state="active"] span {
+  background: var(--blue);
+  border: 4px solid white;
+  outline: 2px solid var(--blue);
+}
+.timeline li[data-state="active"] div,
+.avatar,
+.notice {
+  background: var(--light);
+  border-radius: 14px;
+}
+.phone section {
+  justify-content: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 90px;
+  color: var(--blue);
+}
+.notice {
+  padding: 10px;
+  margin: 4px 14px;
+  font-size: 14px;
+}
+.phone nav {
+  border-top: 1px solid var(--line);
+  padding: 10px 4px calc(11px + env(safe-area-inset-bottom));
+}
+.phone nav button {
+  flex: 1;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 550;
+  gap: 4px;
+}
+@media (max-width: 380px) {
+  .phone main {
+    padding: 14px 10px;
+  }
+  .stats > div {
+    padding-left: 9px;
+  }
+  .phone .row {
+    gap: 4px;
+    font-size: 14px;
+  }
+  .phone header {
+    padding-inline: 10px;
+  }
+  .phone .role {
+    font-size: 14px;
+    gap: 4px;
+  }
+}

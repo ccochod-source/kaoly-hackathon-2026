@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import { NextRequest } from "next/server";
 
-const file = ".terrain-state.json";
+const file =
+  process.env.BREVAN_TEST === "1" ? ".terrain-qa.json" : ".terrain-state.json";
 function read() {
   return JSON.parse(
     fs.readFileSync(fs.existsSync(file) ? file : ".terrain.json", "utf8"),
@@ -23,10 +24,41 @@ export function GET(r: NextRequest) {
 export async function POST(r: NextRequest) {
   if (!allowed(r) || r.headers.get("content-type") !== "application/json")
     return new Response(null, { status: 403 });
-  const { id, previous, stage, tech, note } = await r.json();
+  const { id, previous, stage, tech, note, quote, accepted, create } =
+    await r.json();
   const rows = read(),
     j = rows.find((x) => x.id === id);
   const fail = (msg: string) => new Response(msg, { status: 409 });
+  if (create) {
+    const { name, address, unit, note, city } = create;
+    if (
+      !["Paris", "Lyon"].includes(city) ||
+      [name, address, unit, note].some(
+        (x) => typeof x !== "string" || !x.trim() || x.length > 1500,
+      )
+    )
+      return fail("Complétez les informations de la demande.");
+    rows.unshift({
+      id: crypto.randomUUID(),
+      day: "2026-12-01",
+      slot: "08:00-10:00",
+      city,
+      name,
+      address,
+      unit,
+      note,
+      tech: "",
+      person: "À affecter",
+      days: [],
+      kind: "Dépannage",
+      priority: "P1",
+      stage: "À affecter",
+      part: "",
+      model: "",
+      place: "",
+    });
+    return persist(rows);
+  }
   if (!j || JSON.stringify(j) !== previous)
     return fail("Mission modifiée. Vérifiez le planning.");
   const next: Record<string, string[]> = {
@@ -36,11 +68,18 @@ export async function POST(r: NextRequest) {
     "Sur place": ["Terminée", "Pièce attendue"],
     "Pièce attendue": ["Prévue"],
   };
-  if (tech) {
+  if (quote !== undefined) {
+    if (j.accepted || !Number.isFinite(quote) || quote <= 0 || quote > 1000000)
+      return fail("Devis non modifiable.");
+    j.quote = Math.round(quote * 100) / 100;
+  } else if (accepted === true) {
+    if (!j.quote) return fail("Devis absent.");
+    j.accepted = true;
+  } else if (tech) {
     const t = rows.find((x) => x.tech === tech && x.city === j.city);
     if (
       !t ||
-      !["Prévue", "Pièce attendue"].includes(j.stage) ||
+      !["À affecter", "Prévue", "Pièce attendue"].includes(j.stage) ||
       !t.days.includes(Number(j.day.slice(-1))) ||
       rows.some(
         (x) =>
@@ -51,6 +90,7 @@ export async function POST(r: NextRequest) {
       )
     )
       return fail("Technicien indisponible.");
+    if (j.stage === "À affecter") j.stage = "Prévue";
     Object.assign(j, { tech, person: t.person, days: t.days });
   } else {
     if (
@@ -72,6 +112,9 @@ export async function POST(r: NextRequest) {
       return fail("Terminez la mission en cours avant de partir.");
     Object.assign(j, { stage, note });
   }
+  return persist(rows);
+}
+function persist(rows: Record<string, any>[]) {
   fs.writeFileSync(file + ".tmp.json", JSON.stringify(rows), { mode: 0o600 });
   fs.renameSync(file + ".tmp.json", file);
   return Response.json(rows);

@@ -1,13 +1,30 @@
 {
- "name":"brevan-os","private":true,
- "scripts":{
- "generate":"node registry.mjs",
- "build":"npm run generate && next build --webpack",
- "dev":"npm run generate && next dev --webpack",
- "start":"next start",
- "lint":"npm run generate && tsc --noEmit",
- "test":"npm run generate && node --import tsx --test $(find src tests -name '*.test.ts' 2>/dev/null)"
+ "name": "brevan-os",
+ "private": true,
+ "scripts": {
+  "generate": "node registry.mjs",
+  "build": "npm run generate && next build --webpack",
+  "dev": "npm run generate && next dev --webpack",
+  "start": "next start",
+  "lint": "npm run generate && tsc --noEmit",
+  "test": "npm run generate && node --import tsx --test $(find src tests -name '*.test.ts' 2>/dev/null)"
  },
- "dependencies":{"next":"^16","react":"^19","react-dom":"^19","pg":"^8","ajv":"^8","ajv-formats":"^3"},
- "devDependencies":{"@types/node":"^24","@types/pg":"^8","@types/react":"^19","typescript":"^5","tsx":"^4"}
+ "dependencies": {
+  "ajv": "^8",
+  "ajv-formats": "^3",
+  "leaflet": "^1.9.4",
+  "lucide-react": "^1.94.0",
+  "next": "^16",
+  "pg": "^8",
+  "react": "^19",
+  "react-dom": "^19"
+ },
+ "devDependencies": {
+  "@types/leaflet": "^1.9.23",
+  "@types/node": "^24",
+  "@types/pg": "^8",
+  "@types/react": "^19",
+  "tsx": "^4",
+  "typescript": "^5"
+ }
 }

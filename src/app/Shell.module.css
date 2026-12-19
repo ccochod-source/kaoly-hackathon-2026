@@ -1,0 +1,88 @@
+.shell {
+  --chrome:#f6f6f8;
+  --surface:#fff;
+  --active:#e9e9ec;
+  --muted:#525259;
+  --rule:#dbdbe0;
+  --raised:#fff;
+  display:grid;
+  grid-template:clamp(56px,3.7vw,64px) minmax(0,1fr) / clamp(184px,13.3vw,236px) minmax(0,1fr);
+  height:100dvh;
+  background:var(--surface);
+  color:#0a0a0c;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+.shell[data-dark=true] {
+  color-scheme:dark;
+  color:#fafafa;
+  --chrome:#1b1c20;
+  --surface:#111215;
+  --active:#303137;
+  --muted:#c0c1c8;
+  --rule:#38393e;
+  --raised:#484950;
+}
+.bar,.side {background:var(--chrome);font-size:clamp(15px,1.08vw,19px)}
+.bar button,.side button {
+  border:0;background:transparent;color:inherit;font:inherit;letter-spacing:-.02em;
+  cursor:pointer;padding:0;border-radius:11px;
+}
+.bar svg,.side svg {stroke-width:1.55;flex:none}
+.bar {
+  grid-column:1/-1;display:grid;align-items:center;
+  grid-template-columns:1.56fr clamp(480px,37.5vw,660px) 1fr;
+  padding:0 1.4vw;border-bottom:1px solid color-mix(in srgb,var(--rule) 55%,transparent);
+  position:relative;z-index:1001;
+}
+.brand,.tools,.roles,.side button,.pop>div:first-child {display:flex;align-items:center}
+.brand {white-space:nowrap;letter-spacing:-.02em;font-size:clamp(18px,1.28vw,23px)}
+.brand i {width:.68em;height:.68em;border-radius:50%;background:#ff5951;box-shadow:1.1em 0 #ffbc2e,2.2em 0 #23bd42;margin-right:3.55em}
+.brand span {font-weight:300;color:var(--muted)}
+.brand small {margin-left:1.6vw;padding-left:1.5vw;border-left:1px solid var(--rule);font-size:.73em;color:var(--muted);line-height:1.5}
+.roles {background:var(--active);border-radius:14px;padding:5px;gap:4px}
+.roles button {flex:1;height:clamp(32px,2.1vw,38px);font-weight:500}
+.roles button[aria-pressed=true] {background:var(--raised);font-weight:650;box-shadow:0 3px 10px #0002}
+.tools {justify-self:end;gap:clamp(10px,1.4vw,25px)}
+.tools button,.avatar {position:relative;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.tools svg {color:var(--muted)}
+.tools i {position:absolute;right:2px;top:2px;width:11px;height:11px;background:#ff343f;border:2px solid var(--chrome);border-radius:50%}
+.avatar {background:var(--active);font-weight:600;margin-left:8px}
+.side {overflow:auto;padding:clamp(20px,4.5vh,46px) .52vw 22px;scrollbar-width:thin}
+.side button {width:100%;height:clamp(38px,4.75vh,48px);margin-bottom:clamp(2px,.58vh,6px);gap:1.05vw;padding:0 1.15vw;font-weight:500}
+.side svg {width:clamp(20px,1.45vw,25px);color:var(--muted)}
+.side button[aria-current],.side button:hover,.tools button:hover,.tools button[aria-expanded=true] {background:var(--active)}
+.side button[aria-current] {font-weight:650}
+.side button[aria-current] svg {color:inherit}
+.side hr {border:0;border-top:1px solid var(--rule);margin:1.7vh 1vw}
+.more {margin-top:5vh;font-size:.88em}
+.more summary {padding:12px 1.15vw;color:var(--muted);cursor:pointer}
+.more button {gap:.6vw;padding:0 .6vw}
+.content {min-width:0;min-height:0;position:relative;overflow:auto;isolation:isolate}
+.pop {
+  position:absolute;right:12px;top:calc(100% + 6px);width:min(390px,94vw);
+  background:var(--surface);padding:14px;border:1px solid var(--rule);
+  border-radius:18px;box-shadow:0 14px 50px #0002;font-size:16px;
+}
+.pop>div:first-child {justify-content:space-between}
+.pop input {width:100%;background:var(--chrome);border:1px solid var(--rule);padding:12px;border-radius:10px;font:inherit;color:inherit;margin:8px 0}
+.list {max-height:55dvh;overflow:auto}
+.list button {display:grid;justify-items:start;text-align:left;width:100%;height:auto;border-radius:10px;gap:4px;padding:12px;overflow-wrap:anywhere}
+.list small {color:var(--muted)}
+@media(max-width:1150px){
+  .brand small {display:none}
+  .bar {grid-template-columns:1fr 460px 1fr}
+}
+@media(max-width:900px){
+  .shell {grid-template-columns:64px minmax(0,1fr)}
+  .side button,.more button {justify-content:center}
+  .side span,.brand i {display:none}
+  .more summary {text-align:center;list-style:none}
+  .bar {grid-template-columns:1fr 420px 1fr}
+  .tools {gap:3px}
+}
+@media(max-width:720px){
+  .shell {grid-template-rows:96px minmax(0,1fr)}
+  .bar {grid-template-columns:1fr 1fr;padding:0 8px}
+  .roles {grid-area:2/1/3/-1;font-size:clamp(11px,3vw,15px);gap:0}
+  .roles button {flex:auto}
+}
