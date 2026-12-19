@@ -42,6 +42,37 @@ export function regexExtract(text:string):Extraction {
  return out
 }
 
+// Procédure v3 §2, à la collecte. Mêmes motifs que qualify() de jobs (lecture seule) : vrai quand jobs
+// laisserait une perte de froid en P2 faute de savoir si des marchandises sont exposées. Ne fixe aucune priorité.
+const words = (text:string) => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+export function exposureUnknown(symptoms:string) {
+ const s = words(symptoms)
+ const cold = /\b(froid|frigo|frigorifique|refrigerateur|congelateur|froide|cooling|freezer|fridge)\b/.test(s)
+ const failure = /\b(panne|perte|arret|arrete[e]?|hs|bloque[e]?|stop|stopped|down|loss|broken|shutdown|ko|en rade|chaud[e]?|monte|remonte|decongele|ne \w+ (plus|pas)|refroidit plus)\b/.test(s)
+ const denied = /\b(pas de|aucune?|sans) (perte de froid|panne|arret du froid)\b/.test(s)
+ const loss = !denied && ((cold && failure) || /\b(plus de froid|pas de froid|no cooling|ne refroidit plus|ne fait plus froid|froid coupe)\b/.test(s))
+ const goods = /\b(marchandises?|denrees?|produits?|aliments?|stock|nourriture|goods|food|plein[e]?)\b/.test(s)
+ const safe = /\b(sans|aucune?|pas de|plus de|no) (marchandises?|denrees?|produits?|aliments?|stock|nourriture|goods|food)\b|\b(vide|empty|a l abri|hors de danger|a l abris|sauves?|sauvees?|non exposes?|non exposees?)\b/.test(s)
+ const kitchen = /\b(cuisine|kitchen|service) (est |a l )?(arret|arretee?|bloquee?|impossible|shutdown|stopped|down)\b|\barret (de la cuisine|du service)\b/.test(s) &&
+  /\b(en service|pendant le service|en plein service|durant le service|during service|service (bloque|impossible|arrete))\b/.test(s)
+ return loss && !goods && !safe && !kitchen
+}
+
+// Réponse à la question d'exposition, lue sans IA. Toute hésitation ou contradiction reste sans réponse.
+const UNSURE = /\b(sais pas|sait pas|sais plus|ne sais|pas sur|pas certain|peut etre|je crois|je pense|probablement|maybe|perhaps|not sure|don t know|dont know|no idea|aucune idee|i think|probably)\b/
+const YES = /^(oui|ouais|yes|yeah|yep|affirmatif|exact|exactement|absolument(?! pas)|bien sur|tout a fait|en effet|of course|definitely|indeed|correct)\b/
+const NO = /^(non|nan|no|nope|negatif|pas du tout|absolument pas|aucune?|rien|nothing|none|not at all)\b/
+const NEG = /\b(non|no|not|pas|aucune?|rien|nothing|none|sans|without|vide|empty|jamais|never|continue|normal|normalement|possible)\b|\ba l abri\b|\bn t\b/
+const CONTENT = /\b(marchandises?|denrees?|stock|produits?|aliments?|nourriture|goods|food|plein[e]?|full|vide|empty|exposee?s?|exposed|service)\b/
+export function yesNo(text:string):'yes'|'no'|undefined {
+ const s = words(text)
+ if(!s || UNSURE.test(s)) return undefined
+ if(YES.test(s)) return NEG.test(s.replace(YES,'')) ? undefined : 'yes'
+ if(NO.test(s)) return /\b(oui|yes|si)\b/.test(s) ? undefined : 'no'
+ if(CONTENT.test(s)) return NEG.test(s) ? 'no' : 'yes'
+ return undefined
+}
+
 const clean = (v:unknown,max:number) => typeof v==='string' && v.trim() ? v.trim().slice(0,max) : undefined
 
 // Client OpenAI injectable. Sans clé ni modèle configurés, renvoie undefined et le repli regex s'applique.

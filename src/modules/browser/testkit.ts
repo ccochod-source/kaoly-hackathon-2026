@@ -21,7 +21,7 @@ export function memoryStore() {
  return {store,rows,events}
 }
 
-export type Fake = {calls:{route:string;input:Row}[]; fail:Record<string,number[]>; candidates?:Row[]}
+export type Fake = {calls:{route:string;input:Row}[]; fail:Record<string,number[]>; candidates?:Row[]; questions?:string[]}
 export function fakeDomains(f:Fake) {
  let quotes = 0, version = 1
  return async (route:string, input:Row):Promise<Row> => {
@@ -33,6 +33,7 @@ export function fakeDomains(f:Fake) {
    case 'GET customer': return {customer:{customerId:input.customerId},equipment:[{equipmentId:'EQ-000123',label:'Chambre froide positive'}],contracts:[],visits:[]}
    case 'POST customers': return {customerId:'demo-cust-1',source:'demo'}
    case 'POST jobs': return {jobId:'job-1',version,priority:/froid/i.test(String(input.symptoms))&&/marchandise/i.test(String(input.symptoms))?'P1':'P3'}
+   case 'POST diagnosis': return {causes:[],parts:[],questions:f.questions ?? [],evidence:[{file:'data/context-en/documents/procedure_depannage_2019.md',id:'2'}]}
    case 'POST quotes': quotes++; version++; return {quoteId:'q-'+quotes,offers:[{offerId:'o-'+quotes,kind:'repair',totalCents:Math.round(6900+8600*Number(input.hours))}],totalCents:Math.round(6900+8600*Number(input.hours)),grossCents:Math.round(6900+8600*Number(input.hours)),coveredCents:0,version,revision:'rev-test',evidence:[{file:'documents/grille_tarifaire_2026.md',id:'lyon'}]}
    case 'POST dispatch/options': return {candidates:f.candidates ?? [{technicianId:'E042',start:'2026-12-01T10:00:00+01:00',end:'2026-12-01T11:00:00+01:00',eta:'2026-12-01T10:00:00+01:00',reasons:['froid'],mode:'drive'}],rejections:[],revision:'rev-test',evidence:[{file:'rh/planning_techniciens.csv',id:'E042'}]}
    case 'POST dispatch/confirm': return {assignmentId:'as-1',eta:'10:00',status:'confirmed'}
@@ -42,7 +43,7 @@ export function fakeDomains(f:Fake) {
  }
 }
 
-export const DOMAIN_ROUTES = ['GET customers','GET customer','POST customers','POST jobs','POST quotes','POST dispatch/options','POST dispatch/confirm','POST orders']
+export const DOMAIN_ROUTES = ['GET customers','GET customer','POST customers','POST jobs','POST diagnosis','POST quotes','POST dispatch/options','POST dispatch/confirm','POST orders']
 export function fakeHandlers(f:Fake):Handlers {
  const invoke = fakeDomains(f)
  return Object.fromEntries(DOMAIN_ROUTES.map(r=>[r,(input:Row)=>invoke(r,input)]))
