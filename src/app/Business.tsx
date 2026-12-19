@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import b from '../business.json'
 import s from './Business.module.css'
+import LiveDirector from './LiveDirector'
 
 const number = (n: number, digits = 0) =>
   n.toLocaleString('fr-FR', { maximumFractionDigits: digits })
@@ -108,5 +109,6 @@ export default function Business({view}: {view: 'cash' | 'result'}) {
         </>}
       </article>
     </div>
+    <LiveDirector locale="fr" />
   </section>
 }

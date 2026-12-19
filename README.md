@@ -87,5 +87,5 @@ Les routes absentes renvoient 503. Le client TypeScript se trouve dans src/lib/b
 
 ### Démo locale Terrain et Dispatch
 
-Depuis la racine, exécuter `npm ci`, puis `python3 scripts/terrain.py`, `python3 scripts/desk.py`, `npm run build` et `TERRAIN_DEMO=1 npm start -- --hostname 127.0.0.1 --port 47657` sous macOS ou Linux.
+Depuis la racine, exécuter `npm ci`, puis `python3 scripts/terrain.py`, `python3 scripts/desk.py`, `npm run build` et `TERRAIN_DEMO=1 npm start -- --hostname 127.0.0.1 --port 47658` sous macOS ou Linux.
 Les 190 missions sont extraites localement. Un seul serveur partage les mises à jour toutes les cinq secondes entre onglets. Les changements sont enregistrés dans .terrain-state.json, séparément des exports et des indicateurs historiques. Pour rejouer la démo, arrêter le serveur et renommer ce fichier. Garder cette démo sans authentification sur la boucle locale, sans tunnel. Les affectations vérifient le planning et le créneau, les habilitations restent à vérifier par le responsable.
