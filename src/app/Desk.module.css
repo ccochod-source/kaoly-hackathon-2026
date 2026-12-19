@@ -1,17 +1,16 @@
+/* Desk — tableaux de gestion (Planning, Techniciens, Stocks, Clients, Devis, Contrats, Facturation,
+   Opportunités, Relances), design 22 OS (tokens.css). Toujours clair, même en Collaborateur. */
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+
 .desk {
-  --tint: #ebf2ff;
-  --blue: #006af6;
-  --line: color-mix(in srgb, var(--rule) 60%, transparent);
-  padding: clamp(16px, 1.6vw, 32px);
-  font-size: clamp(14px, 1vw, 17px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  line-height: 1.35;
-}
-.desk[data-dark="true"] {
-  --tint: #192c49;
-  --blue: #85baff;
+  gap: 14px;
+  padding: 20px 24px 32px;
+  background: var(--fond);
+  color: var(--encre);
+  font: 400 var(--t-base)/1.5 var(--police);
+  color-scheme: light;
 }
 .desk h1,
 .desk h2,
@@ -20,27 +19,29 @@
   margin: 0;
 }
 .desk h1 {
-  font-size: clamp(32px, 2.9vw, 52px);
-  letter-spacing: -0.05em;
-  line-height: 1.15;
-  font-weight: 780;
+  font-size: var(--t-titre-page);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.35;
 }
 .desk h2 {
-  font-size: clamp(21px, 1.7vw, 30px);
-  letter-spacing: -0.035em;
+  font-size: var(--t-titre-panneau);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
 }
 .desk h3 {
-  margin: 8px 0 3px;
-  font-size: 1.2em;
-  letter-spacing: -0.025em;
+  margin: 4px 0 2px;
+  font-size: var(--t-base);
+  font-weight: 600;
 }
 .desk p,
 .desk small {
-  color: var(--muted);
+  color: var(--discret);
 }
 .top p {
-  margin-top: 5px;
-  font-size: 1.1em;
+  margin-top: 2px;
+  font-size:14.5px;
 }
 .desk button,
 .desk input,
@@ -55,10 +56,14 @@
 .scroll tbody tr {
   cursor: pointer;
 }
+.desk button {
+  transition: background-color var(--d-survol) var(--courbe), color var(--d-survol) var(--courbe);
+}
 .desk button:disabled {
-  opacity: 0.35;
+  opacity: .5;
   cursor: default;
 }
+.desk svg { flex: none; stroke-width: 1.7; }
 .top,
 .filters,
 .filters label,
@@ -69,7 +74,7 @@
 .detail {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .top,
 .filters,
@@ -78,225 +83,355 @@
 }
 .top {
   justify-content: space-between;
+  gap: 10px;
 }
+
+/* Contrôle segmenté sobre */
 .segment {
-  background: var(--chrome);
-  padding: 4px;
-  border-radius: 13px;
-  gap: 0;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-champ);
+  background: var(--bulle);
 }
 .segment button {
-  padding: 7px 20px;
-  border-radius: 10px;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: var(--r-piece);
+  color: var(--discret);
+  font-size: var(--t-bouton);
+  font-weight: 500;
 }
+.segment button:hover { color: var(--encre); }
 .segment [aria-pressed="true"] {
-  background: var(--raised);
-  font-weight: 600;
-  box-shadow: 0 2px 8px #0002;
+  background: var(--fond);
+  color: var(--encre);
+  box-shadow: var(--ombre-carte);
 }
+
+/* Champs */
 .filters label,
 .filters select,
 .edit input {
-  background: var(--chrome);
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 0 12px;
-  height: 40px;
+  height: 32px;
   max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-champ);
+  background: var(--fond);
+  color: var(--encre);
+  font-size: var(--t-base);
 }
+.desk .filters select { padding-right: 6px; color: var(--encre-2); }
 .filters label {
   flex: 1;
   min-width: 170px;
-  color: var(--muted);
+  color: var(--discret);
+  cursor: text;
 }
+.filters label svg { width: 15px; height: 15px; color: var(--pale); }
 .filters input {
   width: 100%;
   min-width: 0;
+  height: 100%;
+  outline: none;
+  color: var(--encre);
 }
-.filters button,
-.pages button {
-  color: var(--blue);
+.filters input::placeholder { color: var(--discret); }
+.filters label:hover, .filters select:hover, .edit input:hover { border-color: var(--trait); }
+.filters label:focus-within,
+.filters select:focus-visible,
+.edit input:focus-visible {
+  outline: none;
+  border-color: var(--encre-3);
 }
+.filters button {
+  height: var(--h-bouton);
+  padding: 0 10px;
+  border-radius: var(--r-bouton);
+  color: var(--encre);
+  font-size: var(--t-bouton);
+  font-weight: 500;
+}
+.filters button:hover { background: var(--survol); }
+
+/* Mise en page planning / techniciens */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 28%);
-  gap: 16px;
+  gap: 14px;
 }
 .left {
-  align-content:start;display: grid;
-  gap: 16px;
+  align-content: start;
+  display: grid;
+  gap: 10px;
   grid-template-rows: auto auto;
 }
 .stats,
-.card,
-.detail {
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  padding: 16px;
+.card {
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-carte);
+  background: var(--fond);
+  box-shadow: var(--ombre-carte);
 }
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 15px 0;
+  padding: 14px 0;
+  color: var(--discret);
+  font-size:14.5px;
 }
 .stats div {
-  padding: 0 8%;
+  padding: 0 18px;
 }
 .stats div + div {
-  border-left: 1px solid var(--rule);
+  border-left: 1px solid var(--ligne);
 }
 .stats strong {
   display: block;
-  font-size: 2em;
-  letter-spacing: -0.04em;
+  margin-bottom: 2px;
+  color: var(--encre);
+  font-size:27.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
 }
 .map {
   position: relative;
   overflow: hidden;
-  border-radius: 17px;
+  border-radius: var(--r-carte);
   isolation: isolate;
-  background: var(--chrome);
+  background: var(--bulle);
 }
+/* « Préparer le trajet » : bouton secondaire */
+.desk :global(.routeLink) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 6px;
+  width: auto;
+  height: var(--h-bouton);
+  padding: 0 10px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-bouton);
+  background: var(--fond);
+  color: var(--encre);
+  font-size: var(--t-bouton);
+  font-weight: 500;
+}
+.desk :global(.routeLink):hover { background: var(--survol); }
 .card {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 10px;
+  padding: 14px;
   overflow-wrap: anywhere;
 }
+.card > p { font-size:14.5px; }
 .focus {
-  border-left: 4px solid #006aff;
-  padding: 14px;
-  background: var(--tint);
-  border-radius: 10px;
+  padding: 10px 0;
+  border-block: 1px solid var(--ligne);
+  color: var(--encre-2);
 }
 .focus small {
-  color: var(--blue);
-  font-weight: 600;
+  color: var(--discret);
+  font-size: var(--t-rubrique);
+  font-variant-numeric: tabular-nums;
 }
 .focus p {
-  margin-top: 8px;
-  font-size: 0.92em;
+  margin-top: 4px;
+  font-size:14px;
 }
 .card svg {
-  vertical-align: middle;
+  width: 14px;
+  height: 14px;
+  color: var(--pale);
+  vertical-align: -2px;
 }
 .edit {
   flex-direction: column;
   align-items: stretch;
+  gap: 8px;
   margin-top: auto;
 }
+.edit label { color: var(--discret); font-size: var(--t-rubrique); }
 .edit input {
+  display: block;
   width: 100%;
-  margin-top: 5px;
+  margin-top: 4px;
+  box-sizing: border-box;
 }
+.edit small { font-size:14px; }
+
+/* Bouton principal : encre, un seul par zone */
 .desk .cta {
   justify-content: center;
-  padding: 11px;
-  border-radius: 11px;
-  background: #006af6;
-  color: white;
-  font-weight: 600;
+  gap: 6px;
+  height: var(--h-bouton);
+  padding: 0 12px;
+  border-radius: var(--r-bouton);
+  background: var(--encre);
+  color: #fff;
+  font-size: var(--t-bouton);
+  font-weight: 500;
   margin-top: auto;
 }
-.cta:hover {
-  background: #005bd6;
+.desk .cta svg { width: 14px; height: 14px; color: inherit; }
+.desk .cta:hover {
+  background: var(--encre-survol);
 }
+
+/* Fiche : colonnes séparées par des lignes, libellés 11 px, valeurs 13 px */
 .detail {
-  gap: 16px 30px;
-  background: var(--tint);
-  border-color: transparent;
+  align-items: stretch;
+  gap: 10px 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--ligne);
 }
+.detail > div {
+  padding: 0 18px;
+}
+.detail > div:first-child { padding-left: 0; }
+.detail > div + div { border-left: 1px solid var(--ligne); }
 .detail small,
 .detail b {
   display: block;
 }
+.detail small { font-size: var(--t-rubrique); }
 .detail b {
-  margin-top: 4px;
-  font-weight: 550;
+  margin-top: 2px;
+  color: var(--encre);
+  font-size: var(--t-base);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* Indicateurs publics (résumé démo) : chiffres un peu plus grands */
+.desk > p + .detail b {
+  font-size:25.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.25;
 }
 .top h2 small {
-  display: inline-block;
-  font-size: 15px;
-  letter-spacing: 0;
-  border-radius: 20px;
-  background: var(--active);
-  padding: 3px 12px;
-  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--ligne);
+  border-radius: var(--r-pilule);
+  color: var(--discret);
+  font-size:13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 1px;
+}
+.pages {
+  gap: 4px;
+  color: var(--discret);
+  font-size:14px;
+  font-variant-numeric: tabular-nums;
 }
 .pages button {
   display: grid;
-  padding: 3px;
+  place-items: center;
+  width: var(--h-bouton);
+  height: var(--h-bouton);
+  padding: 0;
+  border-radius: var(--r-bouton);
+  color: var(--encre-3);
 }
+.pages button svg { width: 15px; height: 15px; }
+.pages button:hover:not(:disabled) { background: var(--survol); color: var(--encre); }
+
+/* Tableau dense */
 .scroll {
   overflow: auto;
-  margin-top: -10px;
+  margin-top: -6px;
 }
 .scroll table {
   width: 100%;
   border-spacing: 0;
-  font-size: 0.95em;
+  font-size: var(--t-base);
   text-align: left;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .scroll th,
 .scroll td {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--line);
+  height: 30px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ligne);
+  box-sizing: border-box;
 }
 .scroll th {
+  height:32px;
+  font-size: var(--t-rubrique);
   font-weight: 500;
-  color: var(--muted);
-  font-size: 0.92em;
+  color: var(--discret);
 }
 .scroll td {
   max-width: 24vw;
+  color: var(--encre-2);
   text-overflow: ellipsis;
   overflow: hidden;
 }
-.scroll td:first-child {
-  border-radius: 10px 0 0 10px;
-}
 .scroll td:last-child {
-  border-radius: 0 10px 10px 0;
-  color: var(--muted);
+  width: 28px;
+  padding: 0 6px;
+  color: var(--pale);
 }
-.scroll tr[aria-selected="true"],
-.scroll tbody tr:hover {
-  background: var(--tint);
-}
+.scroll td:last-child svg { width: 15px; height: 15px; vertical-align: -3px; }
+.scroll tbody tr { transition: background-color var(--d-survol) var(--courbe); }
+.scroll tbody tr:hover { background: var(--survol); }
+.scroll tr[aria-selected="true"] { background: var(--actif); }
+.scroll tr[aria-selected="true"] td:last-child { color: var(--encre-3); }
 .scroll button {
   padding: 0;
-  font-weight: 650;
+  color: var(--encre);
+  font-weight: 500;
 }
+/* Colonnes chiffrées : alignées à droite */
+.scroll[data-source="Stocks"] :is(th, td):is(:nth-child(4), :nth-child(5)),
+.scroll[data-source="Contrats"] :is(th, td):nth-child(6),
+.scroll[data-source="Facturation"] :is(th, td):is(:nth-child(5), :nth-child(6)),
+.scroll[data-source="Devis"] :is(th, td):nth-child(5),
+.desk[data-tab="Devis"] .scroll[data-source=""] :is(th, td):nth-child(6) {
+  text-align: right;
+}
+
+/* Badges : pilule 20 px, bord ligne, point d'état */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  border-radius: 20px;
-  padding: 3px 11px;
-  font-size: 0.94em;
-  color: #0058cb;
-  background: #dceaff;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px 0 7px;
+  border: 1px solid var(--ligne);
+  border-radius: var(--r-pilule);
+  background: var(--fond);
+  color: var(--encre-2);
+  font-size:13px;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: middle;
 }
 .badge:before {
   content: "";
-  width: 8px;
-  height: 8px;
+  flex: none;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--pale);
 }
-.badge[data-tone="green"] {
-  color: #106b29;
-  background: #dcf4df;
-}
-.badge[data-tone="amber"] {
-  color: #865000;
-  background: #fff2d6;
-}
-.badge[data-tone="red"] {
-  color: #ad1c27;
-  background: #ffe0e4;
-}
+.badge[data-tone="green"]:before { background: var(--ok); }
+.badge[data-tone="amber"]:before { background: var(--attention); }
+.badge[data-tone="red"]:before { background: var(--mauvais); }
+.badge[data-value="En cours"]:before,
+.badge[data-value="En route"]:before,
+.badge[data-value="Sur place"]:before { animation: pulse 1.4s ease-in-out infinite; }
+
 @media (max-width: 1000px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
@@ -304,47 +439,57 @@
   .scroll td {
     max-width: 65vw;
   }
-  .stats {
-    font-size: 13px;
-  }
-  .segment button {
-    padding: 7px 12px;
-  }
   .left {
     grid-template-rows: auto auto;
   }
+  .detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px 16px;
+  }
+  .detail > div, .detail > div:first-child { padding: 0; }
+  .detail > div + div { border-left: 0; }
 }
+
+/* Lignes de dossier (résumé démo) */
 .desk .record {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 14px;
+  gap: 4px 12px;
+  min-height: 32px;
+  padding: 6px 10px;
+  margin-inline: -10px;
+  border-radius: var(--r-bouton);
+  color: var(--encre-2);
   text-align: left;
-  border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
+.record strong { color: var(--encre); font-weight: 500; }
 .record:hover, .record:focus-visible {
-  background: var(--tint);
+  background: var(--survol);
 }
 .record span:last-child {
-  color: var(--blue);
+  color: var(--discret);
+  font-variant-numeric: tabular-nums;
 }
 .detail > div, .left, .grid, .scroll {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.detail b {
-  font-size: 1.25em;
-}
+
 @media (max-width: 700px) {
-  .desk { padding: 12px; gap: 14px; }
-  .desk h1 { font-size: 28px; }
-  .filters select, .filters label { flex: 1 1 135px; min-width: 0; }
-  .filters input, .filters select { font-size: 16px; }
-  .stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .stats div { padding: 0 5px; }
-  .scroll td { padding: 12px 8px; }
-  .scroll td:nth-child(2) { white-space: normal; min-width: 115px; }
-  .pages button { padding: 10px; }
+  .desk { padding: 14px 16px 24px; gap: 12px; }
+  .filters select, .filters label { flex: 1 1 135px; min-width: 0; height: 40px; }
+  .filters input, .filters select { font-size:18.5px; }
+  .filters button, .desk .cta, .desk :global(.routeLink) { height: 40px; }
+  .segment button { height: 36px; padding: 0 14px; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats div { padding: 0 10px; }
+  .stats strong { font-size:23px; }
+  .scroll td { height: 40px; padding: 0 8px; }
+  .scroll[data-source=""] td:nth-child(2) { white-space: normal; min-width: 115px; }
+  .pages button { width: 40px; height: 40px; }
+  .desk .record { min-height: 44px; }
 }

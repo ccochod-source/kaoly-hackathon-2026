@@ -326,7 +326,7 @@ export default function Mobile(p: Props) {
             {x.id !== j.id || page ? " · " + x.stage : ""}
           </small>
         </div>
-        {!page && x.id === j.id && <strong>{x.stage}</strong>}
+        {!page && x.id === j.id && <strong data-stage={x.stage}>{x.stage}</strong>}
         <ChevronRight size={17} />
       </button>
     ));
@@ -590,7 +590,7 @@ export default function Mobile(p: Props) {
           <>
             <div className={s.title}>
               <h2>{j.name}</h2>
-              <strong>{j.stage}</strong>
+              <strong data-stage={j.stage}>{j.stage}</strong>
             </div>
             <p>
               <MapPin size={16} />

@@ -1,88 +1,133 @@
+/* Trésorerie / Résultats — page blanche 22 OS : encre seule, gris, lignes de 1 px.
+   Les règles d'éléments sont limitées à .grid pour ne pas déborder sur LiveDirector (monté dans .root). */
 .root {
   container-type: inline-size;
-  background: white;
-  color: #20242b;
-  font: 400 16px/1.5 system-ui, sans-serif;
+  background: var(--fond);
+  color: var(--encre);
+  font: 400 var(--t-base)/1.5 var(--police);
   font-variant-numeric: tabular-nums;
-  padding: clamp(16px, 3vw, 44px);
+  padding: clamp(16px, 2.5vw, 28px);
   overflow-wrap: anywhere;
 }
 .kicker {
-  color: #185cf6;
-  font-size: 12px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: .09em;
+  color: var(--discret);
+  font-size: var(--t-rubrique);
+  font-weight: 400;
 }
 .root h2 {
-  margin: 10px 0 32px;
-  font-size: clamp(28px, 4.4cqi, 52px);
-  font-weight: 550;
-  letter-spacing: -.045em;
-  line-height: 1.1;
+  margin: 2px 0 20px;
+  font-size: var(--t-titre-page);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.35;
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 6cqi, 88px);
+  gap: clamp(20px, 5cqi, 56px);
 }
 .grid article {
-  border-top: 1px solid #dce1e8;
-  padding-top: 22px;
+  border-top: 1px solid var(--ligne);
+  padding-top: 16px;
   min-width: 0;
 }
-.root h3 {
-  font-size: 19px;
+.grid h3 {
+  font-size: var(--t-base);
   font-weight: 600;
-  letter-spacing: -.025em;
+  letter-spacing: 0;
+  line-height: 1.5;
   margin: 0;
 }
-.root p, .root ol, .root small {
-  color: #555f6e;
-  font-size: 14px;
-  line-height: 1.6;
+.grid h3 + * { margin-top: 4px }
+.grid p, .grid ol, .grid small {
+  color: var(--discret);
+  font-size: var(--t-titre-panneau);
+  line-height: 1.55;
 }
-.root ol { padding-left: 22px }
-.root li { margin-bottom: 10px; padding-left: 5px }
-.root li::marker { color: #185cf6 }
+.grid p { margin: 8px 0 }
+.grid small { display: block }
+.grid ol { padding-left: 20px; margin: 8px 0 0 }
+.grid li { margin-bottom: 6px; padding-left: 4px }
+.grid li::marker { color: var(--discret); font-variant-numeric: tabular-nums }
+.grid strong { font-weight: 600 }
 .row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 12px;
+  font-size: var(--t-titre-panneau);
+  color: var(--encre-2);
 }
+.row strong { color: var(--encre); font-weight: 600 }
+.row h3 { color: var(--encre) }
+/* Indicateurs : un peu plus grands, sans être énormes. */
 .amount {
-  font-size: clamp(26px, 4cqi, 46px);
-  letter-spacing: -.05em;
-  font-weight: 550;
-  line-height: 1.2;
-  margin: 10px 0;
+  font-size:30px;
+  letter-spacing: -.01em;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 8px 0;
+  color: var(--encre);
 }
-.metric { margin: 30px 0 }
-.bar { display: block; width: 100%; height: 12px; margin: 12px 0; border-radius: 3px }
-.control { display: block; margin-top: 22px; font-size: 15px }
-.control strong, .outcome .amount { color: #185cf6 }
+.metric { margin: 18px 0 }
+.bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 8px 0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+/* Les couleurs sont posées en attributs dans le SVG : le CSS les remplace par l'encre et les gris. */
+.bar rect:first-child { fill: var(--bulle) }
+.bar rect[fill="#185cf6"] { fill: var(--encre) }
+.bar rect[fill="#414954"] { fill: var(--pale) }
+.bar path { stroke: var(--fond) }
+.control {
+  display: block;
+  margin-top: 16px;
+  font-size: var(--t-titre-panneau);
+  color: var(--encre-2);
+}
+.control strong, .outcome .amount { color: var(--encre) }
 .control input {
   display: block;
   width: 100%;
   margin: 4px 0;
-  height: 32px;
-  accent-color: #185cf6;
+  height: 24px;
+  accent-color: var(--encre);
   cursor: pointer;
 }
-.outcome { border-top: 1px solid #dce1e8; padding-top: 22px; margin-top: 20px }
-.root button {
-  border: 0;
-  background: white;
-  color: #185cf6;
-  font: inherit;
-  font-size: 14px;
-  padding: 8px 0;
-  cursor: pointer;
+.control input:disabled { opacity: .5; cursor: default }
+.outcome {
+  border-top: 1px solid var(--ligne);
+  padding-top: 14px;
+  margin-top: 16px;
+  font-size: var(--t-titre-panneau);
+  color: var(--encre-2);
 }
-.root button:hover { text-decoration: underline }
-.root :focus-visible { outline: 2px solid #185cf6; outline-offset: 3px }
+/* Réinitialiser : bouton secondaire. */
+.row > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--h-bouton);
+  padding: 0 10px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-bouton);
+  background: var(--fond);
+  color: var(--encre);
+  font: 500 var(--t-bouton)/1 var(--police);
+  cursor: pointer;
+  transition: background-color var(--d-survol) var(--courbe);
+}
+.row > button:hover { background: var(--survol) }
+.row > button:focus-visible, .control input:focus-visible { outline: 2px solid var(--encre); outline-offset: 1px }
 @container (max-width: 740px) {
   .grid { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 600px) {
+  .row > button { min-height: 44px; padding: 0 12px; font-size:16px }
+  .control input { height: 36px }
+  .amount { font-size:27.5px }
 }

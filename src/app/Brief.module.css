@@ -1,115 +1,205 @@
+/* Préparer la tournée — carte repliable 22 OS en tête du Planning.
+   Toujours claire : le rôle Collaborateur garde la page blanche (data-dark ignoré). */
 .panel {
-  --ink: #1d1d1f;
-  --paper: #fff;
-  --subtle: #60636a;
-  --accent: #065fc7;
-  --wash: #f3f5f8;
-  --edge: #e4e6ea;
-  --alert: #994407;
-  background: var(--paper);
-  color: var(--ink);
+  box-sizing: border-box;
+  background: var(--fond);
+  color: var(--encre);
   color-scheme: light;
-  border: 1px solid var(--edge);
-  border-radius: 16px;
-  margin-bottom: 12px;
-  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-carte);
+  box-shadow: var(--ombre-carte);
+  /* Aligné sur la marge de la page Planning, au lieu de coller à la barre et à l'en-tête. */
+  margin: 16px clamp(16px, 2vw, 24px) 4px;
+  font: 400 var(--t-base)/1.5 var(--police);
   overflow-wrap: anywhere;
   min-width: 0;
   grid-column: 1 / -1;
   flex: none;
   container-type: inline-size;
 }
-.panel[data-dark="true"] {
-  color-scheme: dark;
-  --ink: #fafafa;
-  --paper: #19191b;
-  --subtle: #b6b7be;
-  --accent: #87c1ff;
-  --wash: #27272b;
-  --edge: #39393d;
-  --alert: #ffc184;
-}
 .panel summary, .row, .panel strong, .checks label {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 .panel summary {
   list-style: none;
   cursor: pointer;
-  padding: 14px 16px;
-  font-size: 15px;
-  font-weight: 600;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 7px 12px;
+  border-radius: var(--r-carte);
+  font-size: var(--t-base);
+  font-weight: 500;
+  transition: background-color var(--d-survol) var(--courbe);
 }
+.panel summary:hover { background: var(--survol) }
+.panel[open] summary { border-radius: var(--r-carte) var(--r-carte) 0 0 }
 .panel summary::-webkit-details-marker { display: none }
-.panel svg { flex: none; color: var(--accent) }
-.panel summary svg:last-child { margin-left: auto }
+.panel svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+  color: var(--encre-3);
+}
+.panel summary svg:last-child {
+  margin-left: auto;
+  color: var(--pale);
+  transition: transform var(--d-survol) var(--courbe);
+}
 .panel[open] summary svg:last-child { transform: rotate(180deg) }
 .panel small {
   display: block;
-  font-size: 13px;
+  font-size:13px;
   font-weight: 400;
-  color: var(--subtle);
+  color: var(--discret);
 }
+.panel summary small { font-variant-numeric: tabular-nums }
+.panel p { margin: 0; font-size: var(--t-titre-panneau); color: var(--encre-2) }
+.panel strong { font-size: var(--t-titre-panneau); font-weight: 600 }
 .block, .checks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 9px;
-  padding: 14px 16px;
-  border-top: 1px solid var(--edge);
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--ligne);
+  animation: os-message var(--d-message) var(--courbe) both;
 }
-.row { flex-wrap: wrap; gap: 6px }
+.row { flex-wrap: wrap; gap: 6px; font-size: var(--t-titre-panneau); color: var(--encre-2); font-variant-numeric: tabular-nums }
+.row label { font-weight: 500 }
+/* Priorité : badge pilule bordé. */
+.row > b {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--ligne);
+  border-radius: var(--r-pilule);
+  font-size:13px;
+  font-weight: 500;
+  color: var(--encre-2);
+  white-space: nowrap;
+}
+
+/* Boutons secondaires (dates, dossiers) ; sélection = fond actif. */
 .panel button, .panel input, .panel textarea {
   box-sizing: border-box;
   max-width: 100%;
   min-width: 0;
   font: inherit;
   color: inherit;
-  background: var(--wash);
-  border: 1px solid transparent;
-  border-radius: 10px;
-  padding: 7px 10px;
 }
 .panel button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--h-bouton);
+  padding: 4px 10px;
+  background: var(--fond);
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-bouton);
+  font-size: var(--t-bouton);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--encre);
   cursor: pointer;
-  color: var(--accent);
   text-align: left;
   white-space: normal;
-  min-height: 44px;
+  overflow-wrap: anywhere;
+  transition: background-color var(--d-survol) var(--courbe);
 }
-.panel button:hover, .panel button[aria-pressed="true"] { border-color: currentColor }
-.panel button:disabled { opacity: .46; cursor: default }
-.checks label { cursor: pointer; min-height: 44px }
+.panel button:hover:enabled { background: var(--survol) }
+.panel button[aria-pressed="true"], .panel button[aria-current="true"] {
+  background: var(--actif);
+  border-color: var(--actif);
+  color: var(--encre);
+}
+.panel button:disabled { opacity: .5; cursor: default }
+.panel input, .panel textarea {
+  min-height: 30px;
+  padding: 5px 10px;
+  background: var(--fond);
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-champ);
+  font-size: var(--t-base);
+  color: var(--encre);
+  outline: none;
+  transition: border-color var(--d-survol) var(--courbe);
+}
+.panel input:hover, .panel textarea:hover { border-color: var(--trait) }
+.panel input:focus-visible, .panel textarea:focus-visible { border-color: var(--encre-3) }
+.panel textarea::placeholder { color: var(--discret) }
+.checks label {
+  cursor: pointer;
+  min-height: var(--h-ligne-liste);
+  font-size: var(--t-titre-panneau);
+  color: var(--encre-2);
+}
 .checks input[type="checkbox"] {
   appearance: auto;
   flex: none;
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--encre);
   margin: 0;
 }
-.panel textarea { resize: vertical; width: 100%; min-height: 68px }
+.panel textarea { resize: vertical; width: 100%; min-height: 64px; padding: 7px 10px }
 .sites { max-height: 50svh; overflow-y: auto }
-.visit { padding: 8px 10px; border-left: 2px solid var(--edge) }
-.visit[aria-current="true"] { border-color: var(--accent) }
-.visit small { margin: 5px 0 }
-.warning { color: var(--alert); font-weight: 600 }
+.visit {
+  display: grid;
+  gap: 4px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--ligne);
+  font-size: var(--t-titre-panneau);
+  color: var(--encre-2);
+}
+.visit[aria-current="true"] { border-color: var(--encre) }
+.visit small { margin: 0 }
+/* Problème à corriger : point jaune « attend », texte lisible. */
+.warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 9px;
+  border: 1px solid var(--attention-bord);
+  border-radius: var(--r-menu);
+  background: var(--attention-fond);
+  color: var(--encre-2);
+  font-size:13px;
+  font-weight: 500;
+}
+.warning::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--attention);
+}
 @container (min-width: 690px) {
   .checks { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .checks strong, .checks textarea, .checks small { grid-column: 1 / -1 }
 }
 @container (max-width: 480px) {
-  .panel textarea, .panel input { font-size: 16px }
+  .panel textarea, .panel input { font-size:18.5px }
   .block, .checks { padding: 12px }
+  .panel button, .panel input[type="date"], .checks label { min-height: 44px }
 }
-.panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.panel summary:focus-visible, .sites:focus-visible { outline-offset: -3px }
-.panel button[aria-current="true"] { border-color: currentColor }
-.checks .note { grid-column: 1 / -1; min-height: auto; cursor: text }
-.panel input[type="date"] { min-height: 44px }
-.panel button { overflow-wrap: anywhere }
+.panel :focus-visible { outline: 2px solid var(--encre); outline-offset: 1px }
+.panel summary:focus-visible, .sites:focus-visible { outline-offset: -2px }
+.checks .note { grid-column: 1 / -1; min-height: auto; cursor: text; font-weight: 500 }
+.panel input[type="date"] { min-height: 30px; font-variant-numeric: tabular-nums }
+@media (max-width: 600px) {
+  .panel summary { min-height: 52px }
+  .panel button, .panel input[type="date"], .checks label { min-height: 44px }
+  .panel textarea, .panel input { font-size:18.5px }
+}
 @container (max-width: 360px) {
-  .panel summary { padding: 12px }
+  .panel summary { padding: 8px 12px }
   .panel input[type="date"], .visit button { width: 100% }
-  .visit { padding: 8px }
+  .visit { padding: 6px 8px }
 }

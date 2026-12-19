@@ -1,131 +1,219 @@
-* { box-sizing:border-box }
-body { margin:0; color:#23272c; background:#f5f5f3; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color-scheme:light }
-button { font:inherit }
-.bo-shell { --dock:calc(78px + env(safe-area-inset-bottom)); padding-bottom:var(--dock) }
-.bo-nav,.bo-home { --blue:#0965ed; -webkit-font-smoothing:antialiased }
-.bo-nav button,.bo-home button { border:0; background:none; color:inherit; cursor:pointer }
-.bo-nav { position:fixed; inset:auto 0 0; z-index:100; background:white; border-top:1px solid #dedfdf; display:flex; justify-content:center; height:var(--dock); padding-bottom:env(safe-area-inset-bottom) }
-.bo-nav button { width:min(16vw,180px); display:grid; place-content:center; justify-items:center; gap:6px; font-size:12px; font-weight:550; color:#61656b; position:relative }
-.bo-nav button[aria-current],.bo-nav button:hover { color:var(--blue) }
-.bo-nav button[aria-current]:before { content:""; position:absolute; top:0; width:40px; height:3px; background:currentColor; border-radius:0 0 4px 4px }
-.bo-home { display:grid; grid-template-columns:max(440px,40%) 1fr; min-height:calc(100svh - var(--dock)); background:#f4f3f0 }
-.bo-panel { padding:clamp(26px,4vh,56px) clamp(26px,3vw,70px) 46px }
-.bo-logo,.bo-caption,.bo-home summary { display:flex; align-items:center }
-.bo-logo { font-size:17px; font-weight:700; letter-spacing:.19em; gap:10px }
-.bo-logo svg { color:var(--blue) }
-.bo-logo span { color:#767a80; font-weight:400; letter-spacing:.04em }
-.bo-home header { margin:clamp(48px,10vh,144px) 0 clamp(34px,6vh,90px) }
-.bo-home small { color:#626970; font-size:13px; font-weight:500 }
-.bo-home h1 { font-weight:500; font-size:clamp(40px,3.8vw,78px); letter-spacing:-.055em; margin:10px 0 0 }
-.bo-caption { justify-content:space-between; margin-bottom:15px }
-.bo-caption span { font-size:12px; color:#686d73 }
-.bo-home details { background:white; border-bottom:1px solid #eeefef }
-.bo-home details:first-of-type { border-radius:18px 18px 0 0 }
-.bo-home details:last-of-type { border-radius:0 0 18px 18px }
-.bo-home summary { padding:16px 5%; min-height:clamp(68px,8.5vh,100px); gap:14px; font-size:clamp(14px,1.06vw,18px); cursor:pointer; list-style:none; line-height:1.35 }
-.bo-home summary::-webkit-details-marker { display:none }
-.bo-home summary svg { flex:none; color:#636971 }
-.bo-home summary b { margin-left:auto; white-space:nowrap; font-weight:600 }
-.bo-home summary i { width:8px; height:8px; flex:none; border:solid #969da5; border-width:1.5px 1.5px 0 0; transform:rotate(45deg) }
-.bo-home details[open] i { transform:rotate(135deg) }
-.bo-home summary:hover,.bo-home details[open] summary,.bo-home details[open] svg { color:var(--blue) }
-.bo-home details p { margin:0; padding:0 6% 22px calc(5% + 37px); font-size:14px; color:#535d69; line-height:1.55 }
-.bo-map { position:relative; overflow:hidden; background:#dce8eb; isolation:isolate }
-.bo-tiles,.bo-pin { position:absolute; top:50%; left:50% }
-.bo-tiles { filter:saturate(.42) brightness(1.03) }
-.bo-tiles img { position:absolute; max-width:none }
-.bo-pin { transform:translate(-50%,-50%); background:var(--blue); border:4px solid white; width:27px; height:27px; border-radius:50%; box-shadow:0 2px 10px #103f7a55,0 0 0 14px #006bff24 }
-.bo-france { position:absolute; inset:16% 0 0; width:100%; height:60% }
-.bo-switch,.bo-summary,.bo-zoom { position:absolute; background:white; box-shadow:0 4px 22px #26364519,0 1px 4px #26364512; border-radius:16px }
-.bo-switch { top:26px; left:50%; transform:translateX(-50%); display:flex; padding:4px; border-radius:30px }
-.bo-switch button { width:102px; height:40px; border-radius:26px; font-size:14px; font-weight:550 }
-.bo-switch [aria-pressed=true] { background:var(--blue); color:white }
-.bo-zoom { right:22px; top:43%; display:grid; font-size:24px }
-.bo-zoom button { width:46px; height:46px }
-.bo-zoom button:hover { color:var(--blue) }
-.bo-zoom button:disabled { opacity:.35 }
-.bo-summary { bottom:34px; left:4%; padding:21px 25px; font-size:13px; color:#59616a }
-.bo-summary strong { display:block; font-size:29px; font-weight:550; color:#20252a; margin:7px 0; letter-spacing:-.04em }
-.bo-credit { position:absolute; bottom:0; right:0; background:#fffffff2; padding:3px 6px; font-size:12px }
-.bo-credit a { color:#32475d }
-@media(max-width:850px){
-  .bo-home { display:block }
-  .bo-panel { padding:24px 5% }
-  .bo-home header { margin:36px 0 30px }
-  .bo-home summary { min-height:62px; gap:10px; padding:14px }
-  .bo-home summary svg { width:20px }
-  .bo-caption span { font-size:11px }
-  .bo-map { height:480px }
-  .bo-switch { top:16px }
-  .bo-summary { padding:16px; font-size:12px; right:4%; bottom:26px }
-  .bo-summary strong { font-size:24px }
-  .bo-zoom { right:12px; top:36% }
-  .bo-nav button { width:25%; font-size:11px }
-  .bo-shell { --dock:calc(68px + env(safe-area-inset-bottom)) }
+/* Styles globaux restants, au format 22 OS. La base (body, police, focus, mouvement réduit) est dans tokens.css. */
+* { box-sizing: border-box }
+button { font: inherit; cursor: pointer }
+
+/* ——— Chargement du planning ——— */
+.boot {
+  min-height: calc(100dvh / var(--z));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 24px;
+  background: var(--fond);
+  color: var(--discret);
+  font-size:14.5px;
+  text-align: center;
+}
+.boot::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pale);
+  animation: os-pulse 1.4s ease-in-out infinite;
 }
 
-.field,.director,.views{font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#191c21;--blue:#245ed7}
-.field{display:grid;grid-template-columns:clamp(360px,31vw,495px) 1fr;height:calc(100dvh - var(--dock));background:white}
-.field aside,.field section{overflow:auto;padding:32px}
-.field aside{border-right:1px solid #dddfe2}
-.field section{background:linear-gradient(165deg,#e1e5ea,#f7f8fa 46%,#fff 70%);padding:4vh 6vw}
-.line,.views{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.word{letter-spacing:.38em;font-size:16px}
-.field h1,.director h1,.field h2{font-weight:550;letter-spacing:-.05em;font-size:36px;margin:36px 0 18px}
-.field h2{margin:8px 0;font-size:clamp(29px,3vw,54px)}
-.field :is(select,input,textarea,button),.views button,.director button{font:inherit;border:none;border-radius:10px;background:#eff1f4;color:inherit;padding:12px;min-height:44px;cursor:pointer}
-.field select{max-width:100%;font-size:14px;font-weight:550;min-width:0}
-.field :is(input,textarea,label select){display:block;width:100%;margin:12px 0;cursor:auto}
-.field textarea{resize:vertical;height:60px}
-.field small,.field p,.field a,.director small{display:block;color:#575f69;font-size:14px;line-height:1.55}
-.field a{font-size:16px;text-underline-offset:4px}
-.route{margin:18px 0}
-.route button{display:flex;text-align:left;width:100%;padding:20px 14px;gap:18px;background:white;font-weight:550;line-height:1.4}
-.route small{margin-top:5px;font-weight:400}
-.route time{font-variant-numeric:tabular-nums}
-.route button:hover{background:#f6f7fa}
-.route button[aria-pressed=true]{background:#edf3ff;box-shadow:inset 3px 0 #306cec;color:#154cb4}
-.field em{color:#984705;font-size:14px;font-style:normal;display:block;margin:6px 0}
-.hero,.actions{max-width:840px;margin:auto}
-.hero b{font-size:24px;letter-spacing:-.05em}
-.hero span{font-size:14px}
-.van{display:block;width:100%;height:clamp(145px,28vh,330px);margin:1vh auto}
-.spec{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:18px;padding:20px 0;border-block:1px solid #dfe3e7;margin:24px 0 16px}
-.spec small:first-child{margin-bottom:5px}
-.field form button{flex:1;min-height:52px;font-weight:550}
-.field button.go,.views button[aria-pressed=true]{background:#2863da;color:white}
-.field button:disabled{opacity:.55}
-.bo-nav{background:#17191c;--blue:white;border:none}
-.bo-nav button{color:#bfc3ca;width:min(25%,190px)}
-.views{justify-content:center;padding:18px;background:white}
-.director{padding:4vw;background:#f4f5f7;min-height:85vh}
-.director article{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:24px 0}
-.director details{background:white;border-radius:14px;padding:20px;line-height:1.45}
-.director summary{cursor:pointer;list-style:none;color:#526071;font-size:14px}
-.director strong{display:block;font-size:clamp(24px,2.1vw,38px);letter-spacing:-.04em;color:#151921;margin:12px 0}
-.director .bo-map{height:420px;border-radius:18px}
-@media(max-width:800px){
-.field{display:block;height:auto}
-.field aside,.field section{padding:16px;overflow:visible}
-.field h1{font-size:26px;margin:12px 0}
-.field aside>p,.field aside>small{display:none}
-.route{display:flex;overflow:auto;scroll-snap-type:x mandatory;margin:12px 0 0;gap:6px}
-.route button{flex:none;width:86%;padding:12px;scroll-snap-align:start;font-size:14px;gap:10px}
-.van{height:118px}
-.spec{font-size:15px;margin:15px 0;padding:12px 0}
-.field form button,.views button{font-size:14px}
-.field form .line{position:sticky;bottom:var(--dock);background:white;padding-block:6px}
+/* ——— Bandeau de démonstration ——— */
+.demoNotice {
+  padding: 5px 16px;
+  font-size:13px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--encre-2);
+  background: var(--attention-fond);
+  border-bottom: 1px solid var(--attention-bord);
 }
-body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-button{cursor:pointer}
-.brerror{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:5000;background:#962b2b;color:white;padding:16px;border:0;border-radius:12px}
-.mapoptions{position:absolute;top:16px;left:16px;background:white;padding:5px;border-radius:14px;max-width:75%}
-.mapoptions button,.phone button{border:0;border-radius:10px;background:white;color:#212328;padding:10px}
-.mapoptions button[aria-pressed=true],.phone form button{background:#06f;color:white}
-.phone{padding:24px}
-.phone form{margin:24px auto;max-width:580px;display:grid;gap:18px}
-.phone input,.phone select{display:block;width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid #bbb;font:inherit;background:white;color:#17181b}
-.br-day .leaflet-tile-pane{filter:saturate(.51) brightness(1.05) contrast(.93)}
-.br-night .leaflet-tile-pane{filter:invert(1) hue-rotate(174deg) saturate(.62) brightness(1.3) contrast(.85)}
-.routeLink{display:flex;align-items:center;justify-content:center;gap:8px;background:#edf4ff;color:#005ed9;font:inherit;border:none;border-radius:14px;padding:14px;width:100%}
-.demoNotice{font-size:12px;line-height:24px;padding:2px 18px;text-align:center;background:#eaf2ff;color:#184d88}
+
+/* ——— Toast d'erreur : en haut, centré ——— */
+.brerror {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 5000;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--r-menu);
+  background: var(--encre);
+  color: #fff;
+  font-size: var(--t-bouton);
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: var(--ombre-menu);
+  animation: os-menu var(--d-menu) var(--courbe) both;
+}
+.brerror:hover { background: var(--encre-survol) }
+
+/* ——— Lien « Préparer le trajet » (Desk, Mobile) : bouton secondaire ——— */
+.routeLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--fond);
+  color: var(--encre);
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-bouton);
+  font: inherit;
+  font-size: var(--t-bouton);
+  font-weight: 500;
+  transition: background-color var(--d-survol) var(--courbe);
+}
+.routeLink:hover { background: var(--survol) }
+.routeLink svg { width: 15px; height: 15px; stroke-width: 1.7; color: var(--encre-3); flex: none }
+@media (max-width: 760px), (pointer: coarse) {
+  .routeLink { min-height: 44px; font-size:16px }
+}
+
+/* ——— Appels : saisie d'un nouvel appel ——— */
+.phone { padding: 24px 16px 56px; color: var(--encre) }
+.phone > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  height: var(--h-bouton);
+  margin: 4px 0 0 max(0px, calc((100% - 580px) / 2));
+  padding: 0 10px;
+  background: var(--fond);
+  color: var(--encre);
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-bouton);
+  font-size: var(--t-bouton);
+  font-weight: 500;
+  transition: background-color var(--d-survol) var(--courbe);
+}
+.phone > button:hover { background: var(--survol) }
+.phone > form {
+  display: grid;
+  gap: 14px;
+  max-width: 580px;
+  margin: 28px auto 0;
+}
+.phone > form h1 { margin: 0; font-size: var(--t-titre-page); font-weight: 600; line-height: 1.3; letter-spacing: -.01em }
+.phone > form p { margin: -10px 0 2px; font-size:14.5px; color: var(--discret) }
+.phone > form label { display: grid; gap: 6px; font-size:14.5px; font-weight: 500; color: var(--encre-2) }
+.phone > form :is(input, select) {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  background: var(--fond);
+  color: var(--encre);
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-champ);
+  font: inherit;
+  font-size: var(--t-base);
+  font-weight: 400;
+  outline: none;
+  transition: border-color var(--d-survol) var(--courbe);
+}
+.phone > form select {
+  appearance: none;
+  padding-right: 32px;
+  background: var(--fond) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
+  cursor: pointer;
+}
+.phone > form :is(input, select):hover { border-color: var(--trait) }
+.phone > form :is(input, select):focus { border-color: var(--encre-3) }
+.phone > form > button {
+  justify-self: start;
+  height: var(--h-bouton);
+  margin-top: 4px;
+  padding: 0 10px;
+  background: var(--encre);
+  color: #fff;
+  border: 0;
+  border-radius: var(--r-bouton);
+  font-size: var(--t-bouton);
+  font-weight: 500;
+  transition: background-color var(--d-survol) var(--courbe);
+}
+.phone > form > button:hover { background: var(--encre-survol) }
+.phone > form > button:disabled { opacity: .5; cursor: default }
+@media (max-width: 760px) {
+  .phone { padding: 16px 16px 40px }
+  .phone > button, .phone > form > button { height: 44px; padding: 0 14px; font-size:16px }
+  .phone > form > button { justify-self: stretch }
+  .phone > form :is(input, select) { height: 44px; font-size:18.5px }
+}
+
+/* ——— Ancienne vue terrain (Terrain.tsx) ——— */
+.field { display: grid; grid-template-columns: clamp(340px, 31vw, 460px) 1fr; min-height: calc(100dvh / var(--z)); background: var(--fond); color: var(--encre) }
+.field aside, .field section { overflow: auto; padding: 24px }
+.field aside { border-right: 1px solid var(--ligne); background: var(--fond) }
+.field section { background: var(--fond-toile); padding: 4vh 5vw }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.word { font-size:15.5px; font-weight: 600; letter-spacing: -.01em }
+.field h1, .field h2 { margin: 20px 0 12px; font-size: var(--t-titre-page); font-weight: 600; letter-spacing: -.01em; line-height: 1.3 }
+.field h2 { margin: 6px 0; font-size:25.5px }
+.field :is(select, input, textarea, button) {
+  font: inherit;
+  font-size: var(--t-base);
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-champ);
+  background: var(--fond);
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+.field :is(select, input, textarea):focus { border-color: var(--encre-3) }
+.field button { border-radius: var(--r-bouton); font-size: var(--t-bouton); font-weight: 500 }
+.field button:hover { background: var(--survol) }
+.field select { max-width: 100%; min-width: 0; font-weight: 500 }
+.field :is(input, textarea, label select) { display: block; width: 100%; margin: 10px 0; cursor: auto }
+.field textarea { resize: vertical; height: 60px }
+.field small, .field p, .field a { display: block; color: var(--discret); font-size:14.5px; line-height: 1.5 }
+.field a { color: var(--encre); text-underline-offset: 3px }
+.route { margin: 14px 0 }
+.route button { display: flex; width: 100%; gap: 12px; padding: 8px 10px; text-align: left; border: 0; border-radius: var(--r-bouton); background: transparent; font-weight: 500; line-height: 1.4 }
+.route small { margin-top: 2px; font-weight: 400 }
+.route time { font-variant-numeric: tabular-nums; color: var(--discret) }
+.route button:hover { background: var(--survol) }
+.route button[aria-pressed=true] { background: var(--actif); color: var(--encre) }
+.field em { display: block; margin: 6px 0; font-size:14.5px; font-style: normal; color: var(--encre-2) }
+.hero, .actions { max-width: 840px; margin: auto }
+.hero b { font-size:23px; font-weight: 600; letter-spacing: -.01em }
+.hero span { font-size:14.5px; color: var(--discret) }
+.van { display: block; width: 100%; height: clamp(140px, 26vh, 300px); margin: 1vh auto }
+.spec { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 14px 0; margin: 20px 0 14px; font-size:16px; border-block: 1px solid var(--ligne) }
+.spec small:first-child { margin-bottom: 4px }
+.field form button { flex: 1; min-height: var(--h-bouton) }
+.field button.go { background: var(--encre); border-color: var(--encre); color: #fff }
+.field button.go:hover { background: var(--encre-survol) }
+.field button:disabled { opacity: .5 }
+@media (max-width: 800px) {
+  .field { display: block; min-height: 0 }
+  .field aside, .field section { padding: 16px; overflow: visible }
+  .field aside > p, .field aside > small { display: none }
+  .field :is(select, input, textarea) { font-size:18.5px; min-height: 44px }
+  .field button { min-height: 44px; font-size:16px }
+  .route { display: flex; gap: 6px; margin: 12px 0 0; overflow: auto; scroll-snap-type: x mandatory }
+  .route button { flex: none; width: 86%; scroll-snap-align: start }
+  .van { height: 118px }
+  .spec { font-size:15px; margin: 14px 0; padding: 12px 0 }
+  .field form .line { position: sticky; bottom: 0; padding-block: 6px; background: var(--fond) }
+}

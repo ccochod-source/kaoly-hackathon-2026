@@ -124,7 +124,7 @@ export default function Shell(p: Props & { children: React.ReactNode }) {
           onClick={() => { if (mobile) setExpanded(false); setPanel(panel === "alerts" ? null : "alerts"); }}>
           <Bell />{alerts.length > 0 && <i />}
         </button>
-        {panel && <section className={s.pop}>
+        {panel && <section className={`${s.pop} os-menu`}>
           <div>
             <strong>{panel === "search" ? "Interventions" : "Prioritaires ou en attente"} · {results.length}</strong>
             <button title="Fermer" aria-label="Fermer" onClick={() => setPanel(null)}><X size={18}/></button>

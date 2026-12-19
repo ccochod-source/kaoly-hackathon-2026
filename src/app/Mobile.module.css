@@ -1,30 +1,54 @@
+/* Vue mobile (Technicien, Client) — design 22 OS, version tactile.
+   Page blanche, Inter, encre comme seul accent, lignes de 1 px.
+   Exception tactile assumée : texte 14 px / 22 px, cibles de 40 à 44 px. */
+
+@keyframes monte { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+@keyframes descend { from { opacity: 0; transform: translateY(-3px) } to { opacity: 1; transform: none } }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+
+/* ——— Cadre ——— */
 .phone {
-  --blue: #0055ed;
-  --light: #eaf2ff;
-  --line: #e7e8eb;
   position: fixed;
   inset: 0;
   margin: auto;
+  box-sizing: border-box;
   width: min(100%, 460px);
-  height: 100dvh;
-  background: white;
-  color: #090c12;
+  height: calc(100dvh / var(--z));
+  background: var(--fond);
+  color: var(--encre);
   color-scheme: light;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 12px 60px #13213414;
-  font:
-    16px/1.3 -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Arial,
-    sans-serif;
-  letter-spacing: -0.025em;
+  font:400 16px/22px var(--police);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: anywhere;
   isolation: isolate;
+}
+/* Sur grand écran : colonne centrée, bordée de lignes, sur une page blanche */
+@media (min-width: 461px) {
+  .phone {
+    border-inline: 1px solid var(--ligne);
+    box-shadow: 0 0 0 100vmax var(--fond);
+  }
 }
 .phone * {
   box-sizing: border-box;
 }
+.phone :is(button, input, textarea, details, div, label, a) {
+  min-width: 0;
+}
+.phone svg {
+  flex: none;
+  stroke-width: 1.7;
+}
+.phone :focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 1px;
+}
+
+/* ——— Boutons : base commune ——— */
 .phone button,
 .phone summary,
 .tools label {
@@ -40,14 +64,18 @@
   font: inherit;
   letter-spacing: inherit;
   min-height: 44px;
+  transition:
+    background-color var(--d-survol) var(--courbe),
+    border-color var(--d-survol) var(--courbe),
+    color var(--d-survol) var(--courbe),
+    transform var(--d-survol) var(--courbe);
 }
 .phone button:disabled {
   opacity: 0.5;
+  cursor: default;
 }
-.phone svg {
-  flex: none;
-  stroke-width: 1.75;
-}
+
+/* ——— En-tête ——— */
 .phone header,
 .phone nav,
 .title,
@@ -61,71 +89,133 @@
   gap: 10px;
 }
 .phone header {
-  padding: calc(10px + env(safe-area-inset-top)) 17px 10px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 700;
+  min-height: calc(52px + env(safe-area-inset-top));
+  padding: calc(6px + env(safe-area-inset-top)) 12px 6px 16px;
+  border-bottom: 1px solid var(--ligne);
+  background: var(--fond);
+  font-weight: 500;
   position: relative;
   z-index: 5;
 }
 .logo {
-  font-size: clamp(17px, 5vw, 22px);
-  font-weight: 200;
-  letter-spacing: -1px;
+  font-size:16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .logo b {
-  font-weight: 1000;
+  font-weight: 600;
 }
-.phone .role {
-  border: 1px solid #dedfe3;
-  border-radius: 30px;
-  padding: 0 12px;
+/* Bouton retour (sous-page) */
+.phone header > button:first-child:not(.role) {
+  margin-left: -10px;
+  padding: 0 10px 0 4px;
+  gap: 2px;
   min-height: 40px;
-  box-shadow: 0 2px 4px #0001;
-  font-size: 15px;
+  border-radius: var(--r-champ);
+  font-size:17.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.phone header > button:first-child:not(.role) svg {
+  width: 20px;
+  height: 20px;
+  color: var(--encre-3);
+}
+/* Choix du rôle */
+.phone .role {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 10px;
+  gap: 6px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-menu);
+  background: var(--fond);
+  font-size:16px;
+  font-weight: 500;
+}
+.phone .role svg {
+  width: 16px;
+  height: 16px;
+  color: var(--encre-3);
+}
+.phone .role[aria-expanded="true"] {
+  background: var(--actif);
+  border-color: transparent;
 }
 .phone .overlay {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
+  background: transparent;
+  cursor: default;
 }
 .menu {
   position: absolute;
-  right: 13px;
-  top: calc(100% - 5px);
-  width: 194px;
-  border: 1px solid var(--line);
-  background: white;
-  box-shadow: 0 6px 24px #0002;
-  border-radius: 15px;
-  padding: 6px 0;
+  right: 12px;
+  top: calc(100% - 4px);
+  width: 200px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100dvh / var(--z) - 100% - 8px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-menu);
+  background: var(--fond);
+  box-shadow: var(--ombre-menu);
+  transform-origin: top right;
+  animation: descend var(--d-menu) var(--courbe) both;
 }
 .menu button {
   width: 100%;
   justify-content: flex-start;
-  padding: 0 16px;
-  gap: 14px;
-  font-weight: 450;
-  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  gap: 10px;
+  border-radius: var(--r-bouton);
+  color: var(--encre-2);
+  font-weight: 400;
+}
+.menu svg {
+  width: 16px;
+  height: 16px;
+  color: var(--encre-3);
 }
 .menu button[aria-current] {
-  background: var(--light);
-  font-weight: bold;
-}
-.menu button[aria-current] svg,
-.phone nav button[aria-current] {
-  color: var(--blue);
+  background: var(--actif);
+  color: var(--encre);
+  font-weight: 500;
 }
 .menu svg + svg {
   margin-left: auto;
+  color: var(--encre);
 }
+
+/* ——— Message d'état (toast dans le flux) ——— */
+.notice {
+  margin: 8px 16px 0;
+  padding: 10px 14px;
+  border-radius: var(--r-menu);
+  background: var(--encre);
+  color: #fff;
+  font-size:15px;
+  line-height: 19px;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: var(--ombre-menu);
+  animation: monte var(--d-message) var(--courbe) both;
+}
+
+/* ——— Contenu ——— */
 .phone main {
   min-height: 0;
   flex: 1;
   overflow: auto;
-  padding: 20px 16px 30px;
+  padding: 20px 16px 32px;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
+  animation: monte var(--d-message) var(--courbe) both;
 }
 .phone h1,
 .phone h2,
@@ -133,170 +223,397 @@
   margin: 0;
 }
 .phone h1 {
-  font-size: clamp(30px, 8.5vw, 37px);
-  letter-spacing: -0.045em;
-  font-weight: 800;
+  font-size:20.5px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .phone h2 {
-  font-size: 21px;
-  letter-spacing: -0.04em;
+  font-size:17.5px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
+/* Titre de page (Historique, Stock, Profil, Mission, Nouvelle demande) */
+.phone main > h2:first-child,
+.phone form > h2,
 .title h2 {
-  font-size: 26px;
+  font-size:20.5px;
+  line-height: 26px;
+}
+.phone main > h1 + p,
+.phone main > h2:first-child + p {
+  margin-top: 2px;
 }
 .phone p,
 .phone small {
-  color: #535866;
+  color: var(--discret);
   font-weight: 400;
 }
 .phone p {
+  font-size:16px;
+}
+.phone main > p {
   display: flex;
-  gap: 5px;
+  gap: 6px;
   align-items: center;
-  margin: 4px 0 19px;
-  font-size: 17px;
+  margin: 0 0 16px;
+}
+.phone main > p svg {
+  width: 16px;
+  height: 16px;
+  color: var(--discret);
+}
+.phone main > p a {
+  color: var(--encre);
+  text-decoration: underline;
+  text-decoration-color: var(--trait);
+  text-underline-offset: 3px;
 }
 .phone small {
   display: block;
-  font-size: 14px;
-  letter-spacing: -0.015em;
+  font-size:15px;
+  line-height: 19px;
   white-space: pre-line;
 }
-.map {
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px;
-  isolation: isolate;
-  background: #f4f6f7;
+.phone b {
+  font-weight: 600;
 }
+
+/* Lien « Préparer mon trajet » (classe globale) : bouton secondaire */
+.phone :global(.routeLink) {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  gap: 8px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-menu);
+  background: var(--fond);
+  color: var(--encre);
+  font-size:16px;
+  font-weight: 500;
+}
+.phone :global(.routeLink) svg {
+  width: 16px;
+  height: 16px;
+  color: var(--encre-3);
+}
+
+/* ——— Indicateurs du jour ——— */
 .stats {
-  margin: 14px 0 23px;
-  font-size: clamp(12px, 3.4vw, 14px);
+  align-items: stretch;
+  gap: 8px;
+  margin: 12px 0 24px;
 }
-.stats > div,
-.tools > * {
+.stats > div {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  background: #f8f8fa;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 14px 8px 13px 7%;
+  padding: 12px;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-menu);
+  background: var(--fond);
+  box-shadow: var(--ombre-carte);
+  color: var(--discret);
+  font-size:14.5px;
+  line-height: 17px;
+}
+.stats svg {
+  width: 16px;
+  height: 16px;
+  color: var(--discret);
+  margin-bottom: 8px;
 }
 .stats b {
-  font-size: 21px;
-  margin: 3px 0;
+  color: var(--encre);
+  font-size:25.5px;
+  line-height:32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
+
+/* ——— Lignes de liste (tournée, missions, historique, stock, profil) ——— */
 .phone .row {
   width: 100%;
-  padding: 11px 6px;
   min-height: 60px;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
+  padding: 10px 8px;
+  gap: 10px;
+  border-bottom: 1px solid var(--ligne);
+  font-size:16px;
   text-align: left;
   justify-content: flex-start;
+  border-radius: 0;
 }
 .phone h2 + .row {
-  margin-top: 13px;
+  margin-top: 8px;
 }
 .row div,
 .card summary div {
   flex: 1;
 }
-.row span,
-.timeline span {
-  border-radius: 50%;
+.row b {
+  display: block;
+  font-weight: 500;
+  color: var(--encre);
+}
+.row > svg:last-child {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--pale);
+}
+.row span {
   width: 24px;
   height: 24px;
   flex: none;
-  background: #eceef0;
   display: grid;
   place-items: center;
-  font-size: 13px;
-  font-weight: bold;
+  border-radius: 50%;
+  background: var(--actif);
+  color: var(--encre-2);
+  font-size:14px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.row[aria-current] {
-  background: var(--light);
-  border-radius: 12px;
+.phone .row time {
+  flex: none;
+  margin: 0 2px;
+  color: var(--encre-2);
+  font-size:15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.phone .row[aria-current] {
+  background: var(--actif);
+  border-radius: var(--r-menu);
   border-color: transparent;
 }
-.row[aria-current] span,
-.timeline li[data-state="done"] span {
-  background: var(--blue);
-  color: white;
+.row[aria-current] span {
+  background: var(--encre);
+  color: #fff;
 }
-.row time {
-  margin: 0 5px;
-}
-.phone strong {
-  background: #e2eeff;
-  color: var(--blue);
-  padding: 6px 9px;
-  border-radius: 10px;
+
+/* ——— Badges d'état : pilule + point ——— */
+.row strong,
+.title strong {
   flex: none;
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--ligne);
+  border-radius: var(--r-pilule);
+  background: var(--fond);
+  color: var(--encre-2);
+  font-size:13px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
 }
-.row strong {
-  font-size: 12px;
-  padding: 5px;
+.row strong::before,
+.title strong::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--pale);
+}
+.phone [data-stage="Terminée"]::before {
+  background: var(--ok);
+}
+.phone :is([data-stage="Pièce attendue"], [data-stage="À affecter"])::before {
+  background: var(--attention);
+}
+.phone :is([data-stage="Annulée"], [data-stage="Refusée"])::before {
+  background: var(--mauvais);
+}
+.phone :is([data-stage="En cours"], [data-stage="En route"], [data-stage="Sur place"])::before {
+  background: var(--discret);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* ——— Mission ——— */
+.title {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 4px;
 }
 .times {
-  padding: 18px 5px;
+  justify-content: flex-start;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-grand);
+  background: var(--fond);
+  box-shadow: var(--ombre-carte);
+}
+.times svg {
+  width: 18px;
+  height: 18px;
+  color: var(--discret);
 }
 .times div {
   flex: 1;
 }
-.times b {
-  font-size: 18px;
+.times small {
+  font-size:14.5px;
+  line-height: 17px;
 }
+.times b {
+  font-size:17.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Cartes dépliables ——— */
 .card {
-  border-radius: 16px;
-  border: 1px solid var(--line);
   margin: 10px 0;
-  padding: 10px 14px;
+  padding: 0 14px;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-grand);
+  background: var(--fond);
+  box-shadow: var(--ombre-carte);
+}
+.card[open] {
+  padding-bottom: 14px;
 }
 .phone summary {
   justify-content: space-between;
-  gap: 14px;
-  font-weight: bold;
-  font-size: 18px;
+  gap: 12px;
+  min-height: 52px;
+  padding-block: 8px;
+  font-weight: 500;
+  font-size:16px;
   list-style: none;
+  border-radius: var(--r-bouton);
 }
 .phone summary::-webkit-details-marker {
   display: none;
 }
+.card summary svg {
+  width: 18px;
+  height: 18px;
+  color: var(--encre-3);
+}
+.card summary > svg:last-child {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--pale);
+}
 .card[open] summary > svg:last-child {
   transform: rotate(90deg);
 }
-.phone .primary,
-.card em {
-  background: var(--blue);
-  border-radius: 14px;
-  color: white;
-  font-weight: 650;
-  font-style: normal;
-  padding: 14px;
+.card summary b {
+  font-weight: 500;
 }
+.card summary small {
+  font-size:14.5px;
+  line-height: 17px;
+}
+.card[open] > summary {
+  margin-bottom: 4px;
+}
+.card p {
+  margin: 0 0 4px;
+}
+.card em {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-champ);
+  background: var(--fond);
+  color: var(--encre);
+  font-size:14.5px;
+  font-weight: 500;
+  font-style: normal;
+}
+
+/* ——— Boutons principal / secondaire ——— */
 .phone .primary {
   width: 100%;
-  font-size: 19px;
-  margin: 19px 0 12px;
-  min-height: 54px;
+  min-height: 44px;
+  margin: 16px 0 10px;
+  padding: 0 14px;
+  border-radius: var(--r-menu);
+  background: var(--encre);
+  color: #fff;
+  font-size:16px;
+  font-weight: 500;
 }
-.card em {
-  font-size: 14px;
-  padding: 12px;
+.phone .primary svg,
+.phone .secondary svg {
+  width: 18px;
+  height: 18px;
 }
-.tools > *:is(button, label) {
-  border: 1px solid var(--line);
-  background: #f8f8fa;
-  padding: 12px 3px;
+.phone .secondary,
+/* Dictée : outil, pas l'action principale */
+.phone .primary[aria-pressed],
+/* Un seul bouton principal par zone : les suivants passent en secondaire */
+.phone :is(.primary, .secondary) + .primary {
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0;
+  padding: 0 14px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-menu);
+  background: var(--fond);
+  color: var(--encre);
+  font-size:16px;
+  font-weight: 500;
+}
+.phone .primary[aria-pressed] {
+  margin-top: 16px;
+}
+.phone .primary[aria-pressed] svg {
+  color: var(--encre-3);
+}
+/* Dictée en cours : arrêter = rouge */
+.phone .primary[aria-pressed="true"] {
+  border-color: var(--mauvais);
+  color: var(--mauvais);
+}
+.phone .primary[aria-pressed="true"] svg {
+  color: var(--mauvais);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.phone :is(.primary, .secondary):active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* ——— Outils (photo, pièce manquante) ——— */
+.tools {
+  align-items: stretch;
+  gap: 8px;
+}
+.tools > :is(button, label) {
+  flex: 1;
   position: relative;
-  font-size: 14px;
-  font-weight: 600;
-  min-height: 80px;
+  min-height: 48px;
   margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-menu);
+  background: var(--fond);
+  color: var(--encre);
+  font-size:15.5px;
+  line-height: 18px;
+  font-weight: 500;
+  text-align: center;
+}
+.tools svg {
+  width: 18px;
+  height: 18px;
+  color: var(--encre-3);
 }
 .tools input {
   position: absolute;
@@ -304,236 +621,362 @@
   opacity: 0;
   cursor: pointer;
 }
-.tools label:focus-within {
-  outline: 2px solid var(--blue);
+.phone .tools input {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
 }
+.tools label:focus-within {
+  outline: 2px solid var(--encre);
+  outline-offset: 1px;
+}
+.phone main > div > img {
+  display: block;
+  height: auto;
+  margin: 12px 0 4px;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-champ);
+}
+
+/* ——— Champs ——— */
 .phone main > label,
 .phone form label {
   display: block;
-  font-weight: bold;
-  margin: 16px 0 6px;
+  margin: 16px 0 0;
+  color: var(--encre-2);
+  font-size:15px;
+  line-height: 19px;
+  font-weight: 500;
 }
-.phone textarea,
-.phone input {
+.phone :is(textarea, input:where(:not([type="checkbox"]):not([type="file"]))) {
   display: block;
   width: 100%;
-  border: 1px solid #dfe1e5;
-  border-radius: 12px;
-  padding: 12px;
-  font-weight: 400;
+  min-height: 44px;
   margin-top: 6px;
-  font-family: inherit;
-  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-champ);
+  background: var(--fond);
+  color: var(--encre);
+  font:400 18.5px/22px var(--police);
+  transition: border-color var(--d-survol) var(--courbe);
+}
+.phone :is(textarea, input)::placeholder {
+  color: var(--discret);
+}
+.phone :is(textarea, input:where(:not([type="checkbox"]):not([type="file"]))):focus {
+  outline: none;
+  border-color: var(--encre-3);
 }
 .phone textarea {
   min-height: 108px;
   resize: vertical;
 }
+.phone textarea[readonly] {
+  background: var(--subtil);
+  color: var(--encre-2);
+  font-size:16px;
+}
+.phone textarea:disabled {
+  opacity: 0.6;
+}
+.phone main > label + small {
+  margin-top: 6px;
+}
+
+/* ——— Suivi client (étapes) ——— */
 .timeline {
   list-style: none;
   padding: 0;
-  margin: 0 0 24px;
+  margin: 4px 0 20px;
 }
 .timeline li {
   position: relative;
-  padding-left: 52px;
-  min-height: 78px;
-  font-size: 19px;
-}
-.timeline small {
-  font-size: 16px;
-  margin-top: 4px;
+  padding-left: 36px;
+  min-height: 64px;
+  font-size:16px;
 }
 .timeline li div {
-  padding: 12px 10px;
+  padding: 10px 0 12px;
+}
+.timeline b {
+  display: block;
+  font-weight: 500;
+  color: var(--encre);
+}
+.timeline li[data-state="later"] b {
+  color: var(--encre-2);
+}
+.timeline li[data-state="active"] b {
+  font-weight: 600;
+}
+.timeline small {
+  margin-top: 1px;
 }
 .timeline span {
   position: absolute;
-  top: 14px;
-  left: 15px;
-  border: 3px solid #adb0b7;
-  background: white;
+  top: 11px;
+  left: 0;
   z-index: 1;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--trait);
+  background: var(--fond);
+  color: #fff;
 }
-.timeline li:not(:last-child):before {
+.timeline span svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.6;
+}
+.timeline li:not(:last-child)::before {
   content: "";
   position: absolute;
-  left: 26px;
-  top: 18px;
-  width: 2px;
-  height: 100%;
-  background: #c9ccd3;
+  left: 10.25px;
+  top: 37px;
+  bottom: -7px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--ligne-carte);
 }
-.timeline li[data-state="done"]:before {
-  background: var(--blue);
+.timeline li[data-state="done"]::before {
+  background: var(--ok);
 }
 .timeline li[data-state="done"] span {
   border: 0;
+  background: var(--ok);
 }
 .timeline li[data-state="active"] span {
-  background: var(--blue);
-  border: 4px solid white;
-  outline: 2px solid var(--blue);
+  border-color: var(--encre);
 }
-.timeline li[data-state="active"] div,
-.avatar,
-.notice {
-  background: var(--light);
-  border-radius: 14px;
+.timeline li[data-state="active"] span::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--encre);
+  animation: pulse 1.4s ease-in-out infinite;
 }
+
+/* Carte « Votre technicien » */
 .phone section {
   justify-content: flex-start;
-  gap: 16px;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.phone section.card {
+  padding: 12px 14px;
 }
 .avatar {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 88px;
-  height: 90px;
-  color: var(--blue);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--actif);
+  color: var(--encre-2);
 }
-.notice {
-  padding: 10px;
-  margin: 4px 14px;
-  font-size: 14px;
+.avatar svg {
+  width: 20px;
+  height: 20px;
 }
+.phone section small {
+  font-size:14.5px;
+  line-height: 17px;
+}
+
+/* ——— Ajouts au rapport ——— */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.phone .choices button {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 8px;
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-menu);
+  background: var(--fond);
+  color: var(--encre-2);
+  font-size:15.5px;
+  line-height: 18px;
+  font-weight: 500;
+  text-align: left;
+}
+.choices svg {
+  width: 15px;
+  height: 15px;
+  color: var(--encre-3);
+}
+.phone .choices button[aria-pressed="true"] {
+  background: var(--actif);
+  border-color: transparent;
+  color: var(--encre);
+}
+.choices button[aria-pressed="true"] svg {
+  color: var(--ok-texte);
+}
+
+/* ——— Suites à vérifier ——— */
+.guidance {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 8px;
+  font-size:15px;
+  line-height: 19px;
+}
+.guidance > b {
+  font-size:15px;
+  font-weight: 600;
+}
+.guidance > div {
+  padding-top: 10px;
+  border-top: 1px solid var(--ligne);
+  color: var(--discret);
+}
+.guidance strong {
+  color: var(--encre);
+  font-weight: 600;
+}
+.guidance blockquote {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--r-menu);
+  background: var(--bulle);
+  color: var(--encre);
+  font-size:16px;
+  line-height: 22px;
+  animation: monte var(--d-message) var(--courbe) both;
+}
+
+/* ——— Confirmation client ——— */
+.consent {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0 4px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--encre);
+  font-size:16px;
+}
+.phone .consent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--encre);
+}
+.phone form label.consent,
+.phone main > label.consent {
+  display: flex;
+}
+
+/* ——— Compte rendu enregistré ——— */
+.phone main > h2:not(:first-child) {
+  margin-top: 20px;
+}
+.report {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-grand);
+  background: var(--fond);
+  box-shadow: var(--ombre-carte);
+  white-space: pre-wrap;
+  line-height: 22px;
+}
+
+/* ——— Barre du bas ——— */
 .phone nav {
-  border-top: 1px solid var(--line);
-  padding: 10px 4px calc(11px + env(safe-area-inset-bottom));
+  gap: 2px;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ligne);
+  background: var(--fond);
 }
 .phone nav button {
   flex: 1;
   flex-direction: column;
-  font-size: 13px;
-  font-weight: 550;
-  gap: 4px;
+  gap: 3px;
+  min-height: 52px;
+  border-radius: var(--r-bouton);
+  color: var(--discret);
+  font-size:13px;
+  line-height: 14px;
+  font-weight: 500;
 }
+.phone nav svg {
+  width: 18px;
+  height: 18px;
+}
+.phone nav button[aria-current] {
+  color: var(--encre);
+  font-weight: 600;
+}
+
+/* ——— Survols (pointeur seulement, pas de survol collant au doigt) ——— */
+@media (hover: hover) {
+  .phone header > button:first-child:not(.role):hover,
+  .phone .role:hover,
+  .menu button:hover,
+  .phone .row:hover,
+  .phone :global(.routeLink):hover,
+  .tools > :is(button, label):hover,
+  .phone .choices button:not(:disabled):hover,
+  .phone .secondary:not(:disabled):hover,
+  .phone .primary[aria-pressed]:not(:disabled):hover,
+  .phone :is(.primary, .secondary) + .primary:not(:disabled):hover,
+  .phone nav button:hover {
+    background: var(--survol);
+  }
+  .phone .row[aria-current]:hover,
+  .menu button[aria-current]:hover,
+  .phone .choices button[aria-pressed="true"]:hover {
+    background: var(--actif);
+  }
+  .phone .primary:not([aria-pressed]):not(:disabled):hover {
+    background: var(--encre-survol);
+  }
+  .phone :is(.primary, .secondary) + .primary:not([aria-pressed]):not(:disabled):hover {
+    background: var(--survol);
+  }
+  .phone nav button:hover {
+    color: var(--encre-2);
+  }
+  .phone nav button[aria-current]:hover {
+    color: var(--encre);
+  }
+}
+
+/* ——— Écrans étroits ——— */
 @media (max-width: 380px) {
   .phone main {
-    padding: 14px 10px;
-  }
-  .stats > div {
-    padding-left: 9px;
-  }
-  .phone .row {
-    gap: 4px;
-    font-size: 14px;
+    padding: 16px 12px 28px;
   }
   .phone header {
-    padding-inline: 10px;
+    padding-inline: 12px 10px;
   }
   .phone .role {
-    font-size: 14px;
     gap: 4px;
   }
-}
-
-.choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
-  gap: 7px;
-  margin: 14px 0;
-}
-.choices button,
-.phone .secondary {
-  border-radius: 12px;
-  background: #f4f5f7;
-  font-size: 15px;
-  font-weight: 550;
-  padding: 10px;
-  min-height: 48px;
-}
-.choices button {
-  justify-content: flex-start;
-  text-align: left;
-}
-.choices button[aria-pressed="true"],
-.phone .secondary {
-  background: var(--light);
-  color: var(--blue);
-}
-.phone .secondary {
-  width: 100%;
-  margin: 10px 0;
-  font-size: 16px;
-}
-.guidance {
-  display: grid;
-  gap: 10px;
-  margin: 16px 0;
-  font-size: 15px;
-}
-.guidance > div {
-  padding-left: 12px;
-  border-left: 3px solid #b5ceff;
-  color: #535866;
-}
-.guidance strong {
-  color: #163d85;
-}
-.guidance blockquote {
-  margin: 4px 0 0;
-  color: #17191e;
-}
-.consent {
-  display: flex;
-  gap: 12px;
-  padding: 14px 0;
-  align-items: center;
-  cursor: pointer;
-}
-.phone .consent input {
-  flex: none;
-  width: 23px;
-  height: 23px;
-  margin: 0;
-  accent-color: var(--blue);
-}
-.report {
-  margin-top: 8px;
-  white-space: pre-wrap;
-  line-height: 1.5;
-}
-
-.phone {
-  overflow-wrap: anywhere;
-}
-.phone :is(button, input, textarea, details, div, label, a) {
-  min-width: 0;
-}
-.phone :focus-visible {
-  outline: 3px solid #163d85;
-  outline-offset: 2px;
-}
-.phone .role {
-  min-height: 44px;
-  flex-shrink: 0;
-}
-.menu {
-  max-width: calc(100% - 26px);
-  max-height: calc(100dvh - 100% - 8px);
-  overflow-y: auto;
-}
-.phone .tools input {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
-.phone .row time {
-  flex: none;
-}
-.title {
-  flex-wrap: wrap;
-}
-@media (max-width: 380px) {
-  .phone nav, .stats {
+  .phone nav,
+  .stats {
     gap: 4px;
   }
   .stats > div {
-    padding-inline: 5px;
+    padding: 10px 8px;
   }
   .phone .row {
+    gap: 6px;
     flex-wrap: wrap;
   }
   .row div {
@@ -545,7 +988,8 @@
   }
 }
 @media (max-height: 450px) {
-  .phone header, .phone nav {
+  .phone header,
+  .phone nav {
     padding-block: 4px;
   }
   .notice {
@@ -554,6 +998,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .phone,
   .phone * {
     animation: none !important;
     transition: none !important;

@@ -70,7 +70,7 @@ function Badge({ value }: { value: string }) {
         ? "amber"
         : "blue";
   return (
-    <span className={s.badge} data-tone={tone}>
+    <span className={s.badge} data-tone={tone} data-value={value}>
       {value}
     </span>
   );
@@ -352,7 +352,7 @@ function View(p: Props) {
                 b.agencies[city === "Paris" ? "idf" : "lyon"].waiting
               : "Interventions du planning";
   return (
-    <section className={s.desk} data-dark={p.dark}>
+    <section className={s.desk} data-dark={p.dark} data-tab={tab}>
       <div className={s.top}>
         <div>
           <h1>{tab}</h1>
@@ -565,7 +565,7 @@ function View(p: Props) {
               </div>
             )}
           </div>
-          <div className={s.scroll}>
+          <div className={s.scroll} data-source={source}>
             <table>
               <thead>
                 <tr>

@@ -141,7 +141,7 @@ export default function Page() {
   }
   if (!job)
     return (
-      <main style={{ padding: 50 }}>{error || "Ouverture du planning…"}</main>
+      <main className="boot">{error || "Ouverture du planning…"}</main>
     );
   const p: Props = {
     job,
@@ -164,7 +164,7 @@ export default function Page() {
   return (
     <>
       {roles.indexOf(role) >= 2 ? (
-        tab==="Carte"?<div style={{height:"100dvh"}}><Geo key={p.city} {...p}/></div>:<Mobile key={role} {...p} />
+        tab==="Carte"?<div style={{height:"calc(100dvh / var(--z))"}}><Geo key={p.city} {...p}/></div>:<Mobile key={role} {...p} />
       ) : (
         <Shell {...p}>
           {job.demo&&tab!=="Carte"&&<div className="demoNotice">Démo OVH · Planning anonymisé · Saisissez des données fictives uniquement</div>}

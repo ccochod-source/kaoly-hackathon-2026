@@ -1,0 +1,149 @@
+/* 22 OS — tokens du système de design (source : DESIGN.md).
+   Chargé avant globals.css. Toutes les feuilles de style du front s'appuient sur ces variables. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/polices/inter.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/polices/inter-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Couleurs — une seule couleur d'accent : l'encre */
+  --encre: #18181B;
+  --encre-survol: #2C2C31;
+  --encre-2: #3F3F46;
+  --encre-3: #52525B;
+  --discret: #71717A;      /* texte secondaire, jamais plus clair */
+  --pale: #A1A1AA;         /* icônes et points seulement, jamais du texte */
+  --trait: #D4D4D8;
+  --fond: #FFFFFF;
+  --fond-toile: #FCFCFD;
+  --cote: #FAFAFA;
+  --subtil: #FCFCFC;
+  --survol: #F1F1F3;
+  --actif: #EDEDF0;
+  --bulle: #F4F4F5;
+  --ligne: #ECECEF;
+  --ligne-carte: #E6E6E9;
+  --ligne-bouton: #E8E8EB;
+  --ok: #22A06B;
+  --ok-texte: #1A7F55;
+  --attention: #E0A100;
+  --attention-fond: #FFFAEB;
+  --attention-bord: #F0DFA8;
+  --mauvais: #C9372C;
+  --mauvais-fond: #FDECEB;
+  --terminal: #0E0F12;
+
+  /* Typographie */
+  --police: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --t-base: 15px;
+  --t-titre-page: 20.5px;
+  --t-titre-fenetre: 19.5px;
+  --t-titre-panneau: 14.5px;
+  --t-bouton: 14.5px;
+  --t-rubrique: 12.5px;
+
+  /* Rayons */
+  --r-petit: 4px;
+  --r-piece: 6px;
+  --r-bouton: 7px;
+  --r-champ: 8px;
+  --r-carte: 9px;
+  --r-menu: 10px;
+  --r-grand: 12px;
+  --r-vision: 14px;
+  --r-fenetre: 16px;
+  --r-pilule: 999px;
+
+  /* Hauteurs et largeurs */
+  --h-entete: 52px;
+  --h-ligne-nav: 34px;
+  --h-ligne-liste: 32px;
+  --h-bouton: 32px;
+  --h-petit-bouton: 30px;
+  --h-element-menu: 36px;
+  --h-tete-panneau: 44px;
+  --l-barre-gauche: 248px;
+  --l-page-lecture: 840px;
+
+  /* Ombres — trois seulement, teintées d'encre */
+  --ombre-carte: 0 1px 2px rgba(24,24,27,.04), 0 2px 8px -2px rgba(24,24,27,.06);
+  --ombre-flottant: 0 2px 4px rgba(24,24,27,.03), 0 6px 16px -4px rgba(24,24,27,.08);
+  --ombre-menu: 0 2px 4px rgba(24,24,27,.04), 0 12px 32px -8px rgba(24,24,27,.16);
+  --ombre-selection: 0 0 0 3px rgba(24,24,27,.07);
+  --voile: rgba(30,30,50,.28);
+
+  /* Mouvement */
+  --courbe: cubic-bezier(.2,.8,.2,1);
+  --d-survol: 150ms;
+  --d-menu: 140ms;
+  --d-message: 220ms;
+  --d-fenetre: 300ms;
+}
+
+/* ——— Motion primitives : transform et opacity uniquement ——— */
+@keyframes os-menu    { from { opacity: 0; transform: translateY(-3px) } to { opacity: 1; transform: none } }
+@keyframes os-message { from { opacity: 0; transform: translateY(4px) }  to { opacity: 1; transform: none } }
+@keyframes os-fenetre { from { opacity: 0; transform: translateY(6px) scale(.985) } to { opacity: 1; transform: none } }
+@keyframes os-fondu   { from { opacity: 0 } to { opacity: 1 } }
+@keyframes os-respire { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .72; transform: scale(.96) } }
+@keyframes os-pulse   { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+
+.os-menu    { animation: os-menu var(--d-menu) var(--courbe) both }
+.os-message { animation: os-message var(--d-message) var(--courbe) both }
+.os-fenetre { animation: os-fenetre var(--d-fenetre) var(--courbe) both }
+.os-fondu   { animation: os-fondu var(--d-message) var(--courbe) both }
+.os-respire { animation: os-respire 2.4s ease-in-out infinite }
+.os-pulse   { animation: os-pulse 1.4s ease-in-out infinite }
+
+/* ——— Base ——— */
+html { -webkit-text-size-adjust: 100% }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font: 400 var(--t-base)/1.5 var(--police);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+}
+b, strong, th { font-weight: 600 }
+h1, h2, h3, h4, h5, h6 { font-weight: 600 }
+button, input, select, textarea { font-family: inherit }
+time, .os-chiffres { font-variant-numeric: tabular-nums }
+code, kbd, samp, pre { font-family: var(--mono); font-size: .88em }
+::selection { background: rgba(24,24,27,.12) }
+:focus-visible { outline: 2px solid var(--encre); outline-offset: 1px }
+
+/* Moins d'animations demandées : tout s'arrête */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ——— Échelle globale selon la largeur d'écran ———
+   Grands écrans : toute l'interface grandit ensemble (texte, boutons, panneaux).
+   Les hauteurs en 100dvh/100vw sont divisées par --z pour rester à la taille de la fenêtre. */
+:root { --z: 1 }
+@media (min-width: 1600px) { :root { --z: 1.2 } }
+@media (min-width: 1900px) { :root { --z: 1.3 } }
+@media (min-width: 2200px) { :root { --z: 1.45 } }
+@media (min-width: 2600px) { :root { --z: 1.6 } }
+html { zoom: var(--z) }

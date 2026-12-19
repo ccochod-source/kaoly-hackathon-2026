@@ -1,27 +1,49 @@
+/* Demande par courriel — carte 22 OS repliable (onglet Appels). */
 .panel {
+  box-sizing: border-box;
   width: min(100%, 580px);
   margin: 14px auto;
-  border: 1px solid var(--rule, #8884);
-  border-radius: 15px;
-  background: var(--surface, transparent);
-  font-size: 14px;
-  line-height: 1.4;
+  border: 1px solid var(--ligne-carte);
+  border-radius: var(--r-carte);
+  background: var(--fond);
+  box-shadow: var(--ombre-carte);
+  color: var(--encre);
+  font: 400 var(--t-base)/1.5 var(--police);
   overflow-wrap: anywhere;
 }
 .panel summary, .body .check {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   cursor: pointer;
 }
 .panel summary {
   list-style: none;
-  padding: 13px 15px;
-  font-weight: 550;
+  min-height: var(--h-tete-panneau);
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-radius: var(--r-carte);
+  font-size: var(--t-titre-panneau);
+  font-weight: 600;
+  transition: background-color var(--d-survol) var(--courbe);
 }
+.panel summary:hover { background: var(--survol) }
+.panel[open] summary { border-radius: var(--r-carte) var(--r-carte) 0 0 }
 .panel summary::-webkit-details-marker { display: none }
-.panel summary svg:last-child { margin-left: auto }
+.panel summary svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+  color: var(--encre-3);
+}
+.panel summary svg:last-child {
+  margin-left: auto;
+  color: var(--pale);
+  transition: transform var(--d-survol) var(--courbe);
+}
 .panel[open] summary svg:last-child { transform: rotate(180deg) }
+
 .body, .body label, .result {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -30,52 +52,98 @@
 }
 .body {
   border: 0;
+  border-top: 1px solid var(--ligne);
   margin: 0;
-  padding: 0 15px 15px;
-  gap: 11px;
+  padding: 12px;
+  gap: 10px;
+  animation: os-menu var(--d-menu) var(--courbe) both;
+}
+.body label {
+  font-size: var(--t-titre-panneau);
+  font-weight: 500;
+  color: var(--encre-2);
 }
 .panel .body :is(textarea, select) {
+  box-sizing: border-box;
   width: 100%;
+  min-height: 32px;
   margin: 0;
-  padding: 10px;
-  font: inherit;
-  color: inherit;
-  background: var(--chrome, #8881);
-  border: 1px solid var(--rule, #8885);
-  border-radius: 10px;
+  padding: 7px 10px;
+  font: 400 var(--t-base)/1.5 var(--police);
+  color: var(--encre);
+  background: var(--fond);
+  border: 1px solid var(--ligne-bouton);
+  border-radius: var(--r-champ);
   resize: vertical;
+  outline: none;
+  transition: border-color var(--d-survol) var(--courbe);
 }
-.result { padding: 12px; background: #80808012; border-radius: 10px }
-.body small { font-size: 13px; color: var(--muted, inherit) }
-.panel .check input { flex: none; width: 18px; height: 18px; margin: 0; padding: 0 }
+.panel .body :is(textarea, select):hover { border-color: var(--trait) }
+.panel .body :is(textarea, select):focus-visible { border-color: var(--encre-3) }
+.panel .body textarea::placeholder { color: var(--discret) }
+.panel .body textarea[aria-invalid="true"] { border-color: var(--mauvais) }
+
+/* Dossier reconnu : tuile grise qui apparaît comme un message. */
+.result {
+  padding: 10px 12px;
+  background: var(--bulle);
+  border-radius: var(--r-menu);
+  color: var(--encre-2);
+  font-size: var(--t-titre-panneau);
+  animation: os-message var(--d-message) var(--courbe) both;
+}
+.result strong { color: var(--encre); font-weight: 600 }
+.body small { font-size:13px; color: var(--discret) }
+.result small { font-size:13px }
+
+.panel .check {
+  font-weight: 400;
+  color: var(--encre-2);
+}
+.panel .check input {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--encre);
+}
+
+/* Bouton principal encre, un seul visible à la fois. */
 .panel .body button {
   justify-self: start;
-  background: #0864d9;
-  color: white;
+  display: inline-flex;
+  align-items: center;
+  height: var(--h-bouton);
+  padding: 0 10px;
+  background: var(--encre);
+  color: #fff;
   border: 0;
-  padding: 10px 15px;
-  border-radius: 11px;
-  font: inherit;
-  font-weight: 550;
+  border-radius: var(--r-bouton);
+  font: 500 var(--t-bouton)/1 var(--police);
   cursor: pointer;
+  transition: background-color var(--d-survol) var(--courbe);
 }
-.panel .body button:disabled { opacity: .48; cursor: default }
-@media (max-width: 600px) {
-  .panel .body :is(textarea, select) { font-size: 16px }
-  .panel .body button { width: 100% }
+.panel .body button:hover:enabled { background: var(--encre-survol) }
+.panel .body button:disabled { opacity: .5; cursor: default }
+.panel :is(summary, button, .check):focus-visible,
+.panel .check input:focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 1px;
 }
-.panel :is(summary, select, button, .check) { min-height: 44px }
-.panel :is(summary, textarea, select, input, button):focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
-}
-.panel .body button:focus-visible { outline-color: var(--text, #0864d9) }
 .panel .body :is(select, textarea, button) {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
 }
 .panel select { text-overflow: ellipsis }
-.panel .body textarea[aria-invalid="true"] { border-color: #ce532b }
-.panel summary svg { flex: none }
-.body > span:empty { margin-top: -11px }
+.body > span[role="status"] { font-size: var(--t-titre-panneau); color: var(--encre-2) }
+.body > span:empty { margin-top: -10px }
+
+/* Écran tactile : cibles de 44 px, champs à 16 px (pas de zoom iOS). */
+@media (max-width: 600px) {
+  .panel .body :is(textarea, select) { font-size:18.5px }
+  .panel :is(summary, select, .check) { min-height: 44px }
+  .panel .body button { width: 100%; height: 44px; justify-content: center; font-size:16px }
+  .panel .check input { width: 18px; height: 18px }
+}
