@@ -1,4 +1,21 @@
 # Configuration et choix de base
+## Comptes et abonnements du binôme
+
+État déclaré par l’équipe. Le responsable technique coordonne l’intégration. Seul le titulaire du compte peut confirmer le forfait, le solde et les options activées. Garder les montants personnels, clés et identifiants hors du dépôt destiné à devenir public.
+
+| Service | Titulaire ou accès annoncé | Responsable et vérification avant usage |
+|---|---|---|
+| Codex sur Mac | Clément, deuxième compte ChatGPT connecté selon Clément | C0 vérifie le profil retenu et le quota avant lancement. |
+| OpenAI API | Clément, crédits annoncés et clé locale enregistrée | C0 vérifie les modèles et le budget. Relais du lanceur local à tester. Accès serveur à configurer séparément. |
+| Supabase et Vercel | Clément, comptes disponibles, aucun crédit payant annoncé | C1 et C0 vérifient les projets et limites si utilisés. |
+| Claude Code sous Windows | Binôme, formule non précisée | Coordinateur O vérifie sa capacité de travail parallèle. |
+| ElevenLabs | **Binôme**, accès confirmé par Clément | O0 vérifie accès Agents, clé, minutes et intégration du numéro. O4 réutilise le même agent dans le navigateur. |
+| VPS OVH Linux | Binôme, propriétaire du serveur | Le binôme autorise la clé publique de Clément. C0 vérifie SSH, C1 vérifie le moteur SQL. |
+| Twilio | Accès annoncé pour l’équipe, titulaire à confirmer | O0 vérifie le numéro entrant et sa compatibilité avec ElevenLabs. Aucun achat implicite. |
+| API Anthropic et Mistral | Accès annoncés pour l’équipe, titulaires et budgets à confirmer | Facultatives. Vérifier séparément les droits API avant utilisation. |
+| Mapbox | Pas de clé annoncée | O2 prévoit MapLibre et OpenFreeMap. |
+
+Pour O0, le binôme configure lui-même les secrets ElevenLabs dans un environnement privé autorisé. Transmettre seulement le statut, les variables requises et les résultats des tests à Clément. Aucun partage de clé dans les prompts, tickets ou commits.
 
 **Lire en premier [le relais OVH et les consignes des deux équipes](OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Les branches O démarrent sans attendre SSH.
 

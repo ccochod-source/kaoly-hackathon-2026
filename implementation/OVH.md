@@ -1,12 +1,14 @@
 # Brévan OS · Relais OVH et démarrage à deux
 
+Consulter [les comptes du binôme](08-ENVIRONMENT.md). Le binôme gère ElevenLabs et possède le VPS OVH. Clément gère OpenAI, Supabase et Vercel.
+
 ## État déclaré par l’équipe au 19 décembre
 
 Hébergement cible OVH, système Linux. Environ 12 vCPU et 12 Go de RAM annoncés, à vérifier. Docker est possible. Un moteur SQL serait présent mais le moteur, la version, les bases existantes et les droits restent inconnus. L’accès SSH reste à établir. Aucun déploiement, import ou test sur OVH n’est confirmé par cette note.
 
 ## Claude Code sous Windows · équipe O
 
-Commencer immédiatement depuis [le prompt du binôme](account-collaborator/MASTER-PROMPT.md). Depuis la racine du clone, dans PowerShell :
+Après confirmation de la connexion au VPS, commencer depuis [le prompt du binôme](account-collaborator/MASTER-PROMPT.md). Depuis la racine du clone, dans PowerShell :
 
 ```powershell
 git status -sb

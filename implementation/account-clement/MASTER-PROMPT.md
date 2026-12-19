@@ -1,6 +1,8 @@
 # À copier dans Codex sur Mac
 
-**Lire en premier [le relais OVH et les consignes des deux équipes](../OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Les branches O démarrent sans attendre SSH. Consulter [les composants à réutiliser](../REUSE.md) avant de choisir les dépendances.
+Consulter [les comptes du binôme](../08-ENVIRONMENT.md). Le binôme gère ElevenLabs et possède le VPS OVH. Clément gère OpenAI, Supabase et Vercel.
+
+**Lire en premier [le relais OVH et les consignes des deux équipes](../OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Attendre la confirmation de connexion au VPS avant de commencer le build. Consulter [les composants à réutiliser](../REUSE.md) avant de choisir les dépendances.
 
 Tu coordonnes l’équipe C de Brévan OS. L’utilisateur demande une implémentation backend en agents parallèles. Lis AGENTS.md puis implementation/00-MASTER-PLAN.md, 08-ENVIRONMENT.md, 09-GIT-WORKFLOW.md et shared/. Lis les huit fiches de implementation/account-clement/agents. Exécute uniquement C0, C1, C2, C3, C4, C5, C6, C7. Aucune UI. Vérifie le remote origin privé, l’heure de Paris, git status et les branches distantes avant de commencer. Ne réinitialise aucun travail.
 

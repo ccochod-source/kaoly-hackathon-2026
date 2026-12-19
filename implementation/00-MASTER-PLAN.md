@@ -1,6 +1,8 @@
 # Brévan OS · 19 décembre 2026 · Paris
 
-**Lire en premier [le relais OVH et les consignes des deux équipes](OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Les branches O démarrent sans attendre SSH. Consulter [les composants à réutiliser](REUSE.md) avant de choisir les dépendances.
+Consulter [les comptes du binôme](08-ENVIRONMENT.md). Le binôme gère ElevenLabs et possède le VPS OVH. Clément gère OpenAI, Supabase et Vercel.
+
+**Lire en premier [le relais OVH et les consignes des deux équipes](OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Attendre la confirmation de connexion au VPS avant de commencer le build. Consulter [les composants à réutiliser](REUSE.md) avant de choisir les dépendances.
 
 Objectif à 15 h : depuis une URL hébergée, un restaurateur inconnu déclare une panne en français ou anglais, vérifie le créneau et accepte une offre de démonstration. La direction voit la mission et son impact sur un deuxième écran. Le même test fonctionne à Lyon et à Paris. Le front et la présentation appartiennent aux deux humains.
 
