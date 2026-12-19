@@ -29,7 +29,7 @@
   border-radius: var(--r-bouton);
   transition: background-color var(--d-survol) var(--courbe), color var(--d-survol) var(--courbe);
 }
-.bar svg, .side svg { width: 15px; height: 15px; stroke-width: 1.7; flex: none }
+.bar svg, .side svg { width: 18px; height: 18px; stroke-width: 1.7; flex: none }
 
 /* ——— En-tête ——— */
 .bar {
@@ -47,7 +47,7 @@
 .brand, .tools, .roles, .side button, .pop > div:first-child { display: flex; align-items: center }
 .current { display: none }
 .brand { gap: 8px; white-space: nowrap; min-width: 0 }
-.brand b { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em }
+.brand b { font-size:15.5px; font-weight: 600; letter-spacing: -.01em }
 .brand b span { font-weight: 400; color: var(--discret) }
 .brand button, .tools > button {
   position: relative;
@@ -158,7 +158,7 @@
   box-shadow: var(--ombre-menu);
 }
 .pop > div:first-child { justify-content: space-between; gap: 8px; height: var(--h-element-menu); padding: 0 2px 0 8px }
-.pop > div:first-child strong { font-size: 11.5px; font-weight: 500; color: var(--discret); font-variant-numeric: tabular-nums }
+.pop > div:first-child strong { font-size:13px; font-weight: 500; color: var(--discret); font-variant-numeric: tabular-nums }
 .pop > div:first-child button { width: 24px; height: 24px; display: grid; place-items: center; color: var(--encre-3) }
 .pop > div:first-child svg { width: 14px; height: 14px }
 .pop input {
@@ -178,7 +178,7 @@
 }
 .pop input::placeholder { color: var(--discret) }
 .pop input:focus, .pop input:focus-visible { border-color: var(--encre-3); outline: none }
-.pop p { margin: 0; padding: 6px 8px 8px; font-size: 12.5px; color: var(--discret) }
+.pop p { margin: 0; padding: 6px 8px 8px; font-size:14.5px; color: var(--discret) }
 .list { max-height: 55dvh; overflow: auto }
 .list button {
   display: grid;
@@ -192,7 +192,7 @@
   overflow-wrap: anywhere;
 }
 .list button b { font-size: var(--t-base); font-weight: 500; color: var(--encre) }
-.list small { font-size: 11.5px; line-height: 1.45; color: var(--discret) }
+.list small { font-size:13px; line-height: 1.45; color: var(--discret) }
 
 @media (max-width: 960px) {
   .roles button { padding: 0 8px }
@@ -244,16 +244,16 @@
     animation: tiroir var(--d-fenetre) var(--courbe) both;
   }
   .side button, .tools > button, .brand button { min-height: 44px }
-  .side button { height: 44px; font-size: 14px }
+  .side button { height: 44px; font-size:16px }
   .side svg { width: 17px; height: 17px }
-  .side h2 { font-size: 11.5px; margin: 10px 10px 4px }
+  .side h2 { font-size:13px; margin: 10px 10px 4px }
   .backdrop { display: block; grid-area: 2 / 2; z-index: 1; background: var(--voile); animation: voile var(--d-message) var(--courbe) both }
   .pop { right: 6px; width: calc(100vw - 12px); max-height: calc(100dvh - 104px) }
-  .pop input { font-size: 16px; height: 40px }
+  .pop input { font-size:18.5px; height: 40px }
   .list button { min-height: 44px }
   .pop > div:first-child button { width: 40px; height: 40px }
 }
 @media (max-width: 400px) {
   .brand b { display: none }
-  .current { padding: 0; border: 0; color: var(--encre); font-weight: 600; font-size: 14px }
+  .current { padding: 0; border: 0; color: var(--encre); font-weight: 600; font-size:16px }
 }

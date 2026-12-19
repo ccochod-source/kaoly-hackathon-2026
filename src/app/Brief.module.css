@@ -51,7 +51,7 @@
 .panel[open] summary svg:last-child { transform: rotate(180deg) }
 .panel small {
   display: block;
-  font-size: 11.5px;
+  font-size:13px;
   font-weight: 400;
   color: var(--discret);
 }
@@ -76,7 +76,7 @@
   padding: 0 8px;
   border: 1px solid var(--ligne);
   border-radius: var(--r-pilule);
-  font-size: 11.5px;
+  font-size:13px;
   font-weight: 500;
   color: var(--encre-2);
   white-space: nowrap;
@@ -169,7 +169,7 @@
   border-radius: var(--r-menu);
   background: var(--attention-fond);
   color: var(--encre-2);
-  font-size: 11.5px;
+  font-size:13px;
   font-weight: 500;
 }
 .warning::before {
@@ -185,7 +185,7 @@
   .checks strong, .checks textarea, .checks small { grid-column: 1 / -1 }
 }
 @container (max-width: 480px) {
-  .panel textarea, .panel input { font-size: 16px }
+  .panel textarea, .panel input { font-size:18.5px }
   .block, .checks { padding: 12px }
   .panel button, .panel input[type="date"], .checks label { min-height: 44px }
 }
@@ -196,7 +196,7 @@
 @media (max-width: 600px) {
   .panel summary { min-height: 52px }
   .panel button, .panel input[type="date"], .checks label { min-height: 44px }
-  .panel textarea, .panel input { font-size: 16px }
+  .panel textarea, .panel input { font-size:18.5px }
 }
 @container (max-width: 360px) {
   .panel summary { padding: 8px 12px }

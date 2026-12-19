@@ -18,11 +18,11 @@
 .root > h2 small,.grid h2 small {
   display:inline-flex; align-items:center; height:20px; padding:0 8px;
   border:1px solid var(--ligne); border-radius:var(--r-pilule);
-  color:var(--discret); font-size:11.5px; font-weight:500; letter-spacing:0;
+  color:var(--discret); font-size:13px; font-weight:500; letter-spacing:0;
 }
 .grid p { color:var(--discret); margin:6px 0 14px; font-size:var(--t-base) }
-.root > p { margin:2px 0 0; color:var(--discret); font-size:12.5px }
-.grid small { color:var(--discret); font-size:12px }
+.root > p { margin:2px 0 0; color:var(--discret); font-size:14.5px }
+.grid small { color:var(--discret); font-size:14px }
 .grid button { font:inherit; border:0; cursor:pointer; color:inherit; background:none; transition:background-color var(--d-survol) var(--courbe), color var(--d-survol) var(--courbe) }
 .grid svg { flex:none; stroke-width:1.7 }
 .grid { display:grid; grid-template-columns:minmax(0,1fr) clamp(300px,29%,380px); gap:14px; margin:14px 0 }
@@ -36,7 +36,7 @@
 
 /* Indicateurs : chiffres 22–28 px, colonnes séparées par des lignes */
 .metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:14px; padding:14px 0 }
-.metrics div { padding:0 18px; color:var(--discret); font-size:12.5px; line-height:1.45 }
+.metrics div { padding:0 18px; color:var(--discret); font-size:14.5px; line-height:1.45 }
 .metrics div+div { border-left:1px solid var(--ligne) }
 .metrics strong { display:block; margin-bottom:2px; color:var(--encre); font-size:clamp(22px,2.2cqi,28px); font-weight:600; line-height:1.2; letter-spacing:-.01em; font-variant-numeric:tabular-nums }
 .main .metrics { margin-top:0 }
@@ -50,13 +50,13 @@
 .switch button[aria-pressed=true] { background:var(--fond); color:var(--encre); box-shadow:var(--ombre-carte) }
 
 /* Liste « À traiter » */
-.root .action { position:relative; display:grid; justify-items:start; gap:2px; text-align:left; border-radius:var(--r-bouton); padding:8px 30px 8px 10px; margin:0 -6px 2px; color:var(--discret); font-size:12.5px; line-height:1.45 }
+.root .action { position:relative; display:grid; justify-items:start; gap:2px; text-align:left; border-radius:var(--r-bouton); padding:8px 30px 8px 10px; margin:0 -6px 2px; color:var(--discret); font-size:14.5px; line-height:1.45 }
 .action strong { font-size:var(--t-base); font-weight:500; color:var(--encre-2); margin-top:4px }
 .action svg { position:absolute; top:50%; right:8px; width:15px; height:15px; margin-top:-7px; color:var(--pale) }
 .action small {
   display:inline-flex; align-items:center; gap:5px; height:20px; padding:0 8px 0 7px;
   border:1px solid var(--ligne); border-radius:var(--r-pilule); background:var(--fond);
-  color:var(--encre-2); font-size:11.5px; font-weight:500;
+  color:var(--encre-2); font-size:13px; font-weight:500;
 }
 .action small::before { content:""; flex:none; width:6px; height:6px; border-radius:50%; background:var(--pale) }
 .action:first-of-type small::before { background:var(--mauvais) }
@@ -92,7 +92,7 @@
 .table { overflow:auto; margin-top:8px }
 .table table { width:100%; text-align:left; border-collapse:collapse; white-space:nowrap; font-variant-numeric:tabular-nums }
 .table th,.table td { height:30px; padding:0 10px; border-bottom:1px solid var(--ligne) }
-.table th { height:28px; font-size:var(--t-rubrique); color:var(--discret); font-weight:500 }
+.table th { height:32px; font-size:var(--t-rubrique); color:var(--discret); font-weight:500 }
 .table td { color:var(--encre-2) }
 .table td:first-child { color:var(--encre); font-weight:500 }
 .table :is(th,td):not(:first-child) { text-align:right }
@@ -107,7 +107,7 @@
   .metrics { grid-template-columns:1fr; padding:4px 14px }
   .metrics div { display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:center; padding:10px 0; gap:12px }
   .metrics div+div { border-left:none; border-top:1px solid var(--ligne) }
-  .metrics strong { white-space:nowrap; font-size:20px }
+  .metrics strong { white-space:nowrap; font-size:23px }
   .panel,.business>section { padding:14px }
   .root .primary,.root .reset { height:40px }
   .switch button { height:36px; padding:0 14px }

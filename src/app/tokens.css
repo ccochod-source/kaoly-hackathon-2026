@@ -49,12 +49,12 @@
   /* Typographie */
   --police: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --t-base: 13px;
-  --t-titre-page: 18px;
-  --t-titre-fenetre: 17px;
-  --t-titre-panneau: 12.5px;
-  --t-bouton: 12.5px;
-  --t-rubrique: 11px;
+  --t-base: 15px;
+  --t-titre-page: 20.5px;
+  --t-titre-fenetre: 19.5px;
+  --t-titre-panneau: 14.5px;
+  --t-bouton: 14.5px;
+  --t-rubrique: 12.5px;
 
   /* Rayons */
   --r-petit: 4px;
@@ -69,15 +69,15 @@
   --r-pilule: 999px;
 
   /* Hauteurs et largeurs */
-  --h-entete: 48px;
-  --h-ligne-nav: 30px;
-  --h-ligne-liste: 28px;
-  --h-bouton: 28px;
-  --h-petit-bouton: 26px;
-  --h-element-menu: 32px;
-  --h-tete-panneau: 40px;
+  --h-entete: 52px;
+  --h-ligne-nav: 34px;
+  --h-ligne-liste: 32px;
+  --h-bouton: 32px;
+  --h-petit-bouton: 30px;
+  --h-element-menu: 36px;
+  --h-tete-panneau: 44px;
   --l-barre-gauche: 248px;
-  --l-page-lecture: 732px;
+  --l-page-lecture: 840px;
 
   /* Ombres — trois seulement, teintées d'encre */
   --ombre-carte: 0 1px 2px rgba(24,24,27,.04), 0 2px 8px -2px rgba(24,24,27,.06);

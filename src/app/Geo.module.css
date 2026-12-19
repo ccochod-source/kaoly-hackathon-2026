@@ -105,7 +105,7 @@
   background: var(--survol);
 }
 .relief {
-  font-size: 12px;
+  font-size:14px;
   font-weight: 600;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
@@ -119,7 +119,7 @@
 }
 /* Attribution compacte, discrète */
 .root :global(.maplibregl-ctrl-attrib) {
-  font: 400 10.5px / 16px var(--police);
+  font:400 12px / 16px var(--police);
   color: var(--discret);
 }
 .root :global(.maplibregl-ctrl-attrib.maplibregl-compact) {
@@ -215,7 +215,7 @@
   border-radius: var(--r-bouton);
   background: var(--encre);
   color: #fff;
-  font: 600 12.5px / 16px var(--police);
+  font:600 14.5px / 16px var(--police);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   box-shadow: var(--ombre-flottant);
@@ -223,7 +223,7 @@
   animation: os-message var(--d-message) var(--courbe) both;
 }
 .eta span {
-  font-size: 11.5px;
+  font-size:13px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.72);
 }
@@ -265,7 +265,7 @@
 }
 .head select {
   appearance: none;
-  height: 28px;
+  height:32px;
   padding: 0 26px 0 9px;
   border: 1px solid var(--ligne-bouton);
   border-radius: var(--r-bouton);
@@ -284,7 +284,7 @@
   place-items: center;
   flex: none;
   width: 28px;
-  height: 28px;
+  height:32px;
   border-radius: var(--r-bouton);
   color: var(--encre-3);
   transition: background-color var(--d-survol) var(--courbe);
@@ -468,7 +468,7 @@
   border-radius: var(--r-champ);
   background: var(--encre);
   color: #fff;
-  font-size: 13px;
+  font-size:15px;
   font-weight: 500;
   transition: background-color var(--d-survol) var(--courbe);
 }
@@ -525,7 +525,7 @@
   border-color: var(--encre);
 }
 .option strong {
-  font-size: 15px;
+  font-size:17.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -539,7 +539,7 @@
   grid-column: 1 / -1;
   min-width: 0;
   color: var(--discret);
-  font-size: 11.5px;
+  font-size:13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -564,7 +564,7 @@
 .aide {
   display: block;
   margin-top: 10px;
-  font-size: 11.5px;
+  font-size:13px;
   line-height: 1.45;
   color: var(--discret);
 }
@@ -629,7 +629,7 @@
   }
   .search input {
     height: 44px;
-    font-size: 16px;
+    font-size:18.5px;
   }
   .search button {
     height: 44px;

@@ -19,7 +19,7 @@
   color-scheme: light;
   display: flex;
   flex-direction: column;
-  font: 400 14px/22px var(--police);
+  font:400 16px/22px var(--police);
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -98,7 +98,7 @@
   z-index: 5;
 }
 .logo {
-  font-size: 14px;
+  font-size:16px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -113,7 +113,7 @@
   gap: 2px;
   min-height: 40px;
   border-radius: var(--r-champ);
-  font-size: 15px;
+  font-size:17.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -131,7 +131,7 @@
   border: 1px solid var(--ligne-bouton);
   border-radius: var(--r-menu);
   background: var(--fond);
-  font-size: 14px;
+  font-size:16px;
   font-weight: 500;
 }
 .phone .role svg {
@@ -199,7 +199,7 @@
   border-radius: var(--r-menu);
   background: var(--encre);
   color: #fff;
-  font-size: 13px;
+  font-size:15px;
   line-height: 19px;
   font-weight: 500;
   text-align: center;
@@ -223,13 +223,13 @@
   margin: 0;
 }
 .phone h1 {
-  font-size: 18px;
+  font-size:20.5px;
   line-height: 26px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 .phone h2 {
-  font-size: 15px;
+  font-size:17.5px;
   line-height: 22px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -238,7 +238,7 @@
 .phone main > h2:first-child,
 .phone form > h2,
 .title h2 {
-  font-size: 18px;
+  font-size:20.5px;
   line-height: 26px;
 }
 .phone main > h1 + p,
@@ -251,7 +251,7 @@
   font-weight: 400;
 }
 .phone p {
-  font-size: 14px;
+  font-size:16px;
 }
 .phone main > p {
   display: flex;
@@ -272,7 +272,7 @@
 }
 .phone small {
   display: block;
-  font-size: 13px;
+  font-size:15px;
   line-height: 19px;
   white-space: pre-line;
 }
@@ -291,7 +291,7 @@
   border-radius: var(--r-menu);
   background: var(--fond);
   color: var(--encre);
-  font-size: 14px;
+  font-size:16px;
   font-weight: 500;
 }
 .phone :global(.routeLink) svg {
@@ -317,7 +317,7 @@
   background: var(--fond);
   box-shadow: var(--ombre-carte);
   color: var(--discret);
-  font-size: 12.5px;
+  font-size:14.5px;
   line-height: 17px;
 }
 .stats svg {
@@ -328,8 +328,8 @@
 }
 .stats b {
   color: var(--encre);
-  font-size: 22px;
-  line-height: 28px;
+  font-size:25.5px;
+  line-height:32px;
   font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -342,7 +342,7 @@
   padding: 10px 8px;
   gap: 10px;
   border-bottom: 1px solid var(--ligne);
-  font-size: 14px;
+  font-size:16px;
   text-align: left;
   justify-content: flex-start;
   border-radius: 0;
@@ -374,7 +374,7 @@
   border-radius: 50%;
   background: var(--actif);
   color: var(--encre-2);
-  font-size: 12px;
+  font-size:14px;
   line-height: 1;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -383,7 +383,7 @@
   flex: none;
   margin: 0 2px;
   color: var(--encre-2);
-  font-size: 13px;
+  font-size:15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -410,7 +410,7 @@
   border-radius: var(--r-pilule);
   background: var(--fond);
   color: var(--encre-2);
-  font-size: 11.5px;
+  font-size:13px;
   line-height: 1;
   font-weight: 500;
   white-space: nowrap;
@@ -462,11 +462,11 @@
   flex: 1;
 }
 .times small {
-  font-size: 12.5px;
+  font-size:14.5px;
   line-height: 17px;
 }
 .times b {
-  font-size: 15px;
+  font-size:17.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -489,7 +489,7 @@
   min-height: 52px;
   padding-block: 8px;
   font-weight: 500;
-  font-size: 14px;
+  font-size:16px;
   list-style: none;
   border-radius: var(--r-bouton);
 }
@@ -514,7 +514,7 @@
   font-weight: 500;
 }
 .card summary small {
-  font-size: 12.5px;
+  font-size:14.5px;
   line-height: 17px;
 }
 .card[open] > summary {
@@ -533,7 +533,7 @@
   border-radius: var(--r-champ);
   background: var(--fond);
   color: var(--encre);
-  font-size: 12.5px;
+  font-size:14.5px;
   font-weight: 500;
   font-style: normal;
 }
@@ -547,7 +547,7 @@
   border-radius: var(--r-menu);
   background: var(--encre);
   color: #fff;
-  font-size: 14px;
+  font-size:16px;
   font-weight: 500;
 }
 .phone .primary svg,
@@ -568,7 +568,7 @@
   border-radius: var(--r-menu);
   background: var(--fond);
   color: var(--encre);
-  font-size: 14px;
+  font-size:16px;
   font-weight: 500;
 }
 .phone .primary[aria-pressed] {
@@ -605,7 +605,7 @@
   border-radius: var(--r-menu);
   background: var(--fond);
   color: var(--encre);
-  font-size: 13.5px;
+  font-size:15.5px;
   line-height: 18px;
   font-weight: 500;
   text-align: center;
@@ -646,7 +646,7 @@
   display: block;
   margin: 16px 0 0;
   color: var(--encre-2);
-  font-size: 13px;
+  font-size:15px;
   line-height: 19px;
   font-weight: 500;
 }
@@ -660,7 +660,7 @@
   border-radius: var(--r-champ);
   background: var(--fond);
   color: var(--encre);
-  font: 400 16px/22px var(--police);
+  font:400 18.5px/22px var(--police);
   transition: border-color var(--d-survol) var(--courbe);
 }
 .phone :is(textarea, input)::placeholder {
@@ -677,7 +677,7 @@
 .phone textarea[readonly] {
   background: var(--subtil);
   color: var(--encre-2);
-  font-size: 14px;
+  font-size:16px;
 }
 .phone textarea:disabled {
   opacity: 0.6;
@@ -696,7 +696,7 @@
   position: relative;
   padding-left: 36px;
   min-height: 64px;
-  font-size: 14px;
+  font-size:16px;
 }
 .timeline li div {
   padding: 10px 0 12px;
@@ -787,7 +787,7 @@
   height: 20px;
 }
 .phone section small {
-  font-size: 12.5px;
+  font-size:14.5px;
   line-height: 17px;
 }
 
@@ -807,7 +807,7 @@
   border-radius: var(--r-menu);
   background: var(--fond);
   color: var(--encre-2);
-  font-size: 13.5px;
+  font-size:15.5px;
   line-height: 18px;
   font-weight: 500;
   text-align: left;
@@ -831,11 +831,11 @@
   display: grid;
   gap: 10px;
   margin: 18px 0 8px;
-  font-size: 13px;
+  font-size:15px;
   line-height: 19px;
 }
 .guidance > b {
-  font-size: 13px;
+  font-size:15px;
   font-weight: 600;
 }
 .guidance > div {
@@ -853,7 +853,7 @@
   border-radius: var(--r-menu);
   background: var(--bulle);
   color: var(--encre);
-  font-size: 14px;
+  font-size:16px;
   line-height: 22px;
   animation: monte var(--d-message) var(--courbe) both;
 }
@@ -866,7 +866,7 @@
   align-items: center;
   cursor: pointer;
   color: var(--encre);
-  font-size: 14px;
+  font-size:16px;
 }
 .phone .consent input {
   flex: none;
@@ -910,7 +910,7 @@
   min-height: 52px;
   border-radius: var(--r-bouton);
   color: var(--discret);
-  font-size: 11.5px;
+  font-size:13px;
   line-height: 14px;
   font-weight: 500;
 }

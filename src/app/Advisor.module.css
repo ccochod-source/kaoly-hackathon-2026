@@ -19,7 +19,7 @@
 .root small { display: block; font-size: var(--t-rubrique); font-weight: 400; color: var(--discret) }
 .root h1, .root h2 { margin: 0; font-weight: 600; color: var(--encre) }
 .root h1 { font-size: var(--t-titre-page); line-height: 1.35; letter-spacing: -.01em; margin-top: 2px }
-.root h2 { font-size: 15px; line-height: 1.4; letter-spacing: -.005em; margin: 4px 0 8px }
+.root h2 { font-size:17.5px; line-height: 1.4; letter-spacing: -.005em; margin: 4px 0 8px }
 .root p { color: var(--discret); margin: 8px 0 }
 
 /* Badge d'état : pilule bordée, point gris → vert quand la session tourne, gris qui pulse pendant un envoi. */
@@ -28,7 +28,7 @@
  height: 22px; padding: 0 9px;
  border: 1px solid var(--ligne); border-radius: var(--r-pilule);
  background: var(--fond); color: var(--encre-2);
- font-size: 11.5px; font-weight: 500; white-space: nowrap;
+ font-size:13px; font-weight: 500; white-space: nowrap;
 }
 .root .status::before {
  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--pale);
@@ -43,7 +43,7 @@
  min-height: 22px; height: 22px; padding: 0 8px;
  border: 0; border-radius: var(--r-piece);
  background: transparent; color: var(--discret);
- font: 500 11.5px/1 var(--police); letter-spacing: .02em;
+ font:500 13px/1 var(--police); letter-spacing: .02em;
  cursor: pointer; transition: background-color var(--d-survol) var(--courbe);
 }
 .root .lang button:not(.primary):hover { background: var(--survol); color: var(--encre) }
@@ -126,18 +126,18 @@
 /* Conversation. */
 .log {
  max-height: 46vh; overflow: auto; padding: 4px 6px 16px 0;
- white-space: pre-wrap; font-size: 14px; line-height: 22px;
+ white-space: pre-wrap; font-size:16px; line-height: 22px;
 }
 .log > div { animation: os-message var(--d-message) var(--courbe) both }
 /* La personne : à droite, bulle grise. */
 .log p {
  width: fit-content; max-width: 80%; margin: 16px 0 12px auto; padding: 7px 12px;
  border-radius: var(--r-menu); background: var(--bulle); color: var(--encre);
- font-size: 14px; line-height: 22px;
+ font-size:16px; line-height: 22px;
 }
 /* L'IA : texte libre sans bulle, avec son avatar rond blanc à bord intérieur. */
 .log > div > div, .log > h2 { position: relative; max-width: 92%; padding-left: 34px; color: var(--encre) }
-.log > h2 { font-size: 14px; line-height: 22px; font-weight: 500; margin: 6px 0 0 }
+.log > h2 { font-size:16px; line-height: 22px; font-weight: 500; margin: 6px 0 0 }
 .log > div > div::before, .log > h2::before {
  content: ""; position: absolute; left: 0; top: -1px;
  width: 24px; height: 24px; border-radius: 50%;
@@ -148,7 +148,7 @@
 .root:has(textarea:disabled) .log > div:last-child > div::before,
 .root:has(textarea:disabled) .log > h2::before { animation: os-respire 2.4s ease-in-out infinite }
 
-.slot p { font-size: 11.5px; line-height: 1.45; margin: 4px 2px 0; color: var(--discret) }
+.slot p { font-size:13px; line-height: 1.45; margin: 4px 2px 0; color: var(--discret) }
 
 /* Devis : carte. */
 .bill {
@@ -158,21 +158,21 @@
 }
 .bill .line, .bill .net { margin-top: 8px }
 .bill strong { font-weight: 500; color: var(--encre) }
-.bill .net { border-top: 1px solid var(--ligne); padding-top: 10px; font-size: 14px; font-weight: 600; color: var(--encre) }
+.bill .net { border-top: 1px solid var(--ligne); padding-top: 10px; font-size:16px; font-weight: 600; color: var(--encre) }
 .bill .net strong { font-weight: 600 }
-.sources { margin-top: 12px; font-size: 12px; color: var(--discret) }
+.sources { margin-top: 12px; font-size:14px; color: var(--discret) }
 .sources summary { cursor: pointer; font-weight: 500; color: var(--encre-2); border-radius: var(--r-petit) }
 .sources summary:hover { color: var(--encre) }
 .sources ul { margin: 6px 0 0; padding-left: 16px }
-.sources li { font-family: var(--mono); font-size: 11.5px; color: var(--discret) }
-.sources p { margin: 6px 0 0; font-size: 11.5px }
+.sources li { font-family: var(--mono); font-size:13px; color: var(--discret) }
+.sources p { margin: 6px 0 0; font-size:13px }
 
 @media (max-width: 780px) {
  .root .start { padding: 16px; margin: 12px auto }
- .root .start input, .root textarea { font-size: 16px; min-height: 44px }
+ .root .start input, .root textarea { font-size:18.5px; min-height: 44px }
  .root textarea { min-height: 96px }
  .root .lang button:not(.primary) { min-width: 44px; min-height: 40px; height: 40px }
- .root button:not(.primary), .root .primary { min-height: 44px; padding: 8px 12px; font-size: 14px }
+ .root button:not(.primary), .root .primary { min-height: 44px; padding: 8px 12px; font-size:16px }
  .grid { grid-template-columns: 100% }
  .grid > article { padding-right: 0 }
  .root aside { border-left: 0; border-top: 1px solid var(--ligne); padding: 16px 0 0; margin-top: 20px }
