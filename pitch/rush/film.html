@@ -1,54 +1,75 @@
-<!doctype html><html lang=en><meta charset=utf-8><title>Brévan OS · From breakdown to approval</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#010405;color:white;font:500 32px 'Helvetica Neue',Arial;overflow:hidden}
-main{width:1920px;height:1080px;position:relative;perspective:1600px;background:radial-gradient(ellipse at 70% 76%,#17445866,transparent 58%)}
-#photo{position:absolute;inset:0;background:linear-gradient(90deg,#010405 0%,#01040588 44%,transparent),url(../chef.png) center/cover}
-header,footer{position:absolute;left:100px;right:100px;display:flex;justify-content:space-between;align-items:center}header{top:68px;font-size:43px;letter-spacing:-2px;font-weight:650}footer{bottom:59px;font-size:22px;color:#b1ccdb}
-small{font:24px Menlo,monospace;text-transform:uppercase;letter-spacing:3px;color:#adefff}
-article{position:absolute;left:100px;top:340px;width:825px}h1{font-size:100px;line-height:1;letter-spacing:-6px;margin:36px 0;font-weight:550}em{color:#a7efff;font-style:normal}
-section{position:absolute;width:670px;left:1070px;top:170px;height:730px;padding:58px;background:linear-gradient(123deg,#bdf6ff88,#1b4557dd 19%,#06121af7 60%,#0a3446ee);border:2px solid #c6faff;border-radius:32px;box-shadow:inset 0 0 35px #8eeaff77,0 0 12px #90e7ff55;overflow:hidden}
-section:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 33%,#cffaff44,transparent 66%);transform:translateX(var(--shine))}
-h2{font-size:53px;letter-spacing:-2px;margin:23px 0 40px}p{margin:0;padding:22px 0;border-top:1px solid #a7efff57;font-size:34px;letter-spacing:-.7px}p span{display:block;color:#a6c8d6;font-size:23px;margin-bottom:8px}
-b{position:absolute;bottom:55px;left:55px;right:55px;text-align:center;border-radius:50px;background:#baf3ff;color:#061a21;padding:20px;font-size:31px}
-#light{position:absolute;left:720px;width:1350px;top:845px;height:140px;background:radial-gradient(ellipse,#dfffffc9,#50cfff44 22%,transparent 65%)}
-#rail{position:absolute;top:800px;left:108px;display:flex;gap:15px}i{width:74px;height:6px;background:#25414d}
-#flash{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#9eeaff64 48%,#ddffffb0 50%,transparent 60%)}
-section{padding:0;transform-origin:center;border-radius:22px;border:3px solid #a9efff;box-shadow:0 0 25px #84dbff5c;background:#000}section img{position:absolute;max-width:none}section:after{opacity:.28}#tap{position:absolute;border:5px solid #68dfff;background:#aaf6ff55;box-shadow:0 0 26px #47caff;width:70px;height:70px;border-radius:100%}h1{font-size:91px}
-</style><main><div id=photo></div><div id=light></div><header><div><em>///</em> Brévan OS</div><small>LYON　 /　 BISTROT LUMIÈRE</small></header><article></article><section></section><div id=rail></div><footer>Brévan OS　 /　 English screen translation　 /　 Demo case<span></span></footer><div id=flash></div></main>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Brévan OS · Product film</title>
+<style>*{margin:0}body{background:black;display:grid;place-items:center;height:100vh}canvas{width:min(100vw,177.778vh)}</style>
+<canvas width="1920" height="1080"></canvas>
 <script>
-const data=[
-['Customer','A breakdown','before lunch.','Service request','Equipment','Walk-in cooler','Problem','Cooling has stopped. Lunch service starts at noon.','Send request'],
-['Dispatch','One job.','One owner.','Assign a technician','Location','Lyon · 69003','Equipment','Walk-in cooler','Assign technician'],
-['Field service','The job reaches','the technician.','Today’s job','Customer','Bistrot des Halles','Issue','Cooler failure before lunch service','Start trip'],
-['Technician','Cooling returns.','A part is needed.','Service report','Work completed','Temporary restart','Next step','Replace the thermostat','Complete visit'],
-['Office','The report','becomes a quote.','Prepare quote','Work required','Thermostat replacement','Quote amount','€450','Save quote'],
-['Customer','One tap to','approve €450.','Review quote','Repair','Thermostat replacement','Total','€450','Accept quote'],
-['Confirmation','The decision','stays on file.','Service history','Customer','Bistrot des Halles','Quote','€450 · Accepted','✓  Approval saved'],
-['Paris + Lyon','Brévan OS','From fault to quote.']]
-const $=q=>document.querySelector(q),cl=x=>Math.max(0,Math.min(x,1)),ease=x=>1-(1-cl(x))**4
-let prev=-1
-async function draw(t){
-let n=Math.floor(t/5),s=t%5,a=data[n],k=ease(s/1.1),out=cl((s-4.5)*2)**2,u=$('section'),r=$('article'),hit=Math.sin(Math.PI*cl((s-3.5)/.5))
-if(n!==prev){prev=n;r.innerHTML='<small>'+a[0]+'</small><h1>'+a[1]+'<br><em>'+a[2]+'</em></h1>'
-u.innerHTML=n===7?'':'<img src="ui'+n+'.png"><div id=tap></div>'
-if(n!==7)await $('section img').decode()
-$('#rail').innerHTML=data.map((_,j)=>'<i style="'+(j<=n?'background:#aaf3ff;box-shadow:0 0 18px #65dfff':'')+'"></i>').join('')
-$('footer span').textContent='0'+(n+1)+'　/　08'}
-$('#photo').style.opacity=n===7?k:n===0?.35*(1-ease(s/4)):0
-$('#photo').style.transform='scale('+(1.08-.016*s)+')'
-$('#light').style.opacity=n===7?0:k*(1-out)
-$('#flash').style.transform='translateX('+(-110+220*cl(s/.76))+'%)'
-r.style.transform='translateY('+((1-k)*120-out*40)+'px)';r.style.opacity=k*(1-out)
-u.style.opacity=n===7?0:k*(1-out)
-u.style.transform='translate3d('+((1-k)*450-out*260)+'px,0,'+(-380*(1-k)+85*Math.sin(s*.64))+'px) rotateY('+(-37*(1-k)+8*Math.sin(s*1.14)-20*out)+'deg) rotateX('+(6-2*s)+'deg)'
-u.style.setProperty('--shine',(-126+260*cl(s/3.3))+'%')
-
-if(n===7)return
-const [cx,cy,w,h,tx,ty,mag]=[[770,356,460,695,770,586,1.35],[1090,440,790,590,1305,626,1.45],[770,397,460,770,775,333,1.26],[770,448,460,802,760,486,1.32],[1280,510,490,616,1310,620,1.4],[770,558,460,738,770,795,1.42],[770,562,460,710,770,688,1.42]][n]
-const q=cl((s-1.25)/1.85)**2*(3-2*cl((s-1.25)/1.85)),f=(n===1?995/w:790/h),z=1+(n===4?.14:.01)*q,W=w*f,H=h*f
-let x=Math.max(w/z/2,Math.min(1540-w/z/2,cx+(tx-cx)*q*.04)),y=Math.max(h/z/2,Math.min(950-h/z/2,cy+(ty-cy)*q*.73))
-u.style.width=W+'px';u.style.height=H+'px';u.style.top=(534-H/2)+'px';u.style.left=((n===1?1340:1370)-W/2)+'px'
-$('section img').style='width:'+1540*f*z+'px;left:'+(W/2-x*f*z)+'px;top:'+(H/2-y*f*z)+'px'
-$('#tap').style='left:'+(W/2+(tx-x)*z*f-35)+'px;top:'+(H/2+(ty-y)*z*f-35)+'px;opacity:'+([0,1,4,5].includes(n)?cl(1-Math.abs(s-3.68)*2):0)+';transform:scale('+(s-3+.2)+')'
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false})
+const imgs={},cl=v=>Math.min(1,Math.max(0,v)),mix=(a,b,u)=>a+(b-a)*u,smooth=t=>cl(t)**2*(3-2*cl(t))
+const ready=Promise.all(['chef','ui0','ui1','live1','ui3','ui4','ui5','ui6','live13'].map(async name=>{let im=imgs[name]=new Image;im.src=name+'.png';await new Promise((ok,err)=>{im.onload=ok;im.onerror=()=>err(Error(name))})}))
+const scenes=[
+['chef','Lyon   /   Bistrot Lumière',[[0,240,136,480],[1.1,232,147,431],[2.65,165,184,233],[3.62,155,185,223],[5.6,214,144,390]],[[0,330,202],[1.6,115,137],[2.85,121,194],[3.5,124,193],[4.42,179,156]]],
+['ui0','Customer   /   Request a repair',[[-.7,240,105,365],[.85,240,85,245],[2.6,240,145,192],[3.8,240,163,174],[5.6,240,148,290]],[[0,217,73],[1.1,199,116],[2.6,281,142],[3.54,247,182],[5,247,182]]],
+['ui1','Dispatch   /   Assign a technician',[[-.6,240,135,480],[.75,240,138,472],[2.25,313,151,284],[3.7,317,178,245],[5.6,295,149,349]],[[0,64,78],[1.5,262,92],[2.3,247,197],[3.55,406,195],[4.8,406,195]]],
+['live1','Route planner   /   Lyon',[[-.6,240,161,480],[.9,240,161,480],[2.25,146,101,275],[3.1,130,100,253],[4.65,240,161,480],[5.6,240,161,480]],[[0,329,264],[1,289,63],[2.4,79,103],[3.02,82,102],[4.5,323,259]]],
+['ui3','Technician   /   Record the fix',[[-.6,240,106,291],[.85,240,92,203],[2.3,240,136,184],[3.8,240,151,173],[5.6,240,150,300]],[[0,210,61],[.9,244,87],[2.4,281,143],[3.7,285,150],[5,256,166]]],
+['ui4','Office   /   Offer the repair for €450',[[-.6,240,135,480],[.65,240,135,480],[2,376,145,208],[3.62,400,178,160],[5.6,334,155,292]],[[0,92,159],[1.1,397,124],[1.98,375,177],[2.92,383,178],[3.65,411,193],[5,411,193]]],
+['ui5','Customer   /   Accept the €450 repair',[[-.6,240,141,330],[.7,240,98,257],[2.42,240,212,190],[3.18,240,227,170],[4.16,240,213,181],[5.6,240,165,290]],[[0,184,67],[1.43,190,138],[2.47,211,219],[2.96,243,246],[3.42,243,246],[4.5,278,219]]],
+['live13','Finance   /   All overdue bills in the Paris region',[[-.6,240,135,480],[.8,225,129,440],[2.4,131,90,248],[3.6,109,91,198],[5,122,89,232]],[[0,84,66],[1.55,44,103],[2.56,77,104],[3.8,81,104],[5,101,107]]]]
+const clicks=[8.66,13.68,20.98,26.99,28.76,33.08]
+function tween(keys,t){
+ let i=1;while(i<keys.length-1&&t>keys[i][0])i++
+ const a=keys[i-1],b=keys[i],u=smooth((t-a[0])/(b[0]-a[0]))
+ return a.slice(1).map((v,j)=>mix(v,b[j+1],u))
+}
+function pointer(x,y,t,alpha){
+ c.save();c.globalAlpha=alpha;c.translate(x,y)
+ let dt=t-Math.max(-5,...clicks.filter(a=>t>=a))
+ if(dt<.52){let a=dt/.52;c.fillStyle='rgba(0,137,255,'+.32*(1-a)+')';c.strokeStyle='rgba(0,146,255,'+(1-a)+')';c.lineWidth=5;c.beginPath();c.arc(0,0,13+63*(1-(1-a)**3),0,7);c.fill();c.stroke()}
+ let k=1-.26*Math.sin(Math.PI*cl(dt/.21));c.scale(k,k);c.shadowBlur=9;c.shadowColor='#00152999';c.shadowOffsetY=4;c.fillStyle='#06192b';c.strokeStyle='white';c.lineWidth=3.6;c.lineJoin='round'
+ let tip=new Path2D('M0 0 L6 49 L17 37 L28 57 L38 51 L27 32 L44 30 Z')
+ c.fill(tip);c.stroke(tip);c.restore()
+}
+function page(i,t){
+ let [name,label,cam,path]=scenes[i],s=t-i*5,[x,y,w]=tween(cam,s),[px,py]=tween(path,s)
+ if(i===0){
+ c.drawImage(imgs.chef,0,0,1920,1080)
+ let shade=c.createLinearGradient(0,0,1400,0);shade.addColorStop(0,'#000911dd');shade.addColorStop(1,'#00000000')
+ c.fillStyle=shade;c.fillRect(0,0,1920,1080)
+ ;['Lunch starts at noon.','The cooler is down.','The chef needs a repair.'].forEach((line,j)=>{
+ let a=smooth((t-.58*j)/.65)
+ c.save();c.globalAlpha=a;c.fillStyle=['#ffffff','#aef4ff','#ffffff'][j];c.font=j===2?'500 53px Helvetica,Arial':'bold 91px Helvetica,Arial';c.fillText(line,100,402+j*121+(1-a)*36);c.restore()
+ })
+ return
+ }
+ let scale=1920/w,dx=960-x*scale,dy=540-y*scale
+ c.save();c.translate(dx,dy);c.scale(scale,scale)
+ function show(im){c.drawImage(imgs[im],0,0,480,296.104)}
+ show(name)
+ if(i===6&&s>3.1){c.globalAlpha=smooth((s-3.1)/.32);show('ui6');c.globalAlpha=1}
+ // Wipe on the original pixels as the user types or dictates.
+ if(i===1||i===4||i===5){
+ let [l,r,top,end,from,to]=i===5?[353,368,172,181,2.1,2.8]:i===4?[176,302,139,150,1.15,3.54]:[176,295,137,149,.85,2.67]
+ let f=cl((s-from)/(to-from)),cut=l+(r-l)*(i===5?Math.floor(f*3)/3:f)
+ if(f<1){c.fillStyle=i===5?'#f7f7f7':'white';c.fillRect(cut,top,r-cut,end-top)}
+ if(s>from-.12&&s<to+.2){c.fillStyle='#0766f4';c.fillRect(cut,top+1,.48,end-top-2)}
+ }
+ c.restore()
+ pointer(dx+px*scale,dy+py*scale,t,cl((s+.05)*3)*cl((4.76-s)*3))
+}
+function draw(t){
+ c.imageSmoothingQuality='high'
+ let n=Math.min(7,Math.floor(t/5)),s=t%5
+ let boundary=Math.round(t/5)
+ if(boundary>0&&boundary<8&&Math.abs(t-boundary*5)<.51){
+ let a=cl((t-boundary*5+.51)/1.02),k=a<.5?4*a*a*a:1-4*(1-a)**3
+ let vertical=boundary===4||boundary===6,sign=boundary===3?-1:1,X=vertical?0:1920*sign,Y=vertical?1080:0
+ for(let j=0;j<2;j++){c.save();c.translate((j-k)*X,(j-k)*Y);c.beginPath();c.rect(-.5,-.5,1921,1081);c.clip();page(boundary+j-1,t);c.restore()}
+ let g=vertical?c.createLinearGradient(0,(1-k)*1080-140,0,(1-k)*1080+140):c.createLinearGradient((sign>0?1-k:k)*1920-140,0,(sign>0?1-k:k)*1920+140,0)
+ g.addColorStop(0,'#03172a00');g.addColorStop(.47,'#08293944');g.addColorStop(.5,'#b1f5ffcc');g.addColorStop(.54,'#5bd5ff35');g.addColorStop(1,'#00aaff00');c.fillStyle=g;c.fillRect(0,0,1920,1080)
+ }else page(n,t)
+ c.save();c.globalAlpha=smooth((s-.12)/.5)*smooth((4.88-s)/.5)
+ c.font='500 29px Helvetica,Arial';let title=scenes[n][1],l=c.measureText(title).width
+ c.translate(42,960+25*(1-c.globalAlpha));c.beginPath();c.roundRect(0,0,l+128,73,37);c.fillStyle='#051521ef';c.fill();c.strokeStyle='#94e8ff99';c.stroke()
+ c.fillStyle='#9cefff';c.fillText('0'+(n+1),26,47);c.fillStyle='white';c.fillText(title,89,47);c.restore()
+ c.fillStyle='#22bde7';c.fillRect(0,1075,t*48,5)
 }
 </script></html>
