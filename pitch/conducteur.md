@@ -1,61 +1,59 @@
 # Brévan OS — The €1 million turnaround
 
-Open Brevan.html in Chrome. Select Add ad for the opening film, then Play pitch. Space pauses or resumes. The arrow keys change slides. F toggles full screen.
+Open Brevan.html in Chrome and select Play pitch. Space pauses or resumes. The arrow keys change slides. F toggles full screen. The closing film plays automatically. Total runtime is 2 minutes 56 seconds.
 
-The times assume a 40-second ad. Without it, start on Our plan and subtract 40 seconds from each cue. The eight spoken sections total 100 seconds. The demo runs for 40 seconds.
-
-## 00:00–00:40 · Opening film
-
-The team will supply the ad separately.
-
-## 00:40–00:54 · The turnaround · Speaker 1
+## 00:00–00:14 · The turnaround · Speaker 1
 
 “We’re keeping all 150 people. No layoffs. No new hires. If sending prices sooner helps us win 105 more jobs, we could earn an extra 230 thousand euros after costs in year one.”
 
-## 00:54–01:08 · The opportunity · Speaker 1
+## 00:14–00:28 · The opportunity · Speaker 1
 
 “When we sent a price within three days, about 42 in every hundred said yes. When we took longer, only 31 did. Let’s see how we can move faster.”
 
-## 01:08–01:48 · Product walkthrough · Speaker 2
+## 00:28–01:08 · Product walkthrough · Speaker 2
 
 Speak over the music. Each line starts on the next cut.
 
 | Pitch time | Screen | What to say |
 |---|---|---|
-| 01:08 | Lyon restaurant | “Lunch starts at noon. The restaurant’s cooler just stopped working.” |
-| 01:13 | Customer | “The chef opens Brévan and sends a repair request.” |
-| 01:18 | Dispatch | “The dispatcher assigns the job to an available technician.” |
-| 01:23 | Route | “Here’s a sample route across Lyon. Eighteen minutes without traffic.” |
-| 01:28 | Report | “Cooling is back. The technician flags a thermostat replacement.” |
-| 01:33 | Price | “The office offers to replace the thermostat for 450 euros.” |
-| 01:38 | Approval | “The customer approves on their phone. The decision stays on file.” |
-| 01:43 | Finance | “Across the business, finance can spot bills that need follow-up.” |
+| 00:28 | Lyon restaurant | “Lunch starts at noon. The restaurant’s cooler just stopped working.” |
+| 00:33 | Customer | “The chef opens Brévan and sends a repair request.” |
+| 00:38 | Dispatch | “The dispatcher assigns the job to an available technician.” |
+| 00:43 | Route | “Here’s a sample route across Lyon. Eighteen minutes without traffic.” |
+| 00:48 | Report | “Cooling is back. The technician flags a thermostat replacement.” |
+| 00:53 | Price | “The office offers to replace the thermostat for 450 euros.” |
+| 00:58 | Approval | “The customer approves on their phone. The decision stays on file.” |
+| 01:03 | Finance | “Across the business, finance can spot bills that need follow-up.” |
 
 The map is a separate example. The last screen is a portfolio view. The approved quote is not a paid invoice. Screens use English translations of the live French interface.
 
-## 01:48–01:58 · One report · Speaker 2
+## 01:08–01:18 · One report · Speaker 2
 
 “Why was that so quick? The office saw the technician’s report immediately. Nobody had to wait for paperwork or call back for details.”
 
-## 01:58–02:10 · Cash · Speaker 2
+## 01:18–01:30 · Cash · Speaker 2
 
 “Now look at the whole business. Nearly 668 thousand euros are overdue. Brévan shows the team where to check payments and which customers may need a reminder.”
 
-## 02:10–02:22 · New sales · Speaker 1
+## 01:30–01:42 · New sales · Speaker 1
 
 “Each square is an offer. Six more yeses per hundred is our hypothesis. Across the 1,756 offers we sent late, that’s about 105 extra jobs.”
 
-## 02:22–02:39 · Economics · Speaker 1
+## 01:42–01:59 · Economics · Speaker 1
 
 “Those jobs could bring in 1.16 million euros in sales. At a 25 percent margin, that leaves 290 thousand euros. After a 60 thousand euro budget, we keep nearly 230 thousand. That’s a 383 percent return.”
 
-## 02:39–02:51 · Break-even · Speaker 1
+## 01:59–02:11 · Break-even · Speaker 1
 
 “Do we need all 105 jobs to cover our costs? No. At the average margin, the twenty-second job pays for the entire year.”
 
-## 02:51–03:00 · Close · Speaker 1
+## 02:11–02:20 · Close · Speaker 1
 
 “Same 150 people. Over a million in potential sales. Nearly 230 thousand after costs. Let’s prove it.”
+
+## 02:20–02:56 · Closing film
+
+Let the film play with sound. No commentary.
 
 ## Investor questions
 
