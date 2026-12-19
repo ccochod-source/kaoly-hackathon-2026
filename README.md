@@ -6,11 +6,11 @@
 
 *From call to booked repair.* No login required. Choose **Client** to start.
 
-BREVAN OS gives the office a technician’s findings as soon as the visit ends, so a customer can approve the next repair while the problem is still fresh.
+BREVAN OS helps refrigeration teams win more work and collect outstanding bills with the same 150 employees. Dispatch assigns the repair, the technician’s report reaches the office as soon as it is saved, and the customer can accept the price online. Finance can also see which overdue bills need a closer look.
 
-![AI Agent Orchestration Chart](docs/visuals/agents.png)
+In the year-one scenario, six extra wins per 100 late offers would mean **€1.16M in additional sales and €229,695 after estimated project costs**. The finance view separately flags **€667,758 in overdue invoices** for staff to review and follow up. [Business assumptions and evidence](ARCHITECTURE.md#what-the-business-can-gain)
 
-[Download the BuilderBase chart](docs/visuals/agents.png) · [Explore the system diagram](docs/visuals/runtime.png) · [Browse all 23 views](pitch/front-tour.md)
+[Follow a repair through the application](ARCHITECTURE.md#how-a-repair-moves-through-the-business) · [Browse all 23 views](pitch/front-tour.md)
 
 ## Where a week disappears
 
@@ -47,7 +47,7 @@ Randomize faster handling within branch and deal size. Compare acceptance after 
 
 ![How BREVAN OS runs](docs/visuals/runtime.png)
 
-Codex and Claude Code divided implementation and review through [issue #1](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1). The [advisor](src/modules/browser/orchestrator.ts) asks about risks, checks customer records and presents booking choices. Dispatch and pricing run in TypeScript. An operator must confirm the appointment and record customer approval. Live telephone calls still require validation.
+The advisor asks about risks, checks customer records and presents booking choices. Dispatch and pricing run in TypeScript. An operator must confirm the appointment and record customer approval. Live telephone calls still require validation.
 
 ## Try it locally
 
@@ -61,6 +61,12 @@ TERRAIN_DEMO=1 npm run dev -- --hostname 127.0.0.1
 ```
 
 Run `python3 pitch/case.py` for the [sales analysis](pitch/case.py). See [architecture and tests](ARCHITECTURE.md) for database checks, the voice path and failure cases. Type checking and build passed. The test run recorded 67 passes and three skips.
+
+## Hackathon submission chart
+
+![AI Agent Orchestration Chart](docs/visuals/agents.png)
+
+[Download the BuilderBase chart](docs/visuals/agents.png)
 
 ## Sources and credits
 

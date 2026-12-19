@@ -2,7 +2,59 @@
 
 [Open the product](https://brevan-os-cc26.vercel.app) · [Presentation](https://brevan-pitch-cc26.vercel.app) · [Watch the walkthrough](https://brevan-pitch-cc26.vercel.app/demo.mp4)
 
-Follow a failed cooler in Lyon through two decisions. Can a technician attend, and will the customer approve the work? The [workspace](src/app/page.tsx) carries a request through assignment, field report and approval of a follow-up price. The [advisor](src/app/Advisor.tsx) handles a different decision during intake. It can book a visit and create a demo order after explicit consent. The distinction matters when tracing a sale. Neither flow proves that money changed hands.
+BREVAN OS connects the people who handle a refrigeration breakdown, from the restaurant that reports it to the office that prices the follow-up work. Each person sees the same repair at the stage where they need to act.
+
+## How a repair moves through the business
+
+```mermaid
+flowchart LR
+    A["Restaurant<br/>Reports a breakdown"] --> B["Dispatcher<br/>Checks the request and assigns a technician"]
+    B --> C["Technician<br/>Records the work and any follow-up"]
+    C --> D["Office<br/>Uses the report to prepare a price"]
+    D --> E["Restaurant<br/>Reviews and accepts the offer"]
+    E --> F["Office<br/>Can see the approval on the job"]
+    B & C & D & E --> G[("Shared job record<br/>Status, technician, report, quote and approval")]
+```
+
+| Who | What they do in the application | What the next person gets |
+|---|---|---|
+| Customer | Creates a request with the site, equipment and symptoms | A repair request the dispatcher can act on |
+| Dispatcher | Selects a technician. The map can estimate a route without traffic | An assigned job in the technician's view |
+| Technician | Marks departure and arrival, records the repair and flags follow-up | A field report with the facts needed to price the next job |
+| Office | Opens the same job, checks the report and saves an offer | The price appears in the customer's tracking view |
+| Customer | Accepts the offer online | Approval is saved and visible after refresh |
+| Management | Reviews blocked jobs, late offers and overdue bills across the business | Worklists for parts, sales follow-up and collections |
+
+In the filmed Lyon case, a restaurant reports a cooler failure. The technician restores cooling temporarily and flags a thermostat replacement. The office offers the replacement for €450 and the restaurant accepts it. The finance view uses historical invoices from the wider business. The demo ends at quote approval. [Role walkthrough](pitch/front-tour.md) · [Watch the product demo](https://brevan-pitch-cc26.vercel.app/demo.mp4)
+
+## What the business can gain
+
+- **Less time lost at handoffs.** The office can price follow-up work from the technician’s saved report. In the case interviews, a sales assistant describes waiting up to a week to discover handwritten requests and spending roughly an hour per day answering customers chasing prices. These are reported pain points. The demo verifies the handoff, and a pilot would measure time saved. [Sales assistant interview](data/context-en/entretiens/13_adv_devis.md)
+- **More work won with the same 150 employees.** Offers sent within three days were accepted in 41.5% of cases, compared with 30.9% later. If the team wins six more jobs for every 100 late offers, the modeled result is **105 extra jobs, €1.16M in additional annual sales and €229,695 in contribution after a €60,000 project budget** at a 25% margin. The pilot must verify the improvement and whether existing crews can deliver the extra jobs. [Reproducible calculation](pitch/case.py)
+- **A clearer place to start collecting cash.** The finance view identifies **755 overdue Paris-region invoices totaling €667,758** with no recorded reminder. Staff can check balances and disputes before following up. Collections are tracked separately from sales and margin. [Business evidence](DEBRIEF-BUSINESS.md)
+
+## How the application connects the four roles
+
+```mermaid
+flowchart LR
+    subgraph UI["Next.js on Vercel"]
+      R["Customer · dispatch · technician · management"]
+      W["Shared job workspace"]
+      A["Intake advisor"]
+      R --> W
+      R --> A
+    end
+    W -->|"Read or update a job"| V["Same-origin Vercel API gateway"]
+    A -->|"Send a text or voice turn"| V
+    V -->|"HTTPS through Cloudflare"| O["OVH application"]
+    O --> M["Workspace endpoint<br/>Validate job transitions and save changes"]
+    O --> B["Advisor orchestrator<br/>Customer lookup, triage, pricing and slots"]
+    B -->|"Optional text extraction or transcription"| L["OpenAI"]
+    M --> P[("PostgreSQL<br/>Imported reference data and isolated demo changes")]
+    B --> P
+```
+
+The workspace and the advisor serve two distinct moments. The workspace follows the repair and its follow-up offer. The advisor helps a dispatcher qualify a request and book a visit. The advisor can ask about exposed food, look up customer and equipment records, and show a price and available slots. Booking requires the operator to select a slot and record agreement. TypeScript domain handlers compute price and check availability. Text entry remains available if transcription fails.
 
 ![Runtime](docs/visuals/runtime.png)
 
@@ -90,29 +142,7 @@ The [page](src/app/page.tsx#L83-L142) polls every five seconds, skips refreshes 
 
 Outside public demo mode the workspace delegates to the [local terrain route](src/app/api/terrain/route.ts), which uses JSON files. It and the [private desk](src/app/api/desk/route.ts) require explicit enablement and loopback access. Public [API restrictions](src/server/http.ts#L77-L95) limit customer and job listings to demo records and block general search. Keep raw exports and local state out of deployment bundles.
 
-## How the team built and checked it
-
-![AI orchestration](docs/visuals/agents.png)
-
-The team used **issue #1** to coordinate parallel work, report findings and flag integration conflicts. Codex workstreams covered import, backend contracts, business analysis and the role interfaces. The [frontend handoff record](REPRISE-CODEX.md) identifies six parallel components covering Shell, Home, Dispatch, Mobile, Desk and Insights. They share [types and role definitions](src/app/shared.ts) and a common page controller.
-
-Claude Code workstreams covered voice intake, advisor controls, the [director event feed](src/app/LiveDirector.tsx), demo preparation and independent QA. Reviewers checked HTTP journeys and recalculated business figures. Human integration brought the branches together. The [registry generator](registry.mjs), schema checks and journey tests give contributors common checks across ownership boundaries.
-
-### Build responsibilities and evidence
-
-These workstreams describe the development process. The running service uses the advisor and domain modules shown above.
-
-| Workstream | Handoff | Inspect |
-|---|---|---|
-| Product and contract | Two builders agreed on the role journey and API boundaries | [Issue 1](https://github.com/ccochod-source/kaoly-hackathon-2026/issues/1) · [API specification](implementation/shared/API-SPECIFICATION.yaml) |
-| Codex import and storage | Preserve row identity and separate reference data from edits | [Importer](etl/import_data.py) · [SQL migrations](supabase/migrations) |
-| Codex backend | Implement jobs, prices and slot checks against the shared contract | [Jobs](src/modules/jobs) · [Sales](src/modules/sales) · [Dispatch](src/modules/dispatch) |
-| Codex frontend | Shell, Home, Dispatch, Mobile, Desk and Insights share one selected job | [Page controller](src/app/page.tsx) · [Role definitions](src/app/shared.ts) |
-| Claude Code advisor and voice | Collect the symptom, ask about exposed food, route a turn and handle microphone failure | [Advisor](src/app/Advisor.tsx) · [Voice tool](src/app/VoiceAgent.tsx) · [Tests](src/app/VoiceAgent.test.ts) |
-| Claude Code review and director view | Surface session events and check failure cases | [Director](src/app/LiveDirector.tsx) · [Director tests](src/app/LiveDirector.test.ts) |
-| Integration and verification | Compare replay, collision and end-to-end outcomes | [HTTP journey](tests/integration/journey.mjs) · [CI](.github/workflows/backend.yml) |
-
-### Two calculations to keep separate
+## How the financial views differ
 
 The profitability screen defaults to 400 late **replacement** offers and a three-point gain, charging the subscription alone. The presentation models 1,756 late offers **across all categories**, with a six-point gain and a wider cost budget. The smaller group overlaps the larger one. Never sum their gains.
 
