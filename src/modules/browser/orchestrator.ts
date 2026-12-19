@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import type {Context, Row, Site} from '../../lib/bo'
-import {extract, hasSymptom, type Extractor} from './extract'
+import {exposureUnknown, extract, hasSymptom, yesNo, type Extractor} from './extract'
 
 // Orchestrateur commun texte, micro et téléphone. Il n'applique aucune règle métier lui-même :
 // priorité, contrat, prix et disponibilité viennent des autres domaines via ctx.invoke.
@@ -12,9 +12,10 @@ type Pick = {id:string; label:string}
 export type CallState = {
  callId:string; channel:'browser'|'phone'; nonce:number; hours:number
  city?:string; site?:Site; symptoms?:string; symptomsAi?:boolean; ambiguous?:boolean; unknownCity?:string
+ exposure?:'yes'|'no'|'unknown'; exposureTries?:number
  query?:string; matches?:Pick[]; newCustomer?:boolean; address?:string
  customerId?:string; customerLabel?:string; equipment?:Pick[]; equipmentId?:string|null
- jobId?:string; priority?:string; jobVersion?:number
+ jobId?:string; priority?:string; jobVersion?:number; questions?:string[]; answers?:string[]; relayed?:boolean
  quote?:Row; candidates?:Cand[]; rejections?:Row[]
  slot?:Cand; offerId?:string; consent?:{slotAt?:string; quoteAt?:string}
  assignmentId?:string; eta?:string; orderId?:string; refused?:boolean
@@ -37,6 +38,12 @@ const M = {
   unknown:(c:string)=>`« ${c} » n’est pas dans nos zones (Île-de-France, métropole de Lyon). Pouvez-vous préciser la commune ?`,
   askSymptoms:'Que se passe-t-il exactement : quel équipement, quel symptôme, y a-t-il de la marchandise en jeu ?',
   askName:(c:string)=>`Noté (${c}). Quel est le nom de l’établissement ?`,
+  exposure:'Perte de froid notée. Des marchandises sont-elles exposées ou le service est-il bloqué ?',
+  exposureAgain:'Je n’ai pas compris la réponse. Des marchandises sont-elles exposées ou le service est-il bloqué ? Répondez par oui ou par non.',
+  exposureUnknown:'Exposition non confirmée : la mission est qualifiée sans cette information.',
+  exposedYes:'marchandises exposées ou service bloqué (réponse du client)',
+  exposedNo:'aucune marchandise exposée, service non bloqué (réponse du client)',
+  questions:(j:string,p:string,q:string)=>`Mission ${j}, priorité ${p}. Avant les créneaux, à demander au client : ${q} Notez sa réponse, ou continuez.`,
   matches:(n:number,q:string)=>n?`${n} fiche(s) trouvée(s) pour « ${q} ». Le conseiller sélectionne la bonne fiche, ou crée un client de démonstration.`:`Aucune fiche pour « ${q} ». Le conseiller relance la recherche ou crée un client de démonstration.`,
   askAddress:(n:string)=>`Pour créer la fiche de démonstration « ${n} », quelle est l’adresse de l’établissement ?`,
   equipment:(l:string)=>`Fiche ${l}. Quelle machine est concernée ?`,
@@ -51,7 +58,7 @@ const M = {
   invalid:'Commande non reconnue ou hors étape.',
   hours:(h:number)=>`Durée estimée ${h} h : devis et options recalculés.`,
   locked:'La réservation est faite : cette modification n’est plus possible ici.',
-  L:{pick:'Choisir',new:'Créer un client de démonstration',search:'Nouvelle recherche',none:'Machine non précisée',slot:'Retenir ce créneau',accept:'Accord client sur ce devis',refuse:'Refus du client',hours:'Modifier la durée',retry:'Réessayer'}
+  L:{pick:'Choisir',new:'Créer un client de démonstration',search:'Nouvelle recherche',none:'Machine non précisée',slot:'Retenir ce créneau',accept:'Accord client sur ce devis',refuse:'Refus du client',hours:'Modifier la durée',retry:'Réessayer',yes:'Oui : marchandises exposées ou service bloqué',no:'Non : rien d’exposé, service possible',next:'Continuer vers les créneaux'}
  },
  en:{
   askBoth:'Noted. Which city is the site in, and what exactly is happening with the equipment?',
@@ -60,6 +67,12 @@ const M = {
   unknown:(c:string)=>`“${c}” is outside our areas (Île-de-France, Lyon area). Which town exactly?`,
   askSymptoms:'What exactly is happening: which unit, which symptom, is any stock at risk?',
   askName:(c:string)=>`Noted (${c}). What is the name of the business?`,
+  exposure:'Cooling loss noted. Are any goods exposed, or is service blocked?',
+  exposureAgain:'I did not catch the answer. Are any goods exposed, or is service blocked? Please answer yes or no.',
+  exposureUnknown:'Exposure not confirmed: the job is qualified without this information.',
+  exposedYes:'goods exposed or service stopped (customer answer)',
+  exposedNo:'no goods exposed, service not stopped (customer answer)',
+  questions:(j:string,p:string,q:string)=>`Job ${j}, priority ${p}. Before the slots, ask the customer: ${q} Note the answer, or continue.`,
   matches:(n:number,q:string)=>n?`${n} record(s) found for “${q}”. The dispatcher picks the right one, or creates a demo customer.`:`No record for “${q}”. The dispatcher searches again or creates a demo customer.`,
   askAddress:(n:string)=>`To create the demo record “${n}”, what is the site address?`,
   equipment:(l:string)=>`Record ${l}. Which unit is affected?`,
@@ -74,7 +87,7 @@ const M = {
   invalid:'Unknown command or wrong step.',
   hours:(h:number)=>`Estimated duration ${h} h: quote and options recomputed.`,
   locked:'The booking is done: this change is no longer possible here.',
-  L:{pick:'Select',new:'Create demo customer',search:'New search',none:'Unit not specified',slot:'Select this slot',accept:'Customer agrees to this quote',refuse:'Customer refuses',hours:'Change duration',retry:'Retry'}
+  L:{pick:'Select',new:'Create demo customer',search:'New search',none:'Unit not specified',slot:'Select this slot',accept:'Customer agrees to this quote',refuse:'Customer refuses',hours:'Change duration',retry:'Retry',yes:'Yes: goods exposed or service blocked',no:'No: nothing exposed, service running',next:'Continue to slots'}
  }
 }
 type Msg = typeof M.fr
@@ -123,6 +136,15 @@ function resetProposal(s:CallState) {
  s.nonce += 1
 }
 
+// Procédure §2 : la question d'exposition est posée avant POST jobs. La réponse est ajoutée aux symptômes
+// en clair ; la priorité reste calculée par jobs. Les questions de POST diagnosis passent avant dispatch/options.
+const exposurePending = (s:CallState) => !s.jobId && s.exposure===undefined && !!s.symptoms && exposureUnknown(s.symptoms)
+const questionsPending = (s:CallState) => !!s.jobId && !!s.questions?.length && !s.relayed
+function answerExposure(s:CallState, answer:'yes'|'no', m:Msg) {
+ s.exposure = answer
+ s.symptoms = s.symptoms+' / '+(answer==='yes'?m.exposedYes:m.exposedNo)
+}
+
 // Applique l'entrée au dossier. Renvoie un avertissement éventuel à préfixer à la réponse.
 export async function applyInput(s:CallState, input:Input, ctx:Context, deps:Deps):Promise<string|undefined> {
  const m:Msg = M[ctx.locale] ?? M.fr
@@ -137,11 +159,19 @@ export async function applyInput(s:CallState, input:Input, ctx:Context, deps:Dep
    if(x.symptoms && !(s.symptoms??'').includes(x.symptoms)) { s.symptoms = [s.symptoms,x.symptoms].filter(Boolean).join(' / ').slice(0,1000); if(x.source==='openai') s.symptomsAi = true }
    return
   }
+  if(exposurePending(s)) {
+   const answer = yesNo(input.text)
+   if(answer) { answerExposure(s,answer,m); return }
+   s.exposureTries = (s.exposureTries??0)+1
+   if(s.exposureTries<2) return // la question est reposée une fois
+   s.exposure = 'unknown'; return m.exposureUnknown
+  }
   if(!s.customerId && !s.jobId) {
    if(!s.query) s.query = input.text.slice(0,120)
    else if(s.newCustomer && !s.address) s.address = input.text.slice(0,200)
    return
   }
+  if(questionsPending(s)) { s.answers = [...(s.answers??[]),input.text.slice(0,500)].slice(-5); s.relayed = true; return }
   return m.waiting // une parole libre ne confirme jamais rien
  }
  if(ctx.role!=='dispatcher') fail(403)
@@ -149,6 +179,14 @@ export async function applyInput(s:CallState, input:Input, ctx:Context, deps:Dep
  const nonceOk = () => a1===('n'+s.nonce)
  switch(input.name) {
   case 'reprendre': return
+  case 'exposition': case 'exposure': {
+   const v = (a0??'').toLowerCase(), answer = v==='oui'||v==='yes' ? 'yes' : v==='non'||v==='no' ? 'no' : undefined
+   if(!answer || !exposurePending(s)) return m.invalid
+   answerExposure(s,answer,m); return
+  }
+  case 'continuer': case 'continue':
+   if(!questionsPending(s)) return m.invalid
+   s.relayed = true; return
   case 'recherche':
    if(s.jobId || !input.args.length) return m.invalid
    s.query = input.args.join(' ').slice(0,120); delete s.matches; s.newCustomer = false; return
@@ -206,6 +244,10 @@ export async function advance(s:CallState, ctx:Context, depth=0):Promise<Reply> 
   return {reply,actions:[]}
  }
  if(!symptomsOk) return {reply:m.askSymptoms,actions:[]}
+ if(exposurePending(s)) return {reply:s.exposureTries?m.exposureAgain:m.exposure,actions:[
+  {type:'answer_exposure',label:L.yes,text:'/exposition oui',answer:'yes'},
+  {type:'answer_exposure',label:L.no,text:'/exposition non',answer:'no'}
+ ]}
  if(!s.customerId) {
   if(!s.query) return {reply:m.askName(s.city??s.site),actions:[]}
   if(s.newCustomer) {
@@ -239,6 +281,11 @@ export async function advance(s:CallState, ctx:Context, depth=0):Promise<Reply> 
   const r = await inv('POST jobs',{customerId:s.customerId,site:s.site,symptoms:s.symptoms,...(s.equipmentId?{equipmentId:s.equipmentId}:{})})
   s.jobId = String(r.jobId); s.priority = str(r.priority); if(typeof r.version==='number') s.jobVersion = r.version
  }
+ if(!s.questions) {
+  const r = await inv('POST diagnosis',{jobId:s.jobId})
+  s.questions = (Array.isArray(r.questions) ? r.questions : []).filter((q):q is string=>typeof q==='string' && !!q.trim()).map(q=>q.trim().slice(0,200)).slice(0,5)
+ }
+ if(questionsPending(s)) return {reply:m.questions(s.jobId,s.priority??'?',s.questions.join(' ')),actions:[{type:'continue',label:L.next,text:'/continuer'},refuse]}
  if(!s.quote) {
   const r = await inv('POST quotes',{jobId:s.jobId,hours:s.hours,parts:[]})
   s.quote = r; if(typeof r.version==='number') s.jobVersion = r.version
@@ -280,7 +327,7 @@ export async function advance(s:CallState, ctx:Context, depth=0):Promise<Reply> 
 }
 
 export function step(s:CallState) {
- return s.refused?'refused':s.orderId?'done':s.assignmentId?'ordering':s.consent?.slotAt?'quote_agreement':s.candidates?(s.candidates.length?'slot_agreement':'escalated'):s.jobId?'job':s.customerId?'equipment':s.site&&s.symptoms?'identify':'collect'
+ return s.refused?'refused':s.orderId?'done':s.assignmentId?'ordering':s.consent?.slotAt?'quote_agreement':s.candidates?(s.candidates.length?'slot_agreement':'escalated'):questionsPending(s)?'questions':s.jobId?'job':s.customerId?'equipment':s.site&&s.symptoms?(exposurePending(s)?'exposure':'identify'):'collect'
 }
 
 // Un tour : rejeu par clé, application, avancement, persistance du dossier puis réponse.

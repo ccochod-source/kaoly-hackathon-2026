@@ -1,18 +1,38 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import type {Row} from '../../lib/bo'
+import type {Context, Row, Store} from '../../lib/bo'
+import {handlers as jobs} from '../jobs'
 import {createHandlers} from './index'
-import {extract, openaiExtractor, regexExtract, siteOf} from './extract'
+import {loadCall} from './orchestrator'
+import {exposureUnknown, extract, openaiExtractor, regexExtract, siteOf, yesNo} from './extract'
 import {context, fakeDomains, fakeHandlers, memoryStore, type Fake} from './testkit'
 
 const CALL = 'conv-0001-abcd'
-function rig(o:{fail?:Record<string,number[]>;extractor?:()=>undefined|((t:string)=>Promise<Row>);candidates?:Row[]}={}) {
+// Doublures des autres domaines, sauf POST jobs et POST diagnosis qui passent par le vrai module jobs (qualify()).
+function withJobs(f:Fake) {
+ const fake = fakeDomains(f), rows = new Map<string,Row>()
+ const store:Store = {
+  async list(){return [...rows.values()]},
+  async get(kind,id){
+   if(kind==='customer') return {customerId:id,site:id.startsWith('411LY')?'lyon':'idf'}
+   if(kind==='equipment') return {customerId:'411LY0100',site:'lyon'}
+   return rows.get(id) ?? null
+  },
+  async commit({changes,response}){for(const c of changes) rows.set(String(c.id),c.payload as Row); return response}
+ }
+ return async (route:string, input:Row) => {
+  if(route!=='POST jobs' && route!=='POST diagnosis') return fake(route,input)
+  f.calls.push({route,input})
+  return jobs[route](input,{role:'dispatcher',locale:'fr',store} as Context)
+ }
+}
+function rig(o:{fail?:Record<string,number[]>;extractor?:()=>undefined|((t:string)=>Promise<Row>);candidates?:Row[];jobs?:boolean;locale?:'fr'|'en'}={}) {
  const mem = memoryStore()
  const f:Fake = {calls:[],fail:o.fail??{},candidates:o.candidates}
- const invoke = fakeDomains(f)
+ const invoke = o.jobs ? withJobs(f) : fakeDomains(f)
  const h = createHandlers({extractor:(o.extractor ?? (()=>undefined)) as never})
  const say = (text:string, key?:string, role?:'dispatcher'|'director') =>
-  h['POST voice/browser']({text,callId:CALL},context(mem.store,invoke,{key,role})) as Promise<Row & {reply:string;actions:Row[]}>
+  h['POST voice/browser']({text,callId:CALL},context(mem.store,invoke,{key,role,locale:o.locale})) as Promise<Row & {reply:string;actions:Row[]}>
  const count = (r:string) => f.calls.filter(c=>c.route===r).length
  const cmd = (res:{actions:Row[]}, type:string, i=0) => String(res.actions.filter(a=>a.type===type)[i].text)
  return {mem,f,say,count,cmd,h}
@@ -71,7 +91,8 @@ test('ambiguous request asks for precision and calls nothing', async () => {
  const r = rig()
  assert.match((await r.say('Bonjour, j’ai un souci')).reply,/quelle ville.*que se passe-t-il/)
  assert.match((await r.say('Le frigo est en panne, on est à Paris ou à Lyon, je ne sais plus')).reply,/plusieurs villes/)
- assert.match((await r.say('Lyon')).reply,/nom de l’établissement/)
+ assert.match((await r.say('Lyon')).reply,/marchandises sont-elles exposées/) // frigo en panne, rien sur la marchandise
+ assert.match((await r.say('Non')).reply,/nom de l’établissement/)
  assert.equal(r.f.calls.length,0)
 })
 
@@ -153,6 +174,7 @@ test('duration change recomputes the quote; no technician means explicit escalat
 test('new demo customer is created only on explicit dispatcher request', async () => {
  const r = rig()
  await r.say('Le congélateur fait un bruit et ne refroidit plus, Paris 11e.')
+ await r.say('/exposition non')
  const none = await r.say('Le Bistrot Inconnu')
  assert.equal(none.actions.filter(a=>a.type==='choose_customer').length,0)
  assert.equal(r.count('POST customers'),0)
@@ -195,7 +217,121 @@ test('HTTP through the real router: frozen schemas on every nested call, honest 
  const other = createRouter(mine,session('dispatcher'))
  const r2 = await other(new Request('https://test.invalid/api/v1/voice/browser',{method:'POST',headers:{'content-type':'application/json','idempotency-key':crypto.randomUUID()},body:JSON.stringify({text:'Frigo en panne, Paris 11e',callId:'conv-0002-abcd'})}))
  assert.equal(r2.status,200)
+ const r2b = await other(new Request('https://test.invalid/api/v1/voice/browser',{method:'POST',headers:{'content-type':'application/json','idempotency-key':crypto.randomUUID()},body:JSON.stringify({text:'/exposition non',callId:'conv-0002-abcd'})}))
+ assert.equal(r2b.status,200)
  const r3 = await other(new Request('https://test.invalid/api/v1/voice/browser',{method:'POST',headers:{'content-type':'application/json','idempotency-key':crypto.randomUUID()},body:JSON.stringify({text:'Pausa',callId:'conv-0002-abcd'})}))
  assert.equal(r3.status,503) // GET customers absent : erreur honnête, rien de simulé
  assert.equal((await r3.json()).code,'HTTP_503')
+})
+
+// I3 · procédure §2 : perte de froid sans mention de marchandise ni de service bloqué.
+async function toSlots(r:ReturnType<typeof rig>) {
+ const found = await r.say('Pausa Café')
+ const eq = await r.say(r.cmd(found,'choose_customer'))
+ return r.say(r.cmd(eq,'choose_equipment'))
+}
+const stateOf = async (r:ReturnType<typeof rig>) => (await loadCall(context(r.mem.store,fakeDomains(r.f)),CALL)).state
+
+test('exposure detection mirrors jobs; the answer is read without AI', () => {
+ for(const [text,ask] of [['À Lyon, la chambre froide ne fait plus de froid.',true],['the walk-in stopped cooling',true],
+  ['chambre froide en panne, marchandise exposée',false],['plus de froid, service bloqué',false],['perte de froid, chambre vide',false],['four en panne',false]] as const)
+  assert.equal(exposureUnknown(text),ask,text)
+ for(const [text,answer] of [['Oui','yes'],['oui, tout est dedans','yes'],['La marchandise est dedans','yes'],['le service est bloqué','yes'],['Yes','yes'],
+  ['Non','no'],['non, rien','no'],['La marchandise n’est pas exposée','no'],['No, it is empty','no'],['Nothing','no'],
+  ['Je ne sais pas',undefined],['oui et non',undefined],['peut-être',undefined],['I don’t know',undefined],['Pausa Café',undefined]] as const)
+  assert.equal(yesNo(text),answer,text)
+})
+
+test('I3 FR: cold loss without goods is asked before POST jobs; yes gives P1, no gives P2, priority from jobs', async () => {
+ for(const [answer,priority] of [['Oui, toute la marchandise est dedans','P1'],['/exposition oui','P1'],['Non, la chambre est vide','P2'],['/exposition non','P2']] as const) {
+  const r = rig({jobs:true})
+  const q = await r.say('À Lyon, la chambre froide ne fait plus de froid.')
+  assert.equal(q.step,'exposure')
+  assert.equal(q.reply,'Perte de froid notée. Des marchandises sont-elles exposées ou le service est-il bloqué ?')
+  assert.deepEqual(q.actions.map(a=>a.text),['/exposition oui','/exposition non'])
+  assert.equal(r.f.calls.length,0)
+  assert.match((await r.say(answer)).reply,/nom de l’établissement/,answer)
+  const slots = await toSlots(r)
+  assert.equal(slots.priority,priority,answer)
+  assert.equal(slots.step,'slot_agreement',answer) // plus aucune question en suspens côté jobs
+  assert.match(String(r.f.calls.find(c=>c.route==='POST jobs')!.input.symptoms),priority==='P1'?/marchandises exposées ou service bloqué/:/aucune marchandise exposée/)
+  assert.deepEqual(['POST jobs','POST diagnosis','POST dispatch/options'].map(r.count),[1,1,1])
+ }
+})
+
+test('I3 FR: an unclear answer is asked again once, then jobs keeps P2 and its question is relayed before dispatch/options', async () => {
+ const r = rig({jobs:true})
+ await r.say('À Lyon, la chambre froide ne fait plus de froid.')
+ const again = await r.say('Je ne sais pas')
+ assert.equal(again.step,'exposure')
+ assert.match(again.reply,/^Je n’ai pas compris la réponse\. Des marchandises sont-elles exposées ou le service est-il bloqué \? Répondez par oui ou par non\.$/)
+ const moved = await r.say('Peut-être')
+ assert.match(moved.reply,/^Exposition non confirmée.*nom de l’établissement/)
+ const relay = await toSlots(r)
+ assert.deepEqual([relay.step,relay.priority],['questions','P2'])
+ assert.match(relay.reply,/à demander au client : Des marchandises sont-elles exposées \?/)
+ assert.deepEqual(['POST quotes','POST dispatch/options'].map(r.count),[0,0])
+ const slots = await r.say('Oui, la marchandise est dedans')
+ assert.equal(slots.step,'slot_agreement')
+ assert.deepEqual(['POST jobs','POST dispatch/options'].map(r.count),[1,1])
+ assert.deepEqual((await stateOf(r))?.answers,['Oui, la marchandise est dedans'])
+})
+
+test('I3: a sentence that already mentions exposed goods or blocked service gives P1 without the question, FR and EN', async () => {
+ for(const [text,locale,ask] of [['À Lyon, la chambre froide ne fait plus de froid et la marchandise est exposée.','fr',/nom de l’établissement/],
+  ['À Lyon, plus de froid en chambre froide, service bloqué.','fr',/nom de l’établissement/],
+  ['In Lyon, the cold room stopped cooling and the goods are exposed.','en',/name of the business/]] as const) {
+  const r = rig({jobs:true,locale})
+  const first = await r.say(text)
+  assert.equal(first.step,'identify',text)
+  assert.match(first.reply,ask)
+  const slots = await toSlots(r)
+  assert.deepEqual([slots.priority,slots.step],['P1','slot_agreement'],text)
+ }
+})
+
+test('I3 EN: same question in English; yes gives P1, no gives P2, unclear is asked again', async () => {
+ for(const [answer,priority] of [['Yes, the stock is inside','P1'],['/exposure yes','P1'],['No, it is empty','P2'],['/exposure no','P2']] as const) {
+  const r = rig({jobs:true,locale:'en'})
+  const q = await r.say('In Lyon, the walk-in cold room stopped cooling.')
+  assert.equal(q.step,'exposure')
+  assert.equal(q.reply,'Cooling loss noted. Are any goods exposed, or is service blocked?')
+  assert.equal(r.f.calls.length,0)
+  assert.match((await r.say(answer)).reply,/name of the business/,answer)
+  assert.equal((await toSlots(r)).priority,priority,answer)
+ }
+ const u = rig({jobs:true,locale:'en'})
+ await u.say('In Lyon, the walk-in cold room stopped cooling.')
+ assert.match((await u.say('I don’t know')).reply,/^I did not catch the answer\. Are any goods exposed/)
+ assert.match((await u.say('Maybe')).reply,/^Exposure not confirmed.*name of the business/)
+})
+
+test('I3: replaying the answer to the question is idempotent', async () => {
+ const r = rig({jobs:true})
+ await r.say('À Lyon, la chambre froide ne fait plus de froid.')
+ const a = await r.say('Non','key-exposure-1')
+ assert.deepEqual(await r.say('Non','key-exposure-1'),a)
+ await assert.rejects(r.say('Oui','key-exposure-1'),{status:409})
+ const s = await stateOf(r)
+ assert.equal(s?.exposure,'no')
+ assert.equal(s?.symptoms?.split('aucune marchandise exposée').length,2) // ajoutée une seule fois
+ assert.equal((await toSlots(r)).priority,'P2')
+ assert.deepEqual(await r.say('Non','key-exposure-1'),a) // même réponse après la mission, rien de réappliqué
+ assert.equal(r.count('POST jobs'),1)
+ assert.equal((await stateOf(r))?.symptoms,s?.symptoms)
+})
+
+test('questions returned by POST diagnosis are relayed before dispatch/options; /continuer goes on', async () => {
+ const r = rig()
+ r.f.questions = ['Quelle est la référence de la machine ?']
+ await r.say('Notre chambre froide ne fait plus de froid, toute la marchandise est dedans. On est à Lyon 5e.')
+ const relay = await toSlots(r)
+ assert.equal(relay.step,'questions')
+ assert.match(relay.reply,/priorité P1\. Avant les créneaux, à demander au client : Quelle est la référence de la machine \?/)
+ assert.deepEqual(['POST quotes','POST dispatch/options'].map(r.count),[0,0])
+ assert.match((await r.say('/creneau 1 n1')).reply,/hors étape/)
+ const slots = await r.say(r.cmd(relay,'continue'))
+ assert.equal(slots.step,'slot_agreement')
+ assert.deepEqual(['POST diagnosis','POST dispatch/options'].map(r.count),[1,1])
+ assert.match((await r.say('/continuer')).reply,/hors étape/)
 })
