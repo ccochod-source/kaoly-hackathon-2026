@@ -204,7 +204,7 @@ export default function Mobile(p: Props) {
     return () => {
       const r = speech.current;
       speech.current = null;
-      r?.abort();
+      try { r?.abort(); } catch {}
     };
   }, [j.id, page, role]);
   const note = drafts[j.id] ?? j.note ?? "",
@@ -247,12 +247,12 @@ export default function Mobile(p: Props) {
       setBusy(false);
     }
   }
-  function dictate() {
+  async function dictate() {
     if (listening) {
       const current = speech.current;
       speech.current = null;
       listen(false);
-      current?.abort();
+      try { current?.abort(); } catch {}
       return;
     }
     function fallback(denied = false) {
@@ -272,6 +272,10 @@ export default function Mobile(p: Props) {
     try {
       const r = new Recognition();
       speech.current = r;
+      listen(true);
+      const permission = await navigator.permissions?.query({name:"microphone" as PermissionName}).catch(()=>undefined);
+      if (speech.current!==r) return;
+      if (permission?.state==="denied") return fallback(true);
       r.lang = "fr-FR";
       r.onresult = (e) => {
         if (speech.current !== r) return;
