@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import type {Context, Handlers, Row, Site} from '../../lib/bo'
 
@@ -110,7 +111,7 @@ async function transcribe(input:Row, ctx:Context) {
   if(!match) fail(422)
   const bytes = Buffer.from(match[2],'base64')
   if(!bytes.length || bytes.toString('base64') !== match[2]) fail(422)
-  const key = process.env.OPENAI_API_KEY?.trim()
+  const key = process.env.TRANSCRIPTION_KEY_FILE ? readFileSync(process.env.TRANSCRIPTION_KEY_FILE,'utf8').trim() : process.env.OPENAI_API_KEY?.trim()
   if(!key) fail(503)
   const form = new FormData()
   form.set('model','whisper-1')
