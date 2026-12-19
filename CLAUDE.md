@@ -1,5 +1,7 @@
 # Claude Code Instructions — Kaoly Hackathon 2026
 
+**Avant tout lancement ou reprise**, lire le [message de coordination C/O](implementation/COORDINATION-C.md) et répondre dans le fil du binôme. Attendre la validation commune du plan. Cette consigne prime sur les instructions de démarrage ci-dessous.
+
 **Lire en premier [le relais OVH et les consignes des deux équipes](implementation/OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Attendre la confirmation de connexion au VPS avant le build. Voir [les comptes du binôme](implementation/08-ENVIRONMENT.md). Consulter [les composants à réutiliser](implementation/REUSE.md) avant de choisir les dépendances.
 
 Follow all instructions in [`AGENTS.md`](./AGENTS.md) and load the 4 skills inside `.agents/skills/` (or copy them to `.claude/skills/` if needed):

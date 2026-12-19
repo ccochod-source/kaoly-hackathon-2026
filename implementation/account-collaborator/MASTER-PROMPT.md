@@ -1,5 +1,7 @@
 # À copier dans Claude Code sous Windows
 
+**Avant tout lancement ou reprise**, lire le [message de coordination C/O](../COORDINATION-C.md) et répondre dans le fil du binôme. Attendre la validation commune du plan. Cette consigne prime sur les instructions de démarrage ci-dessous.
+
 Consulter [les comptes du binôme](../08-ENVIRONMENT.md). Le binôme gère Twilio, ElevenLabs et le VPS OVH. Clément gère OpenAI, Supabase et Vercel. Utiliser uniquement l’API OpenAI de Clément pour les appels aux modèles de langage et le relais API de Codex. Claude Code reste l’outil du binôme. Exclure les API Anthropic et Mistral ainsi que Mapbox. Utiliser MapLibre et OpenFreeMap.
 
 **Lire en premier [le relais OVH et les consignes des deux équipes](../OVH.md).** PostgreSQL sur OVH est la cible sous réserve de vérification. Attendre la confirmation de connexion au VPS avant de commencer le build. Consulter [les composants à réutiliser](../REUSE.md) avant de choisir les dépendances.
