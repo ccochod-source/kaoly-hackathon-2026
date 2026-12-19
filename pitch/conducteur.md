@@ -1,57 +1,53 @@
 # BREVAN OS — The €1 million turnaround
 
-Open Brevan.html in Chrome and select Play pitch. Space pauses or resumes. The arrow keys change slides. F toggles full screen. The closing film plays automatically. Total runtime is 2 minutes 56 seconds.
+Open Brevan.html in Chrome and select Play pitch. Space pauses or resumes. The arrow keys change slides. F toggles full screen. The closing film plays automatically. Total runtime is 2 minutes 42 seconds.
 
 ## 00:00–00:14 · The turnaround · Speaker 1
 
 “We’re keeping all 150 people. No layoffs. No new hires. If sending prices sooner helps us win 105 more jobs, we could earn an extra 230 thousand euros after costs in year one.”
 
-## 00:14–00:28 · The opportunity · Speaker 1
-
-“The hackathon gave us fictional quote records. In that dataset, 41.5 percent of quotes sent within three days were accepted, versus 30.9 percent for later quotes.”
-
-## 00:28–01:08 · Product walkthrough · Speaker 2
+## 00:14–00:54 · Product walkthrough · Speaker 2
 
 Speak over the music. Each line starts on the next cut.
 
 | Pitch time | Screen | What to say |
 |---|---|---|
-| 00:28 | Lyon restaurant | “Lunch starts at noon. The restaurant’s cooler just stopped working.” |
-| 00:33 | Customer | “The chef opens Brevan and sends a repair request.” |
-| 00:38 | Dispatch | “The dispatcher assigns the job to an available technician.” |
-| 00:43 | Route | “Here’s a sample route across Lyon. Eighteen minutes without traffic.” |
-| 00:48 | Report | “Cooling is back. The technician flags a thermostat replacement.” |
-| 00:53 | Price | “The office offers to replace the thermostat for 450 euros.” |
-| 00:58 | Approval | “The customer approves on their phone. The decision stays on file.” |
-| 01:03 | Finance | “Across the business, finance can spot bills that need follow-up.” |
+| 00:14 | Lyon restaurant | “Lunch starts at noon. The restaurant’s cooler just stopped working.” |
+| 00:19 | Customer | “The chef opens Brevan and sends a repair request.” |
+| 00:24 | Dispatch | “The dispatcher assigns the job to an available technician.” |
+| 00:29 | Route | “Here’s a sample route across Lyon. Eighteen minutes without traffic.” |
+| 00:34 | Report | “Cooling is back. The technician flags a thermostat replacement.” |
+| 00:39 | Price | “The office offers to replace the thermostat for 450 euros.” |
+| 00:44 | Approval | “The customer approves on their phone. The decision stays on file.” |
+| 00:49 | Finance | “Across the business, finance can spot bills that need follow-up.” |
 
 The map is a separate example. The last screen is a portfolio view. The approved quote is not a paid invoice. Screens use English translations of the live French interface.
 
-## 01:08–01:18 · One report · Speaker 2
+## 00:54–01:04 · One report · Speaker 2
 
 “Why was that so quick? The office saw the technician’s report immediately. Nobody had to wait for paperwork or call back for details.”
 
-## 01:18–01:30 · Cash · Speaker 2
+## 01:04–01:16 · Cash · Speaker 2
 
 “Now look at the whole business. Nearly 668 thousand euros are overdue. Brevan shows the team where to check payments and which customers may need a reminder.”
 
-## 01:30–01:42 · New sales · Speaker 1
+## 01:16–01:28 · New sales · Speaker 1
 
 “Each square is an offer. Six more acceptances per hundred is a scenario to test. Applied to the 1,756 late quotes in the dataset, that’s about 105 extra jobs.”
 
-## 01:42–01:59 · Economics · Speaker 1
+## 01:28–01:45 · Economics · Speaker 1
 
 “Those jobs could bring in 1.16 million euros in sales. At a 25 percent margin, that leaves 290 thousand euros. After a 60 thousand euro budget, we keep nearly 230 thousand. That’s a 383 percent return.”
 
-## 01:59–02:11 · Break-even · Speaker 1
+## 01:45–01:57 · Break-even · Speaker 1
 
 “Do we need all 105 jobs to cover our costs? No. At the average margin, the twenty-second job pays for the entire year.”
 
-## 02:11–02:20 · Close · Speaker 1
+## 01:57–02:06 · Close · Speaker 1
 
 “Same 150 people. Over a million in potential sales. Nearly 230 thousand after costs. Let’s prove it.”
 
-## 02:20–02:56 · Closing film
+## 02:06–02:42 · Closing film
 
 Let the film play with sound. No commentary.
 
