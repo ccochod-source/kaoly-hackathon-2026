@@ -41,7 +41,13 @@ test('OpenAI transcription request shape without network; missing config disable
  assert.equal(form!.get('language'),'fr')
  assert.equal((form!.get('file') as File).name,'clip.webm')
  assert.equal(auth,'Bearer test-key')
- assert.equal(openaiTranscriber({OPENAI_API_KEY:'k'}),undefined)
+ assert.equal(openaiTranscriber({OPENAI_TRANSCRIBE_MODEL:'m'}),undefined)
+ assert.equal(openaiTranscriber({TRANSCRIPTION_KEY_FILE:'/nonexistent/key'}),undefined)
+ const {mkdtempSync,writeFileSync} = await import('node:fs'), {join} = await import('node:path'), {tmpdir} = await import('node:os')
+ const file = join(mkdtempSync(join(tmpdir(),'bo-')),'key'); writeFileSync(file,'file-key\n')
+ await openaiTranscriber({TRANSCRIPTION_KEY_FILE:file,OPENAI_API_KEY:'other'},fetcher)!(parseAudio(url('audio/webm',webm())),'en')
+ assert.equal(auth,'Bearer file-key')
+ assert.equal(form!.get('model'),'whisper-1')
 })
 
 test('mic unavailable: the caller keeps typing on the same conversation', async () => {

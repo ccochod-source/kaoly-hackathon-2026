@@ -3,6 +3,7 @@
 export type Audio = {bytes:Uint8Array; mime:string; ext:string}
 export type Transcriber = (audio:Audio, locale:'fr'|'en') => Promise<string>
 
+import {readFileSync} from 'node:fs'
 import {MAX_AUDIO_BYTES} from './limits'
 export {MAX_AUDIO_BYTES}
 const EXT:Record<string,string> = {'audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'mp4','audio/x-m4a':'m4a','audio/m4a':'m4a','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav'}
@@ -29,10 +30,13 @@ export function parseAudio(audioId:string):Audio {
  return {bytes,mime,ext}
 }
 
-// Client OpenAI injectable. Sans clé ni modèle de transcription configurés : undefined, donc 503 honnête.
+// Client OpenAI injectable. Clé lue dans TRANSCRIPTION_KEY_FILE (secret d'exécution, comme le repli C) ou OPENAI_API_KEY.
+// Sans clé : undefined, donc 503 honnête. Modèle : OPENAI_TRANSCRIBE_MODEL, sinon whisper-1 comme le repli C.
 export function openaiTranscriber(env:Record<string,string|undefined>=process.env, fetcher:typeof fetch=fetch):Transcriber|undefined {
- const key = env.OPENAI_API_KEY, model = env.OPENAI_TRANSCRIBE_MODEL
- if(!key || !model) return undefined
+ let key:string|undefined
+ try { key = (env.TRANSCRIPTION_KEY_FILE ? readFileSync(env.TRANSCRIPTION_KEY_FILE,'utf8') : env.OPENAI_API_KEY)?.trim() } catch { key = undefined }
+ const model = env.OPENAI_TRANSCRIBE_MODEL || 'whisper-1'
+ if(!key) return undefined
  return async (audio, locale) => {
   const form = new FormData()
   form.append('file',new Blob([new Uint8Array(audio.bytes)],{type:audio.mime}),'clip.'+audio.ext)

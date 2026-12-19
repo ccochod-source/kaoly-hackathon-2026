@@ -1,10 +1,10 @@
 import {createHash} from 'node:crypto'
 import type {Context, Row, Site} from '../../lib/bo'
-import {extract, hasSymptom, type Extractor} from './extract'
+import {extract, hasSymptom, siteOf, type Extractor} from './extract'
 
 // Orchestrateur commun texte, micro et téléphone. Il n'applique aucune règle métier lui-même :
 // priorité, contrat, prix et disponibilité viennent des autres domaines via ctx.invoke.
-export type Speaker = 'customer'|'dispatcher'|'assistant'
+export type Speaker = 'customer'|'dispatcher'|'assistant'|'agent'
 export type Turn = {callId:string; turnId:string; speaker:Speaker; text:string; at:string}
 export type Act = {type:string; label:string; text?:string; input?:boolean} & Row
 type Cand = {technicianId:string; start:string; end?:string; eta?:string; reasons?:unknown}
@@ -18,6 +18,7 @@ export type CallState = {
  quote?:Row; candidates?:Cand[]; rejections?:Row[]
  slot?:Cand; offerId?:string; consent?:{slotAt?:string; quoteAt?:string}
  assignmentId?:string; eta?:string; orderId?:string; refused?:boolean
+ callerRequest?:{what:string; at:string; slot?:number; offerId?:string}; ended?:boolean
  turns:Turn[]; replies:{key:string; hash:string; response:Row}[]
 }
 export type Deps = {extractor?:()=>Extractor|undefined}
@@ -51,6 +52,8 @@ const M = {
   invalid:'Commande non reconnue ou hors étape.',
   hours:(h:number)=>`Durée estimée ${h} h : devis et options recalculés.`,
   locked:'La réservation est faite : cette modification n’est plus possible ici.',
+  requested:'Votre accord est noté. Le conseiller le confirme lui-même avant toute réservation ou commande.',
+  ended:'Appel terminé. Le conseiller poursuit le dossier.',
   L:{pick:'Choisir',new:'Créer un client de démonstration',search:'Nouvelle recherche',none:'Machine non précisée',slot:'Retenir ce créneau',accept:'Accord client sur ce devis',refuse:'Refus du client',hours:'Modifier la durée',retry:'Réessayer'}
  },
  en:{
@@ -74,6 +77,8 @@ const M = {
   invalid:'Unknown command or wrong step.',
   hours:(h:number)=>`Estimated duration ${h} h: quote and options recomputed.`,
   locked:'The booking is done: this change is no longer possible here.',
+  requested:'Your agreement is noted. The dispatcher confirms it before any booking or order.',
+  ended:'Call ended. The dispatcher continues the case.',
   L:{pick:'Select',new:'Create demo customer',search:'New search',none:'Unit not specified',slot:'Select this slot',accept:'Customer agrees to this quote',refuse:'Customer refuses',hours:'Change duration',retry:'Retry'}
  }
 }
@@ -111,6 +116,10 @@ export const callChange = (s:CallState, version:number) =>
 export type Input =
  | {kind:'text'; text:string}
  | {kind:'cmd'; name:string; args:string[]; text:string}
+ // Téléphone : arguments structurés de l'agent vocal. Ville rattachée par dictionnaire, jamais par le modèle.
+ | {kind:'facts'; name?:string; city?:string; symptoms?:string; address?:string}
+ // Souhait de l'appelant (créneau, devis, fin) : consigné pour le conseiller, ne vaut jamais accord.
+ | {kind:'request'; what:'book'|'order'|'end'; slot?:number; offerId?:string}
 export function parseInput(text:string):Input {
  const t = text.trim()
  if(!t.startsWith('/')) return {kind:'text',text:t}
@@ -143,6 +152,21 @@ export async function applyInput(s:CallState, input:Input, ctx:Context, deps:Dep
    return
   }
   return m.waiting // une parole libre ne confirme jamais rien
+ }
+ if(input.kind==='facts') {
+  if(input.city && !s.jobId) {
+   const site = siteOf(input.city)
+   if(site) { s.site = site; s.city = input.city; delete s.ambiguous; delete s.unknownCity } else if(!s.site) s.unknownCity = input.city
+  }
+  if(input.symptoms && !(s.symptoms??'').includes(input.symptoms)) s.symptoms = [s.symptoms,input.symptoms].filter(Boolean).join(' / ').slice(0,1000)
+  if(input.name && !s.customerId && !s.jobId && input.name!==s.query) { s.query = input.name.slice(0,120); delete s.matches; s.newCustomer = false }
+  if(input.address && !s.customerId) s.address = input.address.slice(0,200)
+  return
+ }
+ if(input.kind==='request') {
+  s.callerRequest = {what:input.what,at:ctx.now,...(input.slot?{slot:input.slot}:{}),...(input.offerId?{offerId:input.offerId}:{})}
+  if(input.what==='end') { s.ended = true; return m.ended }
+  return m.requested
  }
  if(ctx.role!=='dispatcher') fail(403)
  const [a0,a1] = input.args
@@ -286,7 +310,7 @@ export function step(s:CallState) {
 // Un tour : rejeu par clé, application, avancement, persistance du dossier puis réponse.
 export async function runTurn(ctx:Context, o:{callId:string; channel:'browser'|'phone'; speaker:Speaker; text:string; input?:Input}, deps:Deps):Promise<Row> {
  const {version,state} = await loadCall(ctx,o.callId)
- if(state && state.channel!==o.channel) fail(409)
+ if(state && o.channel==='phone' && state.channel!=='phone') fail(409) // le conseiller peut, lui, agir sur un appel
  const s = state ?? newState(o.callId,o.channel)
  const bodyHash = hash(o.callId,o.text)
  const seen = s.replies.find(r=>r.key===ctx.key)
@@ -300,7 +324,9 @@ export async function runTurn(ctx:Context, o:{callId:string; channel:'browser'|'
  try {
   if(fresh) {
    s.turns.push({callId:o.callId,turnId,speaker:o.speaker,text:o.text,at:ctx.now}); ev('call.turn',{turnId,speaker:o.speaker})
-   notice = await applyInput(s,o.input ?? parseInput(o.text),ctx,deps)
+   const input = o.input ?? parseInput(o.text)
+   notice = await applyInput(s,input,ctx,deps)
+   if(input.kind==='request' && input.what==='end') ev('call.ended',{})
   }
   out = await advance(s,ctx)
  } catch(e) {
@@ -314,7 +340,7 @@ export async function runTurn(ctx:Context, o:{callId:string; channel:'browser'|'
  const reply = [notice,out.reply].filter(Boolean).join(' ')
  const aid = turnId+'-a'
  s.turns.push({callId:o.callId,turnId:aid,speaker:'assistant',text:reply,at:ctx.now}); ev('call.turn',{turnId:aid,speaker:'assistant'})
- const response:Row = {reply,actions:out.actions,callId:o.callId,turnId,step:step(s),...(s.jobId?{jobId:s.jobId}:{}),...(s.priority?{priority:s.priority}:{})}
+ const response:Row = {reply,actions:out.actions,callId:o.callId,turnId,step:step(s),...(s.jobId?{jobId:s.jobId}:{}),...(s.priority?{priority:s.priority}:{}),...(s.callerRequest?{callerRequest:s.callerRequest}:{})}
  s.turns = s.turns.slice(-100)
  s.replies = [...s.replies,{key:ctx.key,hash:bodyHash,response}].slice(-20)
  await ctx.store.commit({changes:[callChange(s,version)],events,response})
