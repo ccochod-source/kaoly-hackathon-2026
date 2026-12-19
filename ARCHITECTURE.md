@@ -4,6 +4,12 @@
 
 BREVAN OS connects the people who handle a refrigeration breakdown, from the restaurant that reports it to the office that prices the follow-up work. Each person sees the same repair at the stage where they need to act.
 
+![Application workflow from customer request to approval](docs/visuals/application-workflow.png)
+
+[Full-size workflow](docs/visuals/application-workflow.svg) · [PDF edition](docs/BREVAN-OS-Architecture.pdf)
+
+**Contents** · [Repair workflow](#how-a-repair-moves-through-the-business) · [Business gains](#what-the-business-can-gain) · [System and data](#how-the-application-connects-the-four-roles) · [Advisor](#how-an-advisor-turn-becomes-a-booking) · [Persistence](#shared-state-and-concurrent-edits) · [Verification](#reproduce-the-checks)
+
 ## How a repair moves through the business
 
 ```mermaid
@@ -133,6 +139,21 @@ The [extractor](src/modules/browser/extract.ts) uses OpenAI for city and symptom
 Each domain call passes through [router validation](src/server/http.ts#L65-L99) via `ctx.invoke`. [CRM](src/modules/crm/index.ts) supplies customer and equipment choices. [Jobs](src/modules/jobs/index.ts) determines priority and diagnostic questions. [Sales](src/modules/sales/index.ts) computes pricing and coverage. [Dispatch](src/modules/dispatch/index.ts) evaluates schedules and rechecks the selected slot at confirmation. Changing estimated duration recalculates the offer. No availability prompts escalation to the branch manager.
 
 A spoken yes cannot authorize a booking. The operator selects the slot and records agreement separately. Refusal creates neither assignment nor order. The advisor retains pending turns for retry with the same key. [Replay tests](src/modules/browser/browser.test.ts) cover duplicate delivery, changed payloads, interrupted calls and stale actions.
+
+## What happens behind each action
+
+| Action | Application route or handler | Record or validation |
+|---|---|---|
+| Open or refresh the job list | `GET /api/v1/workspace` | Read the 190 reference jobs and overlay edits visible to the workspace |
+| Create a request | `POST /api/v1/workspace` | Validate required inputs and create a demo job |
+| Assign a technician | Workspace mutation | Verify the proposed assignment and reject a stale job or conflicting edit |
+| Record a visit | Workspace mutation | Save visit status and technician notes. Dispatch and office see the updated job |
+| Save a price | Workspace mutation | Validate and round the amount. An accepted offer cannot be repriced |
+| Accept the price | Workspace mutation | Require an existing quote and explicit acceptance. Persist the result |
+| Send an advisor turn | `POST /api/v1/voice/browser` | Route the request through CRM, jobs, dispatch and sales under the session |
+| Transcribe microphone audio | `POST /api/v1/voice/transcribe` | Return text for review when configured. Allow keyboard entry as fallback |
+
+[Workspace endpoint](src/app/api/v1/workspace/route.ts) · [Job transition rules](src/server/mission.ts) · [Advisor endpoints](src/modules/browser/index.ts)
 
 ## Shared state and concurrent edits
 

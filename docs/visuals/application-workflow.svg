@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title description">
+<title id="title">BREVAN OS application workflow</title>
+<desc id="description">Five steps of a commercial refrigeration repair, a shared job card, the advisor decision path, and the deployed stack.</desc>
+<defs><linearGradient id="bg"><stop stop-color="#081328"/><stop offset="1" stop-color="#101b33"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#76dffc"/></marker></defs>
+<rect width="1600" height="1000" rx="26" fill="url(#bg)"/>
+<path d="M68 57h24v12H68zm24 12h12v12H92z" fill="#fff"/><circle cx="87.7" cy="85" r="6" fill="#fff"/>
+<g font-family="Inter, Helvetica, Arial, sans-serif">
+<text x="124" y="79" fill="#f3f8ff" font-size="28" font-weight="700">BREVAN OS</text>
+<text x="68" y="158" fill="#f3f8ff" font-size="55" font-weight="700">From a failed cooler to an approved repair</text>
+<text x="71" y="204" fill="#d1dff2" font-size="24" font-weight="400">One job record follows the work across the restaurant, dispatch, field service and the office.</text>
+<rect x="68" y="263" width="272" height="169" rx="20" fill="#142740" stroke="#37516d"/>
+<text x="85" y="298" fill="#8eeaff" font-size="18" font-weight="700">RESTAURANT</text>
+<text x="85" y="337" fill="#f3f8ff" font-size="24" font-weight="700">Report the fault</text>
+<text x="85" y="371" fill="#d1dff2" font-size="17" font-weight="400">Cooler stopped working</text>
+<text x="85" y="404" fill="#ffcd89" font-size="18" font-weight="600">Request created</text>
+<path d="M340 345L363 345" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M204 434L204 464" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="366" y="263" width="272" height="169" rx="20" fill="#142740" stroke="#37516d"/>
+<text x="383" y="298" fill="#8eeaff" font-size="18" font-weight="700">DISPATCH</text>
+<text x="383" y="337" fill="#f3f8ff" font-size="24" font-weight="700">Assign the job</text>
+<text x="383" y="371" fill="#d1dff2" font-size="17" font-weight="400">Select a technician</text>
+<text x="383" y="404" fill="#ffcd89" font-size="18" font-weight="600">Technician assigned</text>
+<path d="M638 345L661 345" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M502 434L502 464" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="664" y="263" width="272" height="169" rx="20" fill="#142740" stroke="#37516d"/>
+<text x="681" y="298" fill="#8eeaff" font-size="18" font-weight="700">TECHNICIAN</text>
+<text x="681" y="337" fill="#f3f8ff" font-size="24" font-weight="700">Log the repair</text>
+<text x="681" y="371" fill="#d1dff2" font-size="17" font-weight="400">Thermostat needs replacing</text>
+<text x="681" y="404" fill="#ffcd89" font-size="18" font-weight="600">Field report saved</text>
+<path d="M936 345L959 345" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M800 434L800 464" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="962" y="263" width="272" height="169" rx="20" fill="#142740" stroke="#37516d"/>
+<text x="979" y="298" fill="#8eeaff" font-size="18" font-weight="700">OFFICE</text>
+<text x="979" y="337" fill="#f3f8ff" font-size="24" font-weight="700">Price the follow-up</text>
+<text x="979" y="371" fill="#d1dff2" font-size="17" font-weight="400">Offer the repair for €450</text>
+<text x="979" y="404" fill="#ffcd89" font-size="18" font-weight="600">Quote available</text>
+<path d="M1234 345L1257 345" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M1098 434L1098 464" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="1260" y="263" width="272" height="169" rx="20" fill="#142740" stroke="#37516d"/>
+<text x="1277" y="298" fill="#8eeaff" font-size="18" font-weight="700">RESTAURANT</text>
+<text x="1277" y="337" fill="#f3f8ff" font-size="24" font-weight="700">Approve the price</text>
+<text x="1277" y="371" fill="#d1dff2" font-size="17" font-weight="400">Confirm online</text>
+<text x="1277" y="404" fill="#ffcd89" font-size="18" font-weight="600">Approval saved</text>
+<path d="M1396 434L1396 464" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="68" y="467" width="1464" height="99" rx="20" fill="#17344e" stroke="#5996ad"/>
+<text x="93" y="506" fill="#8eeaff" font-size="24" font-weight="700">SHARED JOB RECORD</text>
+<text x="93" y="541" fill="#f3f8ff" font-size="23" font-weight="400">Request and symptoms     /     Technician and status     /     Report     /     Price     /     Customer approval</text>
+<rect x="68" y="604" width="710" height="177" rx="20" fill="#142740" stroke="#37516d"/>
+<text x="91" y="644" fill="#f3f8ff" font-size="26" font-weight="700">AI-assisted intake</text>
+<text x="91" y="685" fill="#d1dff2" font-size="21" font-weight="400">Collect symptoms → identify the customer → suggest slots</text>
+<text x="91" y="721" fill="#d1dff2" font-size="21" font-weight="400">Business rules check priority, coverage and price.</text>
+<text x="91" y="753" fill="#ffcd89" font-size="21" font-weight="600">The operator confirms the slot and records consent.</text>
+<rect x="822" y="604" width="710" height="177" rx="20" fill="#142740" stroke="#37516d"/>
+<text x="845" y="644" fill="#f3f8ff" font-size="26" font-weight="700">Management and finance</text>
+<text x="845" y="685" fill="#d1dff2" font-size="21" font-weight="400">Track parts blockers, service workload and unpaid bills.</text>
+<text x="845" y="721" fill="#d1dff2" font-size="21" font-weight="400">Historical exports support the portfolio views.</text>
+<text x="845" y="753" fill="#ffcd89" font-size="21" font-weight="600">Staff review balances before sending reminders.</text>
+<path d="M401 568L401 600" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M1158 568L1158 600" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="68" y="831" width="345" height="103" rx="16" fill="#101d33" stroke="#36516c"/>
+<text x="86" y="872" fill="#f3f8ff" font-size="25" font-weight="700">Next.js on Vercel</text>
+<text x="86" y="906" fill="#d1dff2" font-size="18" font-weight="400">Four roles in one app</text>
+<path d="M413 883L438 883" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="441" y="831" width="345" height="103" rx="16" fill="#101d33" stroke="#36516c"/>
+<text x="459" y="872" fill="#f3f8ff" font-size="25" font-weight="700">Vercel API gateway</text>
+<text x="459" y="906" fill="#d1dff2" font-size="18" font-weight="400">Same-origin requests</text>
+<path d="M786 883L811 883" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="814" y="831" width="345" height="103" rx="16" fill="#101d33" stroke="#36516c"/>
+<text x="832" y="872" fill="#f3f8ff" font-size="25" font-weight="700">OVH application</text>
+<text x="832" y="906" fill="#d1dff2" font-size="18" font-weight="400">Workspace and business rules</text>
+<path d="M1159 883L1184 883" fill="none" stroke="#76dffc" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="1187" y="831" width="345" height="103" rx="16" fill="#101d33" stroke="#36516c"/>
+<text x="1205" y="872" fill="#f3f8ff" font-size="25" font-weight="700">PostgreSQL</text>
+<text x="1205" y="906" fill="#d1dff2" font-size="18" font-weight="400">Reference records and demo edits</text>
+<text x="68" y="972" fill="#d1dff2" font-size="18" font-weight="400">Production API traffic reaches OVH through a temporary Cloudflare tunnel. The €450 repair is a demonstration case.</text>
+</g></svg>

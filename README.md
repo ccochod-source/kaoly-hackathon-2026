@@ -1,57 +1,42 @@
 # BREVAN OS
 
-**[Open the live app](https://brevan-os-cc26.vercel.app)** · [Watch the demo video](https://brevan-pitch-cc26.vercel.app/demo.mp4) · [Play the full pitch](https://brevan-pitch-cc26.vercel.app) · [Architecture](ARCHITECTURE.md)
+**From call to booked repair.** Built for the teams that keep commercial kitchens running across Paris and Lyon.
 
-**Kaoly Hackathon 2026** · [ccochod-source](https://github.com/ccochod-source) and [oansellem-dev](https://github.com/oansellem-dev)
+[**Open the live app**](https://brevan-os-cc26.vercel.app) · [**Watch the 40-second demo**](https://brevan-pitch-cc26.vercel.app/demo.mp4) · [Play the pitch](https://brevan-pitch-cc26.vercel.app) · [Read the application architecture](ARCHITECTURE.md) · [Download the PDF](docs/BREVAN-OS-Architecture.pdf)
 
-*From call to booked repair.* No login required. Choose **Client** to start.
+![BREVAN OS application workflow](docs/visuals/application-workflow.png)
 
-BREVAN OS helps refrigeration teams win more work and collect outstanding bills with the same 150 employees. Dispatch assigns the repair, the technician’s report reaches the office as soon as it is saved, and the customer can accept the price online. Finance can also see which overdue bills need a closer look.
+## What Brévan stands to gain
 
-In the year-one scenario, six extra wins per 100 late offers would mean **€1.16M in additional sales and €229,695 after estimated project costs**. The finance view separately flags **€667,758 in overdue invoices** for staff to review and follow up. [Business assumptions and evidence](ARCHITECTURE.md#what-the-business-can-gain)
+A technician can restore cooling before lunch and still leave a sale waiting on a handwritten note. One sales assistant reported discovering requests a week later and spending about an hour a day responding to customers chasing a price. BREVAN OS brings the field report, price and customer decision into one job record. The office can price follow-up work when the report is saved, and the restaurant can accept it online. The plan keeps all **150 employees**. [Sales assistant interview](data/context-en/entretiens/13_adv_devis.md)
 
-[Follow a repair through the application](ARCHITECTURE.md#how-a-repair-moves-through-the-business) · [Browse all 23 views](pitch/front-tour.md)
+| Opportunity | What we measured or modeled |
+|---|---|
+| **Win more work** | Customers accepted **274 of 660** offers sent within three days and **542 of 1,756** sent later. That is **41.5% vs. 30.9%**. Timing and case mix could both explain the difference. |
+| **Grow sales with the same team** | Six extra wins per 100 late offers would mean **105 more jobs**, about **€1.16M in additional annual sales** and **€229,695 in contribution after a €60,000 annual project budget** at a 25% margin. This scenario depends on crews completing the extra work. |
+| **Follow up on overdue cash** | Finance can review **755 overdue Paris-region invoices totaling €667,758** with no recorded reminder. Staff check payments and disputes before contacting customers. The sales scenario excludes this cash balance. |
 
-## Where a week disappears
+[Reproduce the sales scenario](pitch/case.py) · [Read the business evidence](DEBRIEF-BUSINESS.md)
 
-Three sales assistants prepare quotes for Paris and Lyon. [One assistant](data/context-en/entretiens/13_adv_devis.md) sometimes discovers a technician’s handwritten request a week later and estimates spending an hour a day answering customers chasing prices. With staffing fixed at 150, we focused on the moment fieldwork becomes a sales opportunity.
+## Try the same repair the jury sees
 
-## Follow one Lyon repair
+No login is required. Use fictional details and switch roles in the same browser.
 
-Switch roles in the same browser. The video translates the French interface into English.
+1. **Client → Nouvelle demande**. Enter a fictional restaurant in Lyon and report a failed cooler.
+2. **Collaborateur → Interventions**. Open the request and assign an available technician with **Affecter**.
+3. **Technicien**. Start the job, mark arrival and record that the thermostat needs replacing. Complete the visit.
+4. **Dirigeant → Devis**. Save the €450 follow-up offer on the same job.
+5. **Client → Suivi**. Open and accept the offer, then reload to see **Devis accepté**.
 
-1. **Client** → **Nouvelle demande**. Use fictional details and enter “La chambre froide du restaurant ne refroidit plus.” Select **Envoyer la demande**.
-2. **Collaborateur** → **Interventions**. Find the restaurant, choose an available technician and click **Affecter**.
-3. **Technicien**. Open the job and advance to the visit. In **Compte rendu**, type or dictate “Froid rétabli. Thermostat à remplacer.” Confirm the report and finish the visit.
-4. **Dirigeant** → **Devis**. Find the same job, enter the illustrative €450 price and select **Enregistrer le devis**.
-5. **Client** → **Suivi**. Open **Voir le devis**, then **Accepter le devis**. Refresh and check for **Devis accepté**. This records approval. Payment remains a separate step.
+The map estimates travel time, the management view shows work waiting on parts, and finance can review unpaid bills from the historical dataset. [Navigate all 23 views](pitch/front-tour.md)
 
-## What the exports show
+## How the application runs
 
-All [20 exports](data/SCHEMA.json) are synthetic. We compared [quotes](data/commerce/devis.csv) requested and sent from November 2025 through October 2026, counting acceptances through November 2026.
+Next.js serves four roles on Vercel. A Vercel gateway sends API requests to the OVH backend, where TypeScript validates job transitions and PostgreSQL stores the shared demo state. The advisory flow can collect the fault by text or microphone, check the customer and suggest a technician slot. A person chooses the slot and records consent before booking. Live telephone calls still require validation. [Application architecture and sequence diagrams](ARCHITECTURE.md) · [Deployment](deploy/VERCEL.md)
 
-| Time to send | Accepted | Rate |
-|---|---|---|
-| Within three days | 274 of 660 | 41.5% |
-| Longer | 542 of 1,756 | 30.9% |
+## Run and verify
 
-Complexity and customer mix could explain part of the gap. Timing alone cannot establish causation.
-
-## What a pilot must prove
-
-A lift of six percentage points among late quotes would mean about **105 additional wins**. If crews complete them without displacing work, at €11,036 per job excluding VAT and 25% contribution margin, €1,158,780 in sales leaves **€229,695 after a proposed €60,000 annual budget**. Break-even takes 22 jobs. Zero lift costs €60,000.
-
-Randomize faster handling within branch and deal size. Compare acceptance after 45 days and monitor delivered margins and urgent response times before extending the workflow to other service firms.
-
-## Inside the product
-
-![How BREVAN OS runs](docs/visuals/runtime.png)
-
-The advisor asks about risks, checks customer records and presents booking choices. Dispatch and pricing run in TypeScript. An operator must confirm the appointment and record customer approval. Live telephone calls still require validation.
-
-## Try it locally
-
-Use Node 24 and Python 3.10+ from the repository root. The following starts the local file-backed workflow on macOS or Linux. [Windows instructions](FRONTEND-HANDOFF.md) are available separately.
+With Node 24 and Python 3.10+, use the local file-backed mode on macOS or Linux. [Windows instructions](FRONTEND-HANDOFF.md)
 
 ```sh
 npm ci
@@ -60,16 +45,17 @@ python3 scripts/desk.py
 TERRAIN_DEMO=1 npm run dev -- --hostname 127.0.0.1
 ```
 
-Run `python3 pitch/case.py` for the [sales analysis](pitch/case.py). See [architecture and tests](ARCHITECTURE.md) for database checks, the voice path and failure cases. Type checking and build passed. The test run recorded 67 passes and three skips.
+Run `npm run lint`, `npm test` and `npm run build` from the repository root. Reproduce the financial figures with `python3 pitch/case.py`. [Verification guide](ARCHITECTURE.md#reproduce-the-checks)
 
-## Hackathon submission chart
+## Kaoly Hackathon 2026
+
+Built by [ccochod-source](https://github.com/ccochod-source) and [oansellem-dev](https://github.com/oansellem-dev) using 20 synthetic exports from the [Kaoly starter](https://github.com/abhinxx/kaoly-hackathon-2026). The product uses Next.js, PostgreSQL, MapLibre, OpenFreeMap, OpenStreetMap and OSRM. OpenAI supports optional transcription and extraction. ElevenLabs provides the browser conversation SDK. [Data schema](data/SCHEMA.json) · [Inspiration log](docs/veille-kaoly.md)
+
+<details>
+<summary>AI Agent Orchestration Chart for BuilderBase</summary>
 
 ![AI Agent Orchestration Chart](docs/visuals/agents.png)
 
-[Download the BuilderBase chart](docs/visuals/agents.png)
+[Download the submission chart](docs/visuals/agents.png)
 
-## Sources and credits
-
-The [Kaoly starter](https://github.com/abhinxx/kaoly-hackathon-2026) supplied synthetic data and the brief. See the [original handbook](https://github.com/abhinxx/kaoly-hackathon-2026#readme) and [inspiration log](docs/veille-kaoly.md).
-
-[Vercel](deploy/VERCEL.md) serves the Next.js export and API gateway. A temporary Cloudflare tunnel connects to the OVH backend and PostgreSQL. The UI uses React and Lucide. MapLibre renders OpenFreeMap tiles using OpenStreetMap data. OSRM estimates routes without traffic. OpenAI supports optional transcription and extraction. ElevenLabs provides the browser conversation SDK.
+</details>
