@@ -1,11 +1,14 @@
 import {createHash, timingSafeEqual} from 'node:crypto'
 import type {Handlers, Row} from '../../lib/bo'
-import {loadCall, runTurn, type Input} from '../browser/orchestrator'
+import {openaiExtractor} from '../browser/extract'
+import {loadCall, runTurn, type Deps, type Input} from '../browser/orchestrator'
+import {asSpeech} from '../browser/transcribe'
 
 // Adaptateur des outils serveur ElevenLabs (webhooks). Vérifié dans la documentation officielle :
 // en-têtes à valeur fixe, secrète ({secret_id}) ou variable dynamique ; system__conversation_id lié à une
 // propriété du corps par dynamic_variable ; aucun identifiant d'invocation ni signature HMAC fournis.
-export const VOICE_ACTIONS = ['pair','identify','createCustomer','createJob','diagnose','options','book','quote','order','status','end'] as const
+// 'turn' (args.text) relaie la parole de l'appelant au même orchestrateur que le texte, comme préparé par C.
+export const VOICE_ACTIONS = ['pair','identify','createCustomer','createJob','diagnose','options','book','quote','order','status','end','turn'] as const
 export type VoiceAction = typeof VOICE_ACTIONS[number]
 export type VoiceEvent = {callId:string; eventId:string; action:VoiceAction; args:Row; code?:string}
 
@@ -56,16 +59,17 @@ export function toInput(action:VoiceAction, args:Row):Input {
   case 'book': { const n = Number(args.slot); return {kind:'request',what:'book',...(Number.isInteger(n)&&n>0?{slot:n}:{})} }
   case 'order': return {kind:'request',what:'order',...(text(args,'offerId',64)?{offerId:text(args,'offerId',64)}:{})}
   case 'end': return {kind:'request',what:'end'}
+  case 'turn': return {kind:'text',text:asSpeech(text(args,'text',2000) ?? '')} // jamais une commande
  }
  return {kind:'facts'} // pair, createJob, diagnose, options, quote, status : l'orchestrateur avance seul
 }
 
-export const handlers:Handlers = {
+export function createVoiceHandlers(deps:Deps={extractor:()=>openaiExtractor()}):Handlers { return {
  // Contexte fourni par C (voiceContext, lié au dossier par code vérifié) ; ctx.key = eventId.
  'POST voice/tool':async(input,ctx)=>{
   const action = String(input.action) as VoiceAction, callId = String(input.callId), args = (input.args ?? {}) as Row
   if(!VOICE_ACTIONS.includes(action) || !VOICE_CALL_ID.test(callId)) fail(422)
-  const out = await runTurn(ctx,{callId,channel:'phone',speaker:'agent',text:action+' '+canonical(args).slice(0,1000),input:toInput(action,args)},{})
+  const out = await runTurn(ctx,{callId,channel:'phone',speaker:action==='turn'?'customer':'agent',text:action+' '+canonical(args).slice(0,1000),input:toInput(action,args)},deps)
   const {reply,step,jobId,priority,turnId} = out
   return {result:{reply,step,turnId,...(jobId?{jobId}:{}),...(priority?{priority}:{})}}
  },
@@ -75,4 +79,5 @@ export const handlers:Handlers = {
   const {state} = await loadCall(ctx,String(input.callId))
   return {items:state?.turns ?? []}
  }
-}
+}}
+export const handlers = createVoiceHandlers()

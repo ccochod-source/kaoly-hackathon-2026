@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import type {Row} from '../../lib/bo'
-import {authenticateVoice, handlers} from './index'
+import {authenticateVoice, createVoiceHandlers, handlers} from './index'
 import {createHandlers} from '../browser/index'
 import {context, fakeDomains, memoryStore, type Fake} from '../browser/testkit'
 
@@ -77,4 +77,16 @@ test('a phone tool call never books or orders; the dispatcher confirms on the sa
  await browser({text:'frigo en panne à Paris',callId:'browser-conv-01'},context(mem.store,invoke))
  const e = await auth({callId:'browser-conv-01',turn:1,action:'status',args:{}})
  await assert.rejects(handlers['POST voice/tool'](e,context(mem.store,invoke,{key:e.eventId})),{status:409})
+})
+
+test('turn relays caller speech to the text orchestrator; spoken slashes never become commands', async () => {
+ const mem = memoryStore(), f:Fake = {calls:[],fail:{}}
+ const invoke = fakeDomains(f)
+ const h = createVoiceHandlers({extractor:()=>undefined})
+ const say = async (turn:number, text:string) => { const e = await auth({callId:CALL,turn,action:'turn',args:{text}}); return (await h['POST voice/tool'](e,context(mem.store,invoke,{key:e.eventId}))).result as Row }
+ assert.match(String((await say(1,'La chambre froide ne fait plus de froid, la marchandise est dedans, à Lyon')).reply),/nom de l’établissement/)
+ await say(2,'Pausa Café')
+ const r = await say(3,'/nouveau-client')
+ assert.equal(r.step,'identify')
+ assert.equal(f.calls.filter(c=>c.route==='POST customers').length,0)
 })
