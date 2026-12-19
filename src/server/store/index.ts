@@ -30,6 +30,7 @@ export async function dbReady(){
 let joins=0, windowStart=0
 export type InvocationStore = Omit<Store,'forInvocation'|'replay'> & {
  forInvocation(route:string,key:string,input:Row):InvocationStore
+ searchCrm(kind:string,term:string,site:unknown,limit:number):Promise<Row[]>
  replay():Promise<Row|null>
  session():Promise<Row>
 }
@@ -92,6 +93,41 @@ export async function sessionContext(req:Request,route:string,input:Row,key:stri
  })
  function forInvocation(route:string,key:string,input:Row):InvocationStore{
   const digest=fingerprint(input)
+  function read(kind:string,filter:Row,search?:{term:string;limit:number}):Promise<Row[]>{
+   const params:unknown[]=[session.id,session.epoch,kind,session.revision,JSON.stringify(filter)]
+   function bind(value:unknown){
+    return '$'+params.push(value)
+   }
+   const id=typeof filter.id==='string' ? bind(filter.id) : null
+   const owner=typeof filter.customerId==='string' ? bind(filter.customerId) : null
+   const aliases=kind==='customer' && Array.isArray(filter.aliases) ? bind(JSON.stringify(filter.aliases)) : null
+   const pattern=search ? bind('%'+search.term.replace(/[!%_]/g,'!$&')+'%') : null
+   function predicates(key:string){
+    return [
+     id && `and ${key}=${id}`,
+     owner && `and payload->>'customerId'=${owner}`,
+     aliases && `and kind='customer' and payload->'aliases' @> ${aliases}::jsonb`,
+     pattern && `and kind in ('customer','job','equipment','contract')
+       and bo.crm_text(${key},payload) like ${pattern} escape '!'`
+    ].filter(Boolean).join(' ')
+   }
+   // An override hides its reference even when the override no longer matches.
+   const data=search ? `jsonb_strip_nulls(jsonb_build_object('id',id,'customerId',payload->'customerId',
+     'name',payload->'name','city',payload->'city','address',payload->'address',
+     'site',payload->'site','source',payload->'source','modele',payload->'modele','marque',payload->'marque'))`
+     : `payload||jsonb_build_object('id',id,'version',version)`
+   const sql=`with merged as (
+     select id,payload,version from demo.entities
+       where session_id=$1 and epoch=$2 and kind=$3 ${predicates('id')}
+     union all
+     select source_id,payload,0 from ref.records r
+       where revision=$4 and kind=$3 ${predicates('source_id')}
+       and not exists(select 1 from demo.entities where session_id=$1 and epoch=$2 and kind=$3 and id=r.source_id)
+    ) select ${data} as data from merged
+      where (payload||jsonb_build_object('id',id,'version',version)) @> $5::jsonb
+      order by id ${search ? 'limit '+bind(search.limit) : ''}`
+   return guarded(async q=>(await q(sql,params)).rows.map(r=>r.data))
+  }
   const store:InvocationStore={
    forInvocation,
    async replay(){
@@ -132,13 +168,10 @@ export async function sessionContext(req:Request,route:string,input:Row,key:stri
     return {epoch:session.epoch+1}
    },
    async list(kind,filter){
-    return guarded(async q=>(await q(`with merged as (
-      select id,payload,version from demo.entities where session_id=$1 and epoch=$2 and kind=$3
-      union all select source_id,payload,0 from ref.records r where revision=$4 and kind=$3
-        and not exists(select 1 from demo.entities where session_id=$1 and epoch=$2 and kind=$3 and id=r.source_id)
-     ) select payload||jsonb_build_object('id',id,'version',version) as data from merged
-       where (payload||jsonb_build_object('id',id,'version',version)) @> $5::jsonb order by id`,
-      [session.id,session.epoch,kind,session.revision,JSON.stringify(filter)])).rows.map(r=>r.data))
+    return read(kind,filter)
+   },
+   async searchCrm(kind,term,site,limit){
+    return read(kind,site ? {site} : {},{term,limit})
    },
    async get(kind,id){return (await store.list(kind,{id}))[0]??null},
    async commit(batch){
