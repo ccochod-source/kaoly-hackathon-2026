@@ -1,6 +1,6 @@
 # BREVAN OS — The €1 million turnaround
 
-Open Brevan.html in Chrome and select Play pitch. Space pauses or resumes. The arrow keys change slides. F toggles full screen. The closing film plays automatically. Total runtime is 2 minutes 42 seconds.
+Open Brevan.html in Chrome and select Play pitch. Space pauses or resumes. The arrow keys change slides. F toggles full screen. The closing film plays automatically. Total runtime is 3 minutes.
 
 ## 00:00–00:14 · The turnaround · Speaker 1
 
@@ -43,15 +43,22 @@ The map is a separate example. The last screen is a portfolio view. The approved
 
 “Do we need all 105 jobs to cover our costs? No. At the average margin, the twenty-second job pays for the entire year.”
 
-## 01:57–02:06 · Close · Speaker 1
+## 01:57–02:15 · Revenue model · Speaker 1
+
+“Brevan bills repairs, parts and installations. Maintenance brings in recurring revenue through three annual plans, starting at 480 euros plus a fee per unit. In the case data, 1,323 active contracts are worth 1.82 million euros a year.”
+
+## 02:15–02:24 · Close · Speaker 1
 
 “Same 150 people. Over a million in potential sales. Nearly 230 thousand after costs. Let’s prove it.”
 
-## 02:06–02:42 · Closing film
+## 02:24–03:00 · Closing film
 
 Let the film play with sound. No commentary.
 
 ## Investor questions
+
+- Maintenance list prices, excluding VAT, are €480 plus €60 per unit for Essentiel, €890 plus €110 per unit for Confort, and €1,450 plus €190 per unit for Premium. Existing contracts can use older prices or negotiated discounts. Essentiel bills labor and parts. Confort includes labor. Premium includes both. [Contract terms](../data/context-en/documents/conditions_contrats_2026.md)
+- The €990 per month subscription in the ROI is the proposed cost of BREVAN OS in the pilot. The three maintenance plans are what Brevan sells to its customers. A performance fee tied to verified gains is a proposed option outside the ROI. [Business case](../DEBRIEF-BUSINESS.md)
 
 - In the app, “quote” means the price Brevan offers before the customer agrees. An invoice is a bill for work already sold. The €450 repair illustrates the steps. The €11,036 average also includes much larger jobs.
 
