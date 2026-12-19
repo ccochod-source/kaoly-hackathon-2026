@@ -96,17 +96,17 @@ export function newState(callId:string, channel:'browser'|'phone'):CallState {
  return {callId,channel,nonce:1,hours:DEFAULT_HOURS,turns:[],replies:[]}
 }
 
-// Entité 'call' : {callId, channel, jobId?, state}. Seul jobId est exposé au contrôle de liens du magasin.
+// Entité 'conversation' (pas 'call' : ce type porte les 93 k appels historiques importés) : {callId, channel, jobId?, state}. Seul jobId est exposé au contrôle de liens du magasin.
 // Lecture tolérante : le magasin C1 renvoie payload||{id,version}, d'autres {version,payload}.
 export async function loadCall(ctx:Context, callId:string) {
- const row = await ctx.store.get('call',callId)
+ const row = await ctx.store.get('conversation',callId)
  const version = typeof row?.version==='number' ? row.version : 0
  const body = (row && typeof row.payload==='object' && row.payload ? row.payload : row) as Row|null
  const state = body?.state as CallState|undefined
  return {version, state: state?.callId===callId ? state : null}
 }
 export const callChange = (s:CallState, version:number) =>
- ({kind:'call',id:s.callId,expectedVersion:version,payload:{callId:s.callId,channel:s.channel,...(s.jobId?{jobId:s.jobId}:{}),state:s}})
+ ({kind:'conversation',id:s.callId,expectedVersion:version,payload:{callId:s.callId,channel:s.channel,...(s.jobId?{jobId:s.jobId}:{}),state:s}})
 
 export type Input =
  | {kind:'text'; text:string}
