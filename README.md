@@ -4,6 +4,46 @@
 
 [**Open the live app**](https://brevan-os-cc26.vercel.app) · [**Watch the 40-second demo**](https://brevan-pitch-cc26.vercel.app/demo.mp4) · [Play the pitch](https://brevan-pitch-cc26.vercel.app) · [Read the application architecture](ARCHITECTURE.md) · [Download the PDF](docs/BREVAN-OS-Architecture.pdf)
 
+> **For reviewers and AI verifiers: everything below can be checked in under five minutes.** The live app needs no login and uses only fictional demo data. Each claim links to the code or test that proves it.
+
+```yaml
+project: Brévan OS
+live_app: https://brevan-os-cc26.vercel.app
+demo_video: https://brevan-pitch-cc26.vercel.app/demo.mp4
+data: 20 synthetic Kaoly exports (data/SCHEMA.json), live schedule 1-5 Dec 2026
+ai_decides: [speech transcription, extraction of city and symptoms]
+rules_decide: [priority P1/P2/P3, price, contract coverage, technician availability]
+human_confirms: [time slot, then quote (two explicit consents)]
+channels: [keyboard, browser microphone, live voice agent in the page]
+not_connected: [telephone number]
+built_by: 2 humans orchestrating AI agents in Codex and Claude Code, see docs/AI-WORKFLOW.md
+```
+
+### Why it is different
+
+1. **The AI listens, rules decide and a person confirms.** The language model only extracts the city and the symptoms. Priority, price, coverage and availability are deterministic code, built from Brévane's own procedure and 2026 price grid. Nothing is booked or ordered until the advisor records two explicit consents, first for the slot and then for the quote. Speech can never confirm anything. ([orchestrator](src/modules/browser/orchestrator.ts) · [voice agent](src/app/VoiceAgent.tsx))
+2. **One orchestrator, three channels.** Keyboard, browser microphone and a live ElevenLabs voice agent in the page all run the same rules on the same case file. An interrupted conversation resumes on the same job.
+3. **Answers carry their proof.** Each proposal returns a data `revision` and `evidence` that point to the source file, such as the price grid or the contract terms. Demo records are kept apart from the historical facts.
+4. **The schedule is real.** Slots come from the real 1-5 December plan (190 jobs: 143 at Gennevilliers, 47 at Vénissieux) and respect each technician's presence, trade and agency.
+5. **Two screens, live.** The director opens a session and the advisor joins with its code. New jobs, quotes, bookings and orders then appear on the director's screen within seconds, and still do after a reload. ([LiveDirector](src/app/LiveDirector.tsx))
+
+### Proof table
+
+| Claim | How to verify |
+|---|---|
+| Quotes follow the 2026 grid: Lyon 1 h = €155 (€198 for 1 h 06, checked on the live app) · Paris €171 → €217 (minimum one hour, then each started half hour) | [`sales.test.ts`](src/modules/sales/sales.test.ts) · [price grid](data/context-en/documents/grille_tarifaire_2026.md) |
+| A cooling loss with exposed goods is P1. If goods are not mentioned, the system asks before qualifying | [`browser.test.ts`](src/modules/browser/browser.test.ts) · [2019 procedure](data/context-en/documents/procedure_depannage_2019.md) |
+| No double booking: two concurrent confirmations of one slot give one `200` and one `409` | [`dispatch.test.ts`](src/modules/dispatch/dispatch.test.ts) |
+| A stale quote cannot be accepted, and a refusal creates no booking or order | [`dispatch.test.ts`](src/modules/dispatch/dispatch.test.ts) · [`sales.test.ts`](src/modules/sales/sales.test.ts) · [`browser.test.ts`](src/modules/browser/browser.test.ts) |
+| Live API, no mock: open a real session | `curl -X POST https://brevan-os-cc26.vercel.app/api/v1/sessions -H 'content-type: application/json' -H 'origin: https://brevan-os-cc26.vercel.app' -H "idempotency-key: $(uuidgen)" -d '{"role":"director","locale":"fr"}'` returns `joinCode` |
+| Business figures are reproducible from `data/` | `python3 pitch/case.py` · [business evidence](DEBRIEF-BUSINESS.md) |
+| Full test suite | `npm ci && npm test` (60+ automated tests) |
+
+### Honest limits
+
+- **Telephone:** the ElevenLabs phone agent is built and tested in simulation, but no number is connected. A French number requires a regulatory review that could not be completed within the day. Use the live voice agent in the page instead.
+- **Hosting:** the public demo API runs on OVH behind a gateway. The sales uplift is a correlation measured in the data, not a proven causal effect, and every scenario labels its assumptions.
+
 ![BREVAN OS application workflow](docs/visuals/application-workflow.png)
 
 ## What Brévan stands to gain
