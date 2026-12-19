@@ -1,4 +1,4 @@
-# Brévan OS — live demo guide
+# BREVAN OS — live demo guide
 
 The filmed app views are marked **Film**. Use the other views for questions. Links open the French demo and depend on the live tunnel. The translated capture labels are for the film only. Use sample data only.
 

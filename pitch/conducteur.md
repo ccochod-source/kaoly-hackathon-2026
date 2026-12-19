@@ -1,4 +1,4 @@
-# Brévan OS — The €1 million turnaround
+# BREVAN OS — The €1 million turnaround
 
 Open Brevan.html in Chrome and select Play pitch. Space pauses or resumes. The arrow keys change slides. F toggles full screen. The closing film plays automatically. Total runtime is 2 minutes 56 seconds.
 
@@ -17,7 +17,7 @@ Speak over the music. Each line starts on the next cut.
 | Pitch time | Screen | What to say |
 |---|---|---|
 | 00:28 | Lyon restaurant | “Lunch starts at noon. The restaurant’s cooler just stopped working.” |
-| 00:33 | Customer | “The chef opens Brévan and sends a repair request.” |
+| 00:33 | Customer | “The chef opens Brevan and sends a repair request.” |
 | 00:38 | Dispatch | “The dispatcher assigns the job to an available technician.” |
 | 00:43 | Route | “Here’s a sample route across Lyon. Eighteen minutes without traffic.” |
 | 00:48 | Report | “Cooling is back. The technician flags a thermostat replacement.” |
@@ -33,7 +33,7 @@ The map is a separate example. The last screen is a portfolio view. The approved
 
 ## 01:18–01:30 · Cash · Speaker 2
 
-“Now look at the whole business. Nearly 668 thousand euros are overdue. Brévan shows the team where to check payments and which customers may need a reminder.”
+“Now look at the whole business. Nearly 668 thousand euros are overdue. Brevan shows the team where to check payments and which customers may need a reminder.”
 
 ## 01:30–01:42 · New sales · Speaker 1
 
@@ -57,7 +57,7 @@ Let the film play with sound. No commentary.
 
 ## Investor questions
 
-- In the app, “quote” means the price Brévan offers before the customer agrees. An invoice is a bill for work already sold. The €450 repair illustrates the steps. The €11,036 average also includes much larger jobs.
+- In the app, “quote” means the price Brevan offers before the customer agrees. An invoice is a bill for work already sold. The €450 repair illustrates the steps. The €11,036 average also includes much larger jobs.
 
 - Why did the original case show €17,280? It only modeled 400 late equipment replacements at +3 points and €9,720 per win, after €11,880 subscription alone. This wider case replaces it. Do not add them together.
 - The CFO forecasts a €660,000 net loss. A €1 million improvement would imply €340,000 net income, all else equal. Modeled contribution is a preliminary bridge before taxes, financing and other changes. The €770,305 balance is unproven.

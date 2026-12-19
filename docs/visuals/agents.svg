@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc" font-family="Arial, Liberation Sans, sans-serif">
+<title id="title">AI AGENT ORCHESTRATION CHART</title><desc id="desc">Two people coordinate parallel coding agents through issue #1. At runtime, the advisor calls domain modules and waits for customer consent.</desc>
+<defs>
+<linearGradient id="sea" x2="1" y2="1"><stop stop-color="#103048"/><stop offset=".52" stop-color="#061423"/><stop offset="1" stop-color="#08111c"/></linearGradient>
+<marker id="cool" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#bdf6ff"/></marker>
+<marker id="warm" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ffcc84"/></marker>
+</defs>
+<rect width="1600" height="1000" fill="url(#sea)"/>
+<path d="M61 52l9 -22" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<path d="M73 52l9 -22" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<path d="M85 52l9 -22" stroke="#ffcc84" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="116" y="51" font-size="22" font-weight="700" fill="#bdf6ff">BREVAN OS    /    KAOLY 2026</text>
+<text x="1280" y="51" font-size="21" font-weight="700" fill="#ffcc84">BUILDERBASE   /   AI</text>
+<text x="60" y="121" font-size="52" font-weight="700" fill="#f5fbff">AI AGENT ORCHESTRATION CHART</text>
+<path d="M60 151H1540" stroke="#416074" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="60" y="202" font-size="25" font-weight="700" fill="#ffcc84">01</text>
+<text x="119" y="202" font-size="29" font-weight="700" fill="#f5fbff">How two people built BREVAN OS</text>
+<rect x="60" y="258" width="265" height="200" rx="19" fill="#2d2525" stroke="#996b46" stroke-width="2"/>
+<text x="84" y="295" font-size="20" font-weight="700" fill="#ffcc84">TEAM</text>
+<text x="84" y="341" font-size="30" font-weight="700" fill="#f5fbff">Two builders</text>
+<text x="84" y="380" font-size="23" font-weight="400" fill="#f7dfc4">Set priorities</text>
+<text x="84" y="412" font-size="23" font-weight="400" fill="#f7dfc4">and split tasks</text>
+<text x="84" y="444" font-size="23" font-weight="400" fill="#f7dfc4">in issue #1.</text>
+<rect x="380" y="230" width="325" height="256" rx="19" fill="#0b1b2a" stroke="#305269" stroke-width="2"/>
+<text x="405" y="268" font-size="20" font-weight="700" fill="#bdf6ff">PARALLEL AGENTS</text>
+<rect x="404" y="289" width="277" height="78" rx="12" fill="#173b50" stroke="#39697a" stroke-width="2"/>
+<text x="428" y="339" font-size="30" font-weight="700" fill="#f5fbff">Codex</text>
+<rect x="404" y="382" width="277" height="78" rx="12" fill="#173b50" stroke="#39697a" stroke-width="2"/>
+<text x="428" y="432" font-size="30" font-weight="700" fill="#f5fbff">Claude Code</text>
+<path d="M325 358H351V328H401" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<path d="M351 358V421H401" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<path d="M681 328H735V358" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<path d="M681 421H735V358" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<path d="M735 358H769" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<rect x="772" y="230" width="386" height="256" rx="19" fill="#10283b" stroke="#305269" stroke-width="2"/>
+<text x="797" y="268" font-size="20" font-weight="700" fill="#bdf6ff">SHARED WORKSTREAMS</text>
+<rect x="798" y="304" width="10" height="10" rx="2" fill="#bdf6ff" stroke="#bdf6ff" stroke-width="2"/>
+<text x="827" y="318" font-size="24" font-weight="400" fill="#f5fbff">Paris + Lyon data import</text>
+<rect x="798" y="349" width="10" height="10" rx="2" fill="#bdf6ff" stroke="#bdf6ff" stroke-width="2"/>
+<text x="827" y="363" font-size="24" font-weight="400" fill="#f5fbff">API and domain rules</text>
+<rect x="798" y="394" width="10" height="10" rx="2" fill="#bdf6ff" stroke="#bdf6ff" stroke-width="2"/>
+<text x="827" y="408" font-size="24" font-weight="400" fill="#f5fbff">French UI and voice</text>
+<rect x="798" y="439" width="10" height="10" rx="2" fill="#bdf6ff" stroke="#bdf6ff" stroke-width="2"/>
+<text x="827" y="453" font-size="24" font-weight="400" fill="#f5fbff">Business case and pitch</text>
+<path d="M1158 358H1215" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<rect x="1218" y="258" width="322" height="200" rx="19" fill="#bdf6ff" stroke="#bdf6ff" stroke-width="2"/>
+<text x="1242" y="295" font-size="20" font-weight="700" fill="#15536a">INTEGRATION + QA</text>
+<text x="1242" y="341" font-size="30" font-weight="700" fill="#06111e">Merge and test</text>
+<text x="1242" y="380" font-size="23" font-weight="400" fill="#153649">Lint and build passed</text>
+<text x="1242" y="412" font-size="23" font-weight="400" fill="#153649">67 tests passed</text>
+<text x="1242" y="444" font-size="23" font-weight="400" fill="#153649">3 skipped</text>
+<text x="60" y="557" font-size="25" font-weight="700" fill="#ffcc84">02</text>
+<text x="119" y="557" font-size="29" font-weight="700" fill="#f5fbff">How the advisor handles a repair request</text>
+<rect x="60" y="591" width="310" height="209" rx="19" fill="#10283b" stroke="#34586e" stroke-width="2"/>
+<text x="84" y="628" font-size="20" font-weight="700" fill="#bdf6ff">01   /   INTAKE</text>
+<text x="84" y="674" font-size="30" font-weight="700" fill="#f5fbff">Advisor</text>
+<text x="84" y="713" font-size="23" font-weight="400" fill="#bed3df">Collect the city</text>
+<text x="84" y="745" font-size="23" font-weight="400" fill="#bed3df">and symptoms by</text>
+<text x="84" y="777" font-size="23" font-weight="400" fill="#bed3df">text or microphone.</text>
+<rect x="426" y="591" width="340" height="209" rx="19" fill="#10283b" stroke="#34586e" stroke-width="2"/>
+<text x="450" y="628" font-size="20" font-weight="700" fill="#bdf6ff">02   /   DOMAIN LOGIC</text>
+<text x="450" y="674" font-size="30" font-weight="700" fill="#f5fbff">Service rules</text>
+<text x="450" y="713" font-size="23" font-weight="400" fill="#bed3df">Check coverage and</text>
+<text x="450" y="745" font-size="23" font-weight="400" fill="#bed3df">urgency. Calculate price</text>
+<text x="450" y="777" font-size="23" font-weight="400" fill="#bed3df">and find available slots.</text>
+<rect x="822" y="591" width="346" height="209" rx="19" fill="#2d2525" stroke="#996b46" stroke-width="2"/>
+<text x="846" y="628" font-size="20" font-weight="700" fill="#ffcc84">03   /   CONSENT</text>
+<text x="846" y="674" font-size="30" font-weight="700" fill="#f5fbff">Customer</text>
+<text x="846" y="713" font-size="23" font-weight="400" fill="#f7dfc4">Choose a slot, then</text>
+<text x="846" y="745" font-size="23" font-weight="400" fill="#f7dfc4">accept the quote.</text>
+<text x="846" y="777" font-size="23" font-weight="400" fill="#f7dfc4">Refusal stops booking.</text>
+<rect x="1224" y="591" width="316" height="209" rx="19" fill="#bdf6ff" stroke="#bdf6ff" stroke-width="2"/>
+<text x="1248" y="628" font-size="20" font-weight="700" fill="#15536a">04   /   CONFIRM</text>
+<text x="1248" y="674" font-size="30" font-weight="700" fill="#06111e">Dispatch</text>
+<text x="1248" y="713" font-size="23" font-weight="400" fill="#153649">Reserve the slot</text>
+<text x="1248" y="745" font-size="23" font-weight="400" fill="#153649">and create the order</text>
+<text x="1248" y="777" font-size="23" font-weight="400" fill="#153649">after both approvals.</text>
+<path d="M370 694h53" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<path d="M766 694h53" stroke="#ffcc84" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#warm)"/>
+<path d="M1168 694h53" stroke="#ffcc84" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#warm)"/>
+<path d="M215 800V842" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)" stroke-dasharray="8 9"/>
+<rect x="60" y="845" width="706" height="118" rx="19" fill="#0a2031" stroke="#305269" stroke-width="2"/>
+<text x="84" y="881" font-size="20" font-weight="700" fill="#bdf6ff">OPTIONAL OPENAI MODELS</text>
+<text x="84" y="917" font-size="23" font-weight="400" fill="#f5fbff">Transcribe audio or extract details from text.</text>
+<text x="84" y="946" font-size="23" font-weight="400" fill="#bed3df">Text still works with rule-based extraction.</text>
+<path d="M1382 800V905H1170" stroke="#ffcc84" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#warm)" stroke-dasharray="8 9"/>
+<rect x="822" y="845" width="346" height="118" rx="19" fill="#2d2525" stroke="#996b46" stroke-width="2"/>
+<text x="846" y="881" font-size="20" font-weight="700" fill="#ffcc84">SLOT CONFLICT</text>
+<text x="846" y="917" font-size="23" font-weight="400" fill="#f5fbff">Refresh the options and</text>
+<text x="846" y="946" font-size="23" font-weight="400" fill="#f5fbff">ask for consent again.</text>
+<path d="M995 845V803" stroke="#ffcc84" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#warm)" stroke-dasharray="8 9"/>
+</svg>

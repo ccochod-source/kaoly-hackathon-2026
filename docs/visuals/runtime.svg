@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc" font-family="Arial, Liberation Sans, sans-serif">
+<title id="title">How BREVAN OS runs</title><desc id="desc">Separate Vercel sites serve the pitch and product. Product requests pass through a temporary Cloudflare tunnel to OVH. PostgreSQL keeps reference data separate from session changes.</desc>
+<defs>
+<linearGradient id="sea" x2="1" y2="1"><stop stop-color="#103048"/><stop offset=".52" stop-color="#061423"/><stop offset="1" stop-color="#08111c"/></linearGradient>
+<marker id="cool" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#bdf6ff"/></marker>
+<marker id="warm" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ffcc84"/></marker>
+</defs>
+<rect width="1600" height="1000" fill="url(#sea)"/>
+<path d="M61 52l9 -22" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<path d="M73 52l9 -22" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<path d="M85 52l9 -22" stroke="#ffcc84" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="116" y="51" font-size="22" font-weight="700" fill="#bdf6ff">BREVAN OS    /    KAOLY 2026</text>
+<text x="1280" y="51" font-size="21" font-weight="700" fill="#ffcc84">SYSTEM   /   RUNTIME</text>
+<text x="60" y="121" font-size="52" font-weight="700" fill="#f5fbff">How BREVAN OS runs</text>
+<path d="M60 151H1540" stroke="#416074" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="60" y="204" font-size="25" font-weight="700" fill="#ffcc84">01</text>
+<text x="119" y="204" font-size="29" font-weight="700" fill="#f5fbff">Public sites on Vercel</text>
+<rect x="60" y="233" width="440" height="356" rx="19" fill="#282428" stroke="#916944" stroke-width="2"/>
+<text x="86" y="277" font-size="20" font-weight="700" fill="#ffcc84">PRESENTATION   /   STATIC</text>
+<text x="86" y="326" font-size="32" font-weight="700" fill="#f5fbff">Pitch and video</text>
+<text x="86" y="368" font-size="24" font-weight="400" fill="#bed3df">brevan-pitch-cc26.vercel.app</text>
+<rect x="86" y="404" width="388" height="85" rx="13" fill="#413032" stroke="#805845" stroke-width="2"/>
+<path d="M117 429L117 464L146 446Z" fill="#ffcc84"/>
+<text x="171" y="455" font-size="28" font-weight="700" fill="#ffcc84">/demo.mp4</text>
+<text x="86" y="545" font-size="23" font-weight="400" fill="#f5fbff">Plays independently of the API.</text>
+<rect x="550" y="233" width="990" height="356" rx="19" fill="#0a1e2f" stroke="#305269" stroke-width="2"/>
+<text x="577" y="277" font-size="20" font-weight="700" fill="#bdf6ff">PRODUCT   /   NEXT.JS</text>
+<text x="577" y="326" font-size="32" font-weight="700" fill="#f5fbff">French web app</text>
+<text x="1090" y="324" font-size="24" font-weight="400" fill="#bed3df">brevan-os-cc26.vercel.app</text>
+<rect x="577" y="362" width="345" height="198" rx="19" fill="#10283b" stroke="#34586e" stroke-width="2"/>
+<text x="601" y="399" font-size="20" font-weight="700" fill="#bdf6ff">STATIC EXPORT</text>
+<text x="601" y="445" font-size="30" font-weight="700" fill="#f5fbff">Browser</text>
+<text x="601" y="484" font-size="23" font-weight="400" fill="#bed3df">Customers, dispatchers,</text>
+<text x="601" y="516" font-size="23" font-weight="400" fill="#bed3df">technicians and office</text>
+<text x="601" y="548" font-size="23" font-weight="400" fill="#bed3df">staff share one app.</text>
+<rect x="1172" y="362" width="341" height="198" rx="19" fill="#bdf6ff" stroke="#bdf6ff" stroke-width="2"/>
+<text x="1196" y="399" font-size="20" font-weight="700" fill="#15536a">SERVER FUNCTION</text>
+<text x="1196" y="445" font-size="30" font-weight="700" fill="#06111e">API gateway</text>
+<text x="1196" y="484" font-size="23" font-weight="400" fill="#153649">Forward API requests</text>
+<text x="1196" y="516" font-size="23" font-weight="400" fill="#153649">and return responses</text>
+<text x="1196" y="548" font-size="23" font-weight="400" fill="#153649">on the product domain.</text>
+<path d="M922 426H1169" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<path d="M1172 505H925" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<text x="990" y="411" font-size="23" font-weight="700" fill="#bdf6ff">Request</text>
+<text x="981" y="489" font-size="23" font-weight="700" fill="#bdf6ff">Response</text>
+<text x="60" y="651" font-size="25" font-weight="700" fill="#ffcc84">02</text>
+<text x="119" y="651" font-size="29" font-weight="700" fill="#f5fbff">Data import and OVH services</text>
+<path d="M1320 560V716" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<path d="M1365 719V563" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<text x="976" y="639" font-size="26" font-weight="700" fill="#ffcc84">Cloudflare tunnel</text>
+<text x="976" y="671" font-size="23" font-weight="400" fill="#bed3df">Temporary connection</text>
+<rect x="60" y="719" width="380" height="225" rx="19" fill="#10283b" stroke="#34586e" stroke-width="2"/>
+<text x="84" y="756" font-size="20" font-weight="700" fill="#bdf6ff">OFFLINE IMPORT</text>
+<text x="84" y="802" font-size="30" font-weight="700" fill="#f5fbff">20 synthetic exports</text>
+<text x="84" y="841" font-size="23" font-weight="400" fill="#bed3df">Normalize dates, amounts</text>
+<text x="84" y="873" font-size="23" font-weight="400" fill="#bed3df">and IDs from Paris and Lyon.</text>
+<text x="84" y="905" font-size="23" font-weight="400" fill="#bed3df">Load a versioned dataset.</text>
+<path d="M440 830H514" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<rect x="517" y="719" width="574" height="225" rx="19" fill="#10283b" stroke="#39697a" stroke-width="2"/>
+<text x="542" y="757" font-size="20" font-weight="700" fill="#bdf6ff">OVH   /   STORAGE</text>
+<text x="542" y="802" font-size="30" font-weight="700" fill="#f5fbff">PostgreSQL</text>
+<g fill="#173c50" stroke="#bdf6ff" stroke-width="2.5"><path d="M992 750v39a34 10 0 0 0 68 0v-39"/><ellipse cx="1026" cy="750" rx="34" ry="10"/><path d="M992 769a34 10 0 0 0 68 0" fill="none"/></g>
+<path d="M542 823H1066" stroke="#456278" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="542" y="861" font-size="23" font-weight="700" fill="#bdf6ff">Reference</text>
+<text x="685" y="861" font-size="23" font-weight="400" fill="#f5fbff">Imported records stay unchanged.</text>
+<text x="542" y="907" font-size="23" font-weight="700" fill="#ffcc84">Session</text>
+<text x="685" y="907" font-size="23" font-weight="400" fill="#f5fbff">Job edits, quotes and decisions</text>
+<rect x="1198" y="719" width="342" height="225" rx="19" fill="#10283b" stroke="#34586e" stroke-width="2"/>
+<text x="1222" y="756" font-size="20" font-weight="700" fill="#bdf6ff">OVH   /   APPLICATION</text>
+<text x="1222" y="802" font-size="30" font-weight="700" fill="#f5fbff">Demo API</text>
+<text x="1222" y="841" font-size="23" font-weight="400" fill="#bed3df">Run workspace and</text>
+<text x="1222" y="873" font-size="23" font-weight="400" fill="#bed3df">advisor logic. Handle</text>
+<text x="1222" y="905" font-size="23" font-weight="400" fill="#bed3df">voice requests.</text>
+<path d="M1091 797H1195" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<path d="M1198 890H1094" stroke="#bdf6ff" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#cool)"/>
+<text x="1117" y="781" font-size="20" font-weight="700" fill="#bdf6ff">Read</text>
+<text x="1116" y="874" font-size="20" font-weight="700" fill="#bdf6ff">Write</text>
+</svg>
