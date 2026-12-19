@@ -9,10 +9,9 @@ import {
   MapPin,
   Phone,
   UserRound,
-  Wrench,
+  Navigation,
   X,
 } from "lucide-react";
-import Geo from "./Geo";
 import type { Job, Props } from "./shared";
 import business from "../business.json";
 import s from "./Dispatch.module.css";
@@ -122,212 +121,199 @@ export default function Dispatch(p: Props) {
 
   return (
     <section className={s.root} data-dark={p.dark}>
-      <aside className={s.queue}>
-        <div className={s.heading}>
-          <h2>Interventions</h2>
-          <select
-            aria-label="Agence"
-            value={city}
-            onChange={(e) => {
-              const next = rows.find((j) => j.city === e.target.value);
-              if (next) {
-                setFilter(undefined);
-                setClosed("");
-                p.setCity(next.city);
-                p.select(next);
-              }
-            }}
-          >
-            {[...new Set(rows.map((j) => j.city))].map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-          <button
-            onClick={() => p.go("Appels")}
-            title="Appels"
-            aria-label="Appels"
-          >
-            <Phone size={18} />
-          </button>
-        </div>
-        <div className={s.tabs}>
-          {[0, 1, 2].map((i) => (
-            <button key={i} aria-pressed={index === i} onClick={() => show(i)}>
-              {groups[i]} ({lists[i].length})
-            </button>
-          ))}
-        </div>
-        <div className={s.tools}>
-          <label>
-            Trier par
+      <div className={s.layout}>
+        <aside className={s.queue}>
+          <div className={s.heading}>
+            <h2>Interventions</h2>
             <select
-              aria-label="Trier par"
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              aria-label="Agence"
+              value={city}
+              onChange={(e) => {
+                const next = rows.find((j) => j.city === e.target.value);
+                if (next) {
+                  setFilter(undefined);
+                  setClosed("");
+                  p.setCity(next.city);
+                  p.select(next);
+                }
+              }}
             >
-              {["Priorité", "Date", "Client"].map((v) => (
-                <option key={v}>{v}</option>
+              {[...new Set(rows.map((j) => j.city))].map((c) => (
+                <option key={c}>{c}</option>
               ))}
             </select>
-            <ChevronDown size={14} />
-          </label>
-          <label>
-            {index < 3 ? "Statut" : groups[index]}
-            <ChevronDown size={14} />
-            <select
-              aria-label="Filtrer les interventions"
-              value={index}
-              onChange={(e) => show(Number(e.target.value))}
-            >
-              {groups.map((g, i) => (
-                <option key={g} value={i}>
-                  {g} ({lists[i].length})
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className={s.list} key={city + index + sort}>
-          {!list.length && (
-            <p>Aucune intervention dans cette catégorie à {city}.</p>
-          )}
-          {list.map((j) => (
             <button
-              key={j.id}
-              className={s.item}
-              aria-current={job.id === j.id}
-              onClick={() => pick(j, index)}
+              onClick={() => p.go("Appels")}
+              title="Appels"
+              aria-label="Appels"
             >
-              <i data-priority={j.priority} aria-label={j.priority} />
-              <span>
-                <strong>{j.name}</strong>
-                <small>{j.unit || j.kind}</small>
-                <small>
-                  <MapPin size={13} />
-                  {date(j)} · {j.address}
-                </small>
-              </span>
-              <time>{j.slot.slice(0, 5)}</time>
-              <ChevronRight size={17} />
-              {conflicts(j) && <em>Conflit de planning</em>}
+              <Phone size={18} />
             </button>
-          ))}
-        </div>
-      </aside>
-      <div className={s.map}>
-        <div className={s.geo}>
-          <Geo {...p} select={(j) => pick(j, group(j))} />
-        </div>
-        <div className={s.metrics}>
-          <button onClick={() => show(3)}>
-            <Box />
-            <span>
-              <b>{lists[3].length}</b> en attente de pièce
-            </span>
-            <ChevronRight />
-          </button>
-          <button onClick={() => p.go("Facturation")}>
-            <FileText />
-            <span>
-              <b>{business.invoiceCount}</b> factures sans relance
-            </span>
-            <ChevronRight />
-          </button>
-        </div>
-        {visible && (
-          <article className={s.card}>
-            <div className={s.heading}>
-              <Wrench size={19} />
-              <strong>{job.stage}</strong>
-              <time>
-                {date(job)} · {job.slot}
-              </time>
-              <button
-                aria-label="Fermer le détail"
-                onClick={() => setClosed(key)}
+          </div>
+          <div className={s.tools}>
+            <label>
+              {sort}
+              <select
+                aria-label="Trier par"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
               >
-                <X size={16} />
-              </button>
-            </div>
-            <h3>{job.unit || job.kind}</h3>
-            <small>
-              {[job.kind, job.model, job.place].filter(Boolean).join(" · ")}
-            </small>
-            <div className={s.location}>
-              <MapPin size={18} />
-              <span>
-                <strong>{job.name}</strong>
-                <small>{job.address}</small>
-              </span>
-            </div>
-            {job.note && <p>{job.note}</p>}
-            {job.person && job.stage !== "À affecter" && (
-              <p>Technicien · {job.person}</p>
+                {["Priorité", "Date", "Client"].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+              <ChevronDown size={14} />
+            </label>
+            <label>
+              {groups[index]} · {list.length}
+              <ChevronDown size={14} />
+              <select
+                aria-label="Filtrer les interventions"
+                value={index}
+                onChange={(e) => show(Number(e.target.value))}
+              >
+                {groups.map((g, i) => (
+                  <option key={g} value={i}>
+                    {g} ({lists[i].length})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className={s.list} key={city + index + sort}>
+            {!list.length && (
+              <p>Aucune intervention dans cette catégorie à {city}.</p>
             )}
-            {conflicts(job) && <em>Conflit de planning sur ce créneau</em>}
-            {job.stage === "Pièce attendue" && (
-              <>
-                <p>{job.part || "Pièce en attente"}</p>
-                <button
-                  className={s.receive}
-                  disabled={busy}
-                  onClick={() => update({ stage: "Prévue", note: job.note })}
-                >
-                  Pièce reçue · Replanifier
-                </button>
-              </>
-            )}
-            {assignable && (
-              <div className={s.assignment}>
-                <UserRound />
-                <label>
-                  Technicien disponible
-                  {candidate ? (
-                    <select
-                      disabled={busy}
-                      value={candidate.tech}
-                      onChange={(e) =>
-                        setChoice({ id: key, tech: e.target.value })
-                      }
-                    >
-                      {available.map((t) => (
-                        <option key={t.tech} value={t.tech}>
-                          {t.person}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <small>Aucun autre technicien sur ce créneau</small>
-                  )}
-                </label>
-                {candidate && (
-                  <button
-                    className={s.primary}
-                    disabled={busy}
-                    onClick={() => update({ tech: candidate.tech })}
-                  >
-                    {job.tech && job.stage !== "À affecter"
-                      ? "Réaffecter à "
-                      : "Affecter "}
-                    {candidate.person}
-                  </button>
+            {list.map((j) => (
+              <button
+                key={j.id}
+                className={s.item}
+                title={j.address}
+                aria-current={visible && job.id === j.id}
+                onClick={() => pick(j, index)}
+              >
+                <span>
+                  <strong>{j.name}</strong>
+                  <small>{j.unit || j.kind}</small>
+                </span>
+                <time>
+                  {j.slot.slice(0, 5)}
+                  <small>{date(j)}</small>
+                </time>
+                {j.priority !== "P3" && (
+                  <em>{j.priority === "P1" ? "Urgente" : "Prioritaire"}</em>
                 )}
+                {conflicts(j) && <em>Conflit de planning</em>}
+              </button>
+            ))}
+          </div>
+          <div className={s.metrics}>
+            <button onClick={() => show(3)}>
+              <Box />
+              <span>
+                <b>{lists[3].length}</b> en attente de pièce
+              </span>
+              <ChevronRight />
+            </button>
+            <button onClick={() => p.go("Facturation")}>
+              <FileText />
+              <span>
+                <b>{business.invoiceCount}</b> factures sans relance
+              </span>
+              <ChevronRight />
+            </button>
+          </div>
+        </aside>
+        <div className={s.detail} key={key}>
+          {!visible && <p>Sélectionnez une intervention dans la file.</p>}
+          {visible && (
+            <article className={s.card}>
+              <div className={s.heading}>
+                <strong>{job.stage}</strong>
+                <time>
+                  {date(job)} · {job.slot}
+                </time>
+                <button
+                  aria-label="Fermer le détail"
+                  onClick={() => setClosed(key)}
+                >
+                  <X size={16} />
+                </button>
               </div>
-            )}
-            {error === key && (
-              <em role="alert">
-                Modification refusée. Vérifiez le planning et réessayez.
-              </em>
-            )}
-          </article>
-        )}
-        <div className={s.legend}>
-          {["Urgente", "Prioritaire", "Standard"].map((v, i) => (
-            <span key={v}>
-              <i data-priority={"P" + (i + 1)} />
-              {v}
-            </span>
-          ))}
+              <h3>{job.unit || job.kind}</h3>
+              <small>
+                {[job.unit && job.kind, job.model, job.place].filter(Boolean).join(" · ")}
+              </small>
+              <div className={s.location}>
+                <MapPin size={18} />
+                <span>
+                  <strong>{job.name}</strong>
+                  <small>{job.address}</small>
+                </span>
+                <button onClick={() => p.go("Carte")}>
+                  <Navigation size={16} /> Itinéraire
+                </button>
+              </div>
+              {job.note && <p>{job.note}</p>}
+              {job.person && job.stage !== "À affecter" && (
+                <p>Technicien · {job.person}</p>
+              )}
+              {conflicts(job) && <em>Conflit de planning sur ce créneau</em>}
+              {job.stage === "Pièce attendue" && (
+                <>
+                  <p>{job.part || "Pièce en attente"}</p>
+                  <button
+                    className={s.receive}
+                    disabled={busy}
+                    onClick={() => update({ stage: "Prévue", note: job.note })}
+                  >
+                    Pièce reçue · Replanifier
+                  </button>
+                </>
+              )}
+              {assignable && (
+                <div className={s.assignment}>
+                  <UserRound size={18} />
+                  <label>
+                    Technicien disponible
+                    {candidate ? (
+                      <select
+                        disabled={busy}
+                        value={candidate.tech}
+                        onChange={(e) =>
+                          setChoice({ id: key, tech: e.target.value })
+                        }
+                      >
+                        {available.map((t) => (
+                          <option key={t.tech} value={t.tech}>
+                            {t.person}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <small>Aucun autre technicien sur ce créneau</small>
+                    )}
+                  </label>
+                  {candidate && (
+                    <button
+                      className={s.primary}
+                      disabled={busy}
+                      onClick={() => update({ tech: candidate.tech })}
+                    >
+                      {job.tech && job.stage !== "À affecter"
+                        ? "Réaffecter"
+                        : "Affecter"}
+                    </button>
+                  )}
+                </div>
+              )}
+              {error === key && (
+                <em role="alert">
+                  Modification refusée. Vérifiez le planning et réessayez.
+                </em>
+              )}
+            </article>
+          )}
         </div>
       </div>
     </section>

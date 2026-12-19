@@ -17,3 +17,7 @@ writeFileSync('src/server/generated.ts',[
  existsSync('src/server/store/index.ts')?"export {sessionContext,dbReady} from './store'":`export async function dbReady(){return false}
  export async function sessionContext(req:Request,route:string,input:Row,key:string,setCookie:(cookie:string)=>void):Promise<Omit<Context,'invoke'|'requestId'>>{throw new Error()}`
 ].join('\n'))
+
+import {mkdirSync,copyFileSync} from "node:fs"
+mkdirSync("public",{recursive:true})
+copyFileSync("node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs","public/brevan-worker.mjs")

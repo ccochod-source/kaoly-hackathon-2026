@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ArrowRight, ChevronRight, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { Props } from './shared'
 import Business from './Business'
-import Geo from './Geo'
+
 import b from '../business.json'
 import s from './Insights.module.css'
 
@@ -100,7 +100,7 @@ export default function Insights(p:Props){
         <div className={s.main}>
           {tab==='Performance'?metrics([pct(b.missed/b.calls),'Appels SAV manqués'],[pct(b.returns/b.corrective),'Revisites parmi les interventions correctives'],[fmt(jobs.length),'Interventions · '+city]):
             metrics([fmt(b.waiting),'Missions en attente de pièce au 1ᵉʳ déc.'],[fmt(b.missed),'Appels SAV manqués'],[euro(b.unreminded),'Échus sans relance TTC'])}
-          <div className={s.map}><Geo {...p}/>
+          <div>
             <div className={s.switch}>{['Paris','Lyon'].map(c=><button key={c} aria-pressed={city===c} onClick={()=>p.setCity(c)}>{c}</button>)}</div></div>
         </div>
         <aside className={s.panel}><h2>À traiter <small>{actions.length}</small></h2>

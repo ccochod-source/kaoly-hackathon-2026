@@ -24,7 +24,7 @@ import {
   Plus,
   History,
 } from "lucide-react";
-import Geo from "./Geo";
+
 import { roles, type Props, type Job } from "./shared";
 import s from "./Mobile.module.css";
 
@@ -184,11 +184,7 @@ export default function Mobile(p: Props) {
       notify("Micro indisponible.");
     }
   }
-  const map = (
-    <div className={s.map} style={{ height: mission ? 138 : 168 }}>
-      <Geo {...p} rows={tour} select={open} />
-    </div>
-  );
+  const map = <button className="routeLink" onClick={()=>p.go("Carte")}><MapPin size={18}/> Préparer mon trajet ↗</button>;
   function list(items: Job[], parts = false) {
     return items.map((x, i) => (
       <button

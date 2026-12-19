@@ -9,7 +9,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import type { Job, Props } from "./shared";
-import Geo from "./Geo";
+
 import s from "./Desk.module.css";
 
 const headers: Record<string, string[]> = {
@@ -365,9 +365,7 @@ function View(p: Props) {
                     </div>
                   ))}
                 </div>
-                <div className={s.map}>
-                  <Geo {...p} rows={list} job={j} />
-                </div>
+                <button className="routeLink" onClick={()=>{p.select(j);p.go("Carte")}}>Préparer le trajet ↗</button>
               </div>
               <aside className={s.card}>
                 <h2>

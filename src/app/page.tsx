@@ -163,29 +163,13 @@ export default function Page() {
   return (
     <>
       {roles.indexOf(role) >= 2 ? (
-        <Mobile key={role} {...p} />
+        tab==="Carte"?<div style={{height:"100dvh"}}><Geo key={p.city} {...p}/></div>:<Mobile key={role} {...p} />
       ) : (
         <Shell {...p}>
           {tab === "Accueil" && !p.dark ? (
             <Home {...p} />
           ) : tab === "Carte" ? (
-            <div
-              style={{ position: "relative", height: "100%", minHeight: 480 }}
-            >
-              <Geo {...p} />
-              <div className="mapoptions">
-                {["Paris", "Lyon"].map((c) => (
-                  <button
-                    key={c}
-                    aria-pressed={p.city === c}
-                    onClick={() => p.setCity(c)}
-                  >
-                    {c}
-                  </button>
-                ))}
-                <button onClick={() => T("Interventions")}>{job.name} →</button>
-              </div>
-            </div>
+            <Geo key={p.city} {...p}/>
           ) : tab === "Appels" ? (
             <Calls {...p} />
           ) : ["Accueil", "Interventions"].includes(tab) ? (
