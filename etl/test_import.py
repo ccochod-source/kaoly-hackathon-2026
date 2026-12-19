@@ -22,17 +22,36 @@ class ImportTest(unittest.TestCase):
 
     def test_two_runs(self):
         files = {Path(m['path']).stem:m for m in json.loads((DATA_DIR/'SCHEMA.json').read_text())['files']}
-        primary = set()
+        previous = None
         for attempt in range(2):
             aliases,counts,issues = [],{},Counter()
+            primary = set()
             sites = set()
+            customers, contracts, units = {}, {}, []
+            unresolved = Counter()
             shifts, jobs = Counter(), Counter()
             count = 0
             for row in records(files,'test',issues,counts,aliases):
                 count += 1
+                self.assertNotIn(row[:3], primary)
                 primary.add(row[:3])
+                payload = row[7]
+                evidence = payload['evidence']
+                self.assertEqual((evidence['file'],evidence['id'],evidence['row'],evidence['revision']),
+                                 (row[8],row[2],row[9],'test'))
+                if row[1]=='equipment' and payload['contractId']:
+                    units.append((payload['contractId'],row[4],row[3]))
+                if row[1]=='contract':
+                    contracts[row[2]] = payload
+                if row[1]=='part_usage' and not row[3]:
+                    unresolved[row[1]] += 1
+                    self.assertIsNone(row[4])
+                    self.assertIsNone(row[5])
                 if row[1]=='customer':
                     sites.add(row[3])
+                    customers[row[2]] = payload
+                    self.assertEqual(payload['aliases'][1:],
+                                     [a['evidence']['id'] for a in payload.get('aliasRows',[])])
                 if row[1]=='shift' and row[7]['date'] in DAYS:
                     shifts[row[3]] += 1
                     self.assertTrue(row[7]['technicianId'])
@@ -42,6 +61,23 @@ class ImportTest(unittest.TestCase):
                     self.assertTrue(row[7]['customerId'])
                     self.assertTrue(row[7]['start'].endswith('+01:00'))
                     self.assertTrue(row[7]['start'] < row[7]['end'])
+            if previous is not None:
+                self.assertTrue(previous == primary)
+            previous = primary
+            self.assertEqual(unresolved['part_usage'],104)
+            self.assertEqual(issues['unresolved visit warranty'],1)
+            self.assertEqual(count, sum(counts.values()) - 53)
+            for _,path,external,canonical,_,_ in aliases:
+                self.assertIn(external,customers[canonical]['aliases'])
+                self.assertEqual(path,customers[canonical]['evidence']['file'])
+            covered = set()
+            for link,owner,site in units:
+                contract = contracts[link]
+                self.assertEqual((contract['customerId'],contract['site']), (owner,site))
+                if (contract['statut']=='actif' and contract['formule']=='Confort'
+                        and contract['date_debut'] <= min(DAYS) <= contract['date_fin']):
+                    covered.add(site)
+            self.assertEqual(covered, {'idf','lyon'})
             self.assertEqual(shifts,{'idf':186,'lyon':76})
             self.assertEqual(jobs,{'idf':143,'lyon':47})
             self.assertEqual(len(primary),count)

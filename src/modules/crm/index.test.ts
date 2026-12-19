@@ -48,3 +48,20 @@ test('alias lookup joins only canonical customer records and explicitly linked e
   assert.deepEqual(result.contracts,[{contractId:'k',equipmentIds:['e']}])
   await assert.rejects(handlers['POST customers']({}, {...ctx,role:'director'}),{status:403})
 })
+
+test('alias lookup is bounded and customer detail excludes raw contacts and notes',async()=>{
+  const ctx=session()
+  ctx.store.list=async(kind,filter)=>{
+    if(kind==='customer'){
+      assert.deepEqual(filter,{aliases:['external']})
+      return [{customerId:'c',aliases:['external'],email:'private',Tél:'private','Encours autorisé':'private'}]
+    }
+    assert.deepEqual(filter,{customerId:'c'})
+    return kind==='visit' ? [{visitId:'v',Observations:'private',rapport:'private'}] : []
+  }
+  const result=await handlers['GET customer']({customerId:'external'},ctx)
+  assert.deepEqual(result.customer,{customerId:'c',aliases:['external']})
+  assert.deepEqual(result.visits,[{visitId:'v'}])
+  ctx.store.get=async()=>({id:'broken'})
+  await assert.rejects(handlers['GET customer']({customerId:'broken'},ctx),{status:422})
+})
